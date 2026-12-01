@@ -33,6 +33,7 @@ from analysis.fetcher import (
     resolve_steam_profile,
     get_heroes_list,
     load_heroes_cache,
+    get_items_list,
     _steam_id64_to_account_id,
     BASE_URL,
     _fetch_json,
@@ -226,6 +227,16 @@ def cmd_fetch_heroes(args):
         print("Не удалось загрузить список героев.")
 
 
+def cmd_fetch_items(args):
+    """Download full item list from Valve datafeed (refresh items base)."""
+    print("Загружаю список предметов из Valve (datafeed)...")
+    items = get_items_list(force=True)
+    if items:
+        print(f"Загружено {len(items)} предметов в data/items_cache.json")
+    else:
+        print("Не удалось загрузить список предметов.")
+
+
 def cmd_list(args):
     """List recent games."""
     games = get_games()
@@ -323,6 +334,10 @@ def main():
     # fetch-heroes
     fh = subparsers.add_parser("fetch-heroes", help="Скачать список героев из OpenDota")
     fh.set_defaults(func=cmd_fetch_heroes)
+
+    # fetch-items
+    fi = subparsers.add_parser("fetch-items", help="Скачать список предметов из Valve (datafeed)")
+    fi.set_defaults(func=cmd_fetch_items)
 
     # list
     lst = subparsers.add_parser("list", help="Показать последние игры")

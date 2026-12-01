@@ -11,6 +11,9 @@ from .http import fetch_json as _http_fetch_json, USER_AGENT as DEFAULT_USER_AGE
 
 BASE_URL = "https://api.opendota.com/api"
 
+# Valve Dota 2 datafeed: полный список предметов (id, slug, display name, neutral tier)
+ITEM_LIST_URL = "https://www.dota2.com/datafeed/itemlist?language=english"
+
 # OpenDota rate limiting: ~1000 req/hour for anonymous, but be conservative
 RATE_LIMIT_DELAY = 1.0  # seconds between requests
 
@@ -500,6 +503,55 @@ def load_heroes_cache() -> dict:
             heroes = json.load(f)
         return {str(h.get("id")): h.get("localized_name", h.get("name", "")).replace("npc_dota_hero_", "").title() for h in heroes}
     return {}
+
+
+def get_items_list(force: bool = False) -> list[dict]:
+    """
+    Get full Dota 2 item list from Valve datafeed (id, slug, display name, neutral tier).
+
+    Caches to data/items_cache.json in {id: slug} format (тот же формат, что использует analysis/icons.py).
+    """
+    cache_path = os.path.join(os.path.dirname(__file__), "..", "data", "items_cache.json")
+    cached: Optional[dict] = None
+    if os.path.exists(cache_path):
+        try:
+            with open(cache_path, "r", encoding="utf-8") as f:
+                cached = json.load(f)
+        except Exception:
+            cached = None
+
+    if isinstance(cached, dict) and cached and not force:
+        return [
+            {"id": int(k), "slug": str(v)}
+            for k, v in sorted(cached.items(), key=lambda x: int(x))
+            if str(v)
+        ]
+
+    url = ITEM_LIST_URL
+    print("  Fetching item list from Valve (datafeed)...")
+    data = _fetch_json(url)
+    items: list[dict] = []
+    if data:
+        result = data.get("result") or {} if isinstance(data, dict) else {}
+        arr = result.get("data") if isinstance(result, dict) else None
+        # Ответ Valve: {"result": {"data": {"itemabilities": [...]}}}
+        if isinstance(arr, dict):
+            arr = arr.get("itemabilities") or list(arr.values())
+        if isinstance(arr, list):
+            for it in arr:
+                try:
+                    iid = int(it.get("id") or 0)
+                except (TypeError, ValueError):
+                    continue
+                slug = str(it.get("name") or "").replace("item_", "")
+                display = it.get("name_loc") or it.get("name_english_loc") or slug
+                tier = int(it.get("neutral_item_tier") or 0)
+                items.append({"id": iid, "slug": slug, "name": display, "neutral_item_tier": tier})
+
+    os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+    with open(cache_path, "w", encoding="utf-8") as f:
+        json.dump({str(i["id"]): i["slug"] for i in items if i.get("id")}, f, ensure_ascii=False, indent=2)
+    return items
 
 
 def save_matches(games: list[dict]) -> int:
