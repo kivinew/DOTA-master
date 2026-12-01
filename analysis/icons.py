@@ -146,6 +146,12 @@ def item_img_url(item_id: int) -> str:
 
     if slug:
         return f"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/items/{slug}_lg.png"
+
+    # Неизвестный предмет (нет в кэше/локальных ассетах) — локальная заглушка,
+    # чтобы иконка гарантированно отрисовывалась, а не давала битую ссылку.
+    placeholder_path = os.path.join(PROJECT_ROOT, "static", "items", "item_placeholder.svg")
+    if os.path.isfile(placeholder_path):
+        return "/static/items/item_placeholder.svg"
     return f"https://cdn.cloudflare.steamstatic.com/apps/dota2/images/items/{item_id}_lg.png"
 
 
