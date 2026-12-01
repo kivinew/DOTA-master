@@ -44,8 +44,8 @@
     opacity: 1; visibility: visible; transform: translate(-50%, 0);
 }
 .item-badge { position: relative; }
-.draft-hero-items .item-tooltip { width: 20px; height: 20px; }
-.draft-item-img { width: 20px; height: 20px; }
+.draft-hero-items .item-tooltip { width: 28px; height: 28px; }
+.draft-item-img { width: 28px; height: 28px; }
 [data-theme="light"] .item-tooltip::after { background: rgba(44, 38, 27, .97); color: #fffaf0; }
 
 @media (max-width: 760px) {

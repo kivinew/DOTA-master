@@ -1620,14 +1620,12 @@ a.dota-logo:hover .dota-logo-text {
     gap: 6px;
     margin: 4px;
 }
-.draft-hero img {
-    width: 48px;
-    height: 48px;
+.draft-hero .draft-hero-img {
     border-radius: 4px;
     object-fit: cover;
     transition: transform 0.15s, border-color 0.15s;
 }
-.draft-hero img:hover {
+.draft-hero .draft-hero-img:hover {
     transform: scale(1.6);
     border-color: var(--dota-gold);
     z-index: 20;
@@ -1921,7 +1919,7 @@ a.dota-logo:hover .dota-logo-text {
     flex-direction: column;
     align-items: center;
     margin: 0;
-    width: 72px;  /* fixed width for alignment */
+    width: 90px;  /* fixed width for alignment */
     flex-shrink: 0;
 }
 .draft-hero.yours .draft-hero-img {
@@ -1992,12 +1990,12 @@ a.dota-logo:hover .dota-logo-text {
     margin-top: 4px;
     justify-content: center;
     flex-wrap: wrap;
-    width: 72px;  /* match hero image width */
-    max-width: 72px;
+    width: 90px;  /* match widest item row */
+    max-width: 90px;
 }
 .draft-item-img {
-    width: 20px;
-    height: 20px;
+    width: 28px;
+    height: 28px;
     border-radius: 3px;
     border: 1px solid rgba(255, 255, 255, 0.15);
     object-fit: cover;
