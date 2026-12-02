@@ -1975,12 +1975,14 @@ a.dota-logo:hover .dota-logo-text {
     box-shadow: 0 2px 6px rgba(0,0,0,0.6);
 }
 
-/* Position colors matching Dota 2 role colors */
-.hero-position.pos-1 { background: linear-gradient(135deg, #e86c00 0%, #c85800 100%); }      /* Carry - Orange */
-.hero-position.pos-2 { background: linear-gradient(135deg, #b84ec9 0%, #963db8 100%); }      /* Mid - Purple */
-.hero-position.pos-3 { background: linear-gradient(135deg, #00a8e8 0%, #008cc8 100%); }      /* Offlane - Blue */
-.hero-position.pos-4 { background: linear-gradient(135deg, #6adf5a 0%, #4ac84a 100%); }      /* Soft Support - Green */
-.hero-position.pos-5 { background: linear-gradient(135deg, #ffd700 0%, #e6c200 100%); }      /* Hard Support - Gold */
+/* Hero level badge in draft */
+.draft-hero .hero-level {
+    margin-top: 2px;
+    font-size: 0.75rem;
+    color: var(--dota-gold);
+    font-weight: 700;
+    text-align: center;
+}
 
 /* Items under heroes in draft */
 .draft-hero-items {

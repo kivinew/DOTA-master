@@ -65,6 +65,7 @@
                             <span class="hero-position pos-{{ p.position }}">{{ p.position }}</span>
                             {% endif %}
                             <img src="{{ hero_img_url(p.hero_name) }}" class="draft-hero-img" title="{{ p.hero_name }}">
+                            <span class="hero-level">Lv{{ p.level | default('—') }}</span>
                                                         {% set player_kills = p.kills | default(0, true) | int %}
                             {% set player_deaths = p.deaths | default(0, true) | int %}
                             {% set player_assists = p.assists | default(0, true) | int %}
@@ -115,6 +116,7 @@
                             <span class="hero-position pos-{{ p.position }}">{{ p.position }}</span>
                             {% endif %}
                             <img src="{{ hero_img_url(p.hero_name) }}" class="draft-hero-img" title="{{ p.hero_name }}">
+                            <span class="hero-level">Lv{{ p.level | default('—') }}</span>
                                                         {% set player_kills = p.kills | default(0, true) | int %}
                             {% set player_deaths = p.deaths | default(0, true) | int %}
                             {% set player_assists = p.assists | default(0, true) | int %}
@@ -275,6 +277,16 @@
             <div class="stat-label">Level</div>
             <div class="stat-value">{{ match.level | default('—') }}</div>
             <div class="stat-sub">уровень в конце игры</div>
+        </div>
+        <div class="stat-card level-card radiant">
+            <div class="stat-label">Radiant Level</div>
+            <div class="stat-value">{{ match.level | default('—') }}</div>
+            <div class="stat-sub">уровень в конце игры (Радiante)</div>
+        </div>
+        <div class="stat-card level-card dire">
+            <div class="stat-label">Dire Level</div>
+            <div class="stat-value">{{ match.level | default('—') }}</div>
+            <div class="stat-sub">уровень в конце игры (Дире)</div>
         </div>
         <div class="stat-card">
             <div class="stat-label">LH/мин</div>

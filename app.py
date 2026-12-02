@@ -925,6 +925,7 @@ def match_detail_page(match_id):
 
     for p in picks_bans:
         p["hero_name"] = _hero_name(p.get("hero_id", 0))
+        p["level"] = hero_to_player.get(p.get("hero_id"), {}).get("level", 0)
         # Убедиться что position есть для всех
         hero_id = p.get("hero_id")
         if "position" not in p and hero_id in hero_to_player:
