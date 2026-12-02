@@ -551,6 +551,13 @@ def get_items_list(force: bool = False) -> list[dict]:
     os.makedirs(os.path.dirname(cache_path), exist_ok=True)
     with open(cache_path, "w", encoding="utf-8") as f:
         json.dump({str(i["id"]): i["slug"] for i in items if i.get("id")}, f, ensure_ascii=False, indent=2)
+
+
+    # Write display names mapping for UI
+    display_cache_path = os.path.join(os.path.dirname(__file__), "..", "data", "items_display_names.json")
+    os.makedirs(os.path.dirname(display_cache_path), exist_ok=True)
+    with open(display_cache_path, "w", encoding="utf-8") as f:
+        json.dump({str(i["id"]): i.get("name") or i["slug"] for i in items if i.get("id")}, f, ensure_ascii=False, indent=2)
     return items
 
 

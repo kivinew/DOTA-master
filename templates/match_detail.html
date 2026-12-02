@@ -74,23 +74,32 @@
                             </span>
                                                         {% if match.hero_id == p.hero_id %}<span class="you-badge">Ты</span>{% endif %}
                             {% if p.hero_items %}
+                                {% if p.hero_items is mapping %}
+                                                                    {% set hero_items = p.hero_items['items'] %}
+                                                                    {% set hero_neutrals = p.hero_items['neutrals'] %}
+                                                                {% else %}
+                                                                    {% set hero_items = p.hero_items %}
+                                                                    {% set hero_neutrals = [] %}
+                                                                {% endif %}
                             <div class="draft-hero-items">
-                                {% for item in p.hero_items %}
-                                    {% if item is mapping %}
-                                        {% set item_id = item.id %}
-                                        {% set item_title = item.name or hero_item_name(item) %}
-                                    {% elif item is sequence %}
-                                        {% set item_id = item[1] %}
-                                        {% set item_title = hero_item_name(item) %}
-                                    {% else %}
-                                        {% set item_id = item %}
-                                        {% set item_title = hero_item_name(item) %}
-                                    {% endif %}
+                                {% for item_id in hero_items %}
+                                    {% set item_title = hero_item_name(item_id) %}
                                     <span class="item-tooltip" data-tooltip="{{ item_title }}" title="{{ item_title }}" tabindex="0" role="img" aria-label="{{ item_title }}">
                                         <img src="{{ item_img_url(item_id) }}" class="draft-item-img" alt="{{ item_title }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';">
                                     </span>
                                 {% endfor %}
                             </div>
+                            {% if hero_neutrals %}
+                            <div class="draft-hero-items neutral">
+                                <div class="neutral-slot-label">7</div>
+                                {% for item_id in hero_neutrals %}
+                                    {% set item_title = hero_item_name(item_id) %}
+                                    <span class="item-tooltip" data-tooltip="{{ item_title }}" title="{{ item_title }}" tabindex="0" role="img" aria-label="{{ item_title }}">
+                                        <img src="{{ item_img_url(item_id) }}" class="draft-item-img neutral-item-img" alt="{{ item_title }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';">
+                                    </span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
                             {% endif %}
                         </div>
                     {% endif %}
@@ -115,23 +124,32 @@
                             </span>
                                                         {% if match.hero_id == p.hero_id %}<span class="you-badge">Ты</span>{% endif %}
                             {% if p.hero_items %}
+                                {% if p.hero_items is mapping %}
+                                                                    {% set hero_items = p.hero_items['items'] %}
+                                                                    {% set hero_neutrals = p.hero_items['neutrals'] %}
+                                                                {% else %}
+                                                                    {% set hero_items = p.hero_items %}
+                                                                    {% set hero_neutrals = [] %}
+                                                                {% endif %}
                             <div class="draft-hero-items">
-                                {% for item in p.hero_items %}
-                                    {% if item is mapping %}
-                                        {% set item_id = item.id %}
-                                        {% set item_title = item.name or hero_item_name(item) %}
-                                    {% elif item is sequence %}
-                                        {% set item_id = item[1] %}
-                                        {% set item_title = hero_item_name(item) %}
-                                    {% else %}
-                                        {% set item_id = item %}
-                                        {% set item_title = hero_item_name(item) %}
-                                    {% endif %}
+                                {% for item_id in hero_items %}
+                                    {% set item_title = hero_item_name(item_id) %}
                                     <span class="item-tooltip" data-tooltip="{{ item_title }}" title="{{ item_title }}" tabindex="0" role="img" aria-label="{{ item_title }}">
                                         <img src="{{ item_img_url(item_id) }}" class="draft-item-img" alt="{{ item_title }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';">
                                     </span>
                                 {% endfor %}
                             </div>
+                            {% if hero_neutrals %}
+                            <div class="draft-hero-items neutral">
+                                <div class="neutral-slot-label">7</div>
+                                {% for item_id in hero_neutrals %}
+                                    {% set item_title = hero_item_name(item_id) %}
+                                    <span class="item-tooltip" data-tooltip="{{ item_title }}" title="{{ item_title }}" tabindex="0" role="img" aria-label="{{ item_title }}">
+                                        <img src="{{ item_img_url(item_id) }}" class="draft-item-img neutral-item-img" alt="{{ item_title }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';">
+                                    </span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
                             {% endif %}
                         </div>
                     {% endif %}
@@ -252,6 +270,11 @@
             <div class="stat-label">DPM</div>
             <div class="stat-value">{{ match.dpm }}</div>
             <div class="stat-sub">урон по героям</div>
+        </div>
+        <div class="stat-card level-card">
+            <div class="stat-label">Level</div>
+            <div class="stat-value">{{ match.level | default('—') }}</div>
+            <div class="stat-sub">уровень в конце игры</div>
         </div>
         <div class="stat-card">
             <div class="stat-label">LH/мин</div>

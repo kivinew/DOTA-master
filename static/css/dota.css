@@ -2010,6 +2010,30 @@ a.dota-logo:hover .dota-logo-text {
     box-shadow: 0 4px 12px rgba(0,0,0,0.6);
 }
 
+/* Neutral item slot */
+.draft-hero-items.neutral {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--dota-border);
+    display: flex;
+    align-items: center;
+}
+.neutral-slot-label {
+    font-size: 0.6rem;
+    color: var(--dota-gold);
+    margin-right: 8px;
+    font-weight: bold;
+}
+.draft-item-img.neutral-item-img {
+    border-color: var(--dota-gold);
+}
+
+/* Level stat */
+.stat-card.level-card .stat-label,
+.stat-card.level-card .stat-sub {
+    color: var(--dota-gold);
+}
+
 /* Counter section: heroes that counter the player's hero */
 .counter-heroes {
     display: flex;

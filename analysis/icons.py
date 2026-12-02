@@ -42,6 +42,32 @@ def _load_item_cache() -> dict[int, str]:
 
 _ITEM_CACHE = _load_item_cache()
 
+# ── Загрузка кэша отображаемых имён предметов ────────────────────────────────
+
+_ITEM_DISPLAY_CACHE: dict[int, str] = {}
+
+
+def _load_item_display_cache() -> dict[int, str]:
+    """Загрузить отображаемые имена предметов из data/items_display_names.json."""
+    cache_path = os.path.join(PROJECT_ROOT, "data", "items_display_names.json")
+    if not os.path.exists(cache_path):
+        return {}
+    try:
+        with open(cache_path, "r", encoding="utf-8") as f:
+            raw = _json.load(f)
+        result = {}
+        for k, v in raw.items():
+            try:
+                result[int(k)] = str(v).strip()
+            except (ValueError, TypeError):
+                pass
+        return result
+    except Exception:
+        return {}
+
+
+_ITEM_DISPLAY_CACHE = _load_item_display_cache()
+
 
 # ── Загрузка кэша скиллов героев ────────────────────────────────────────────────
 
@@ -86,8 +112,12 @@ NEUTRAL_ITEMS: dict[int, str] = {
 
 
 def item_name(item_id: int) -> str:
-    """Человекочитаемое название предмета: из кэша, нейтральный либо Item_{id}."""
+    """Человекочитаемое название предмета: из кэша отображаемых имён, нейтральный либо Item_{id}."""
     item_id = _item_id(item_id)
+    # Сначала проверяем кэш отображаемых имён
+    name = _ITEM_DISPLAY_CACHE.get(item_id)
+    if name:
+        return name
     name = _ITEM_CACHE.get(item_id)
     if name:
         return str(name).replace("_", " ").title()

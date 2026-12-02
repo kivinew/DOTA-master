@@ -855,15 +855,19 @@ def match_detail_page(match_id):
 
     # Функция извлечения айтемов из данных игрока
     def extract_items(pl):
-        items = []
+        regular_items = []
         for i in range(6):
             item_id = pl.get(f"item_{i}", 0)
             if item_id:
-                items.append(item_id)
+                regular_items.append(item_id)
         neutral = pl.get("item_neutral", 0)
+        neutrals = []
         if neutral:
-            items.append(("neutral", neutral))
-        return items
+            neutrals.append(neutral)
+        return {
+            "items": regular_items,
+            "neutrals": neutrals,
+        }
 
     # Если picks_bans пустой (не Captain's Mode) — заполняем из players
     if d and not picks_bans:
