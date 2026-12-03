@@ -26,6 +26,10 @@ PORT: int = _int_env("PORT", 9999)
 UPDATE_INTERVAL: int = _int_env("DOTA_UPDATE_INTERVAL", 300)  # секунды
 MAX_MATCHES: int = _int_env("DOTA_MAX_MATCHES", 100)
 
+# Stratz (GraphQL API) — токен из личного кабинета https://stratz.com/api.
+# Без токена страница «Анализ» показывает только ссылки на сервисы.
+STRATZ_TOKEN: str = os.environ.get("STRATZ_API_TOKEN", "").strip()
+
 # Flask secret: только из env; без него — одноразовый (сессии сгорят при рестарте).
 # Приложение не использует сессии, поэтому эфемерный ключ безопасен для dev.
 SECRET_KEY: str = os.environ.get("DOTA_MASTER_SECRET") or secrets.token_hex(32)

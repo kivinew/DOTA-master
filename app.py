@@ -716,13 +716,47 @@ def _analyze_with_local_fallback(max_matches: int):
     return analysis
 
 
+def _external_tools(account_id: int) -> dict:
+    """Блок «Инструменты»: OpenDota / Stratz / Dotabuff — ссылки и данные Stratz.
+
+    Ссылки работают всегда. Данные Stratz подтягиваются только при наличии
+    STRATZ_API_TOKEN, ошибки сети не влияют на остальную страницу.
+    """
+    from analysis import stratz
+
+    profile, matches, summary, error = {}, [], {"games": 0}, None
+    if stratz.is_configured():
+        try:
+            profile = stratz.get_profile(account_id)
+            matches = stratz.get_recent_matches(account_id, take=20)
+            summary = stratz.summarize(matches)
+            if not matches:
+                error = "Stratz не вернул матчи (проверьте токен и приватность профиля)."
+        except Exception as exc:
+            print(f"  stratz: {exc}")
+            error = "Stratz сейчас недоступен."
+    else:
+        error = "нет токена STRATZ_API_TOKEN"
+
+    return {
+        "player": stratz.player_links(account_id),
+        "profile": profile,
+        "stratz_matches": matches[:10],
+        "summary": summary,
+        "configured": stratz.is_configured(),
+        "error": error,
+        "account_id": account_id,
+    }
+
+
 @app.route("/macro")
 def macro_page():
     # «Анализ» и «Отчёт» — одна страница: сводка, тренд, ошибки, рекомендации
     # и текстовый отчёт строятся по одной выборке матчей.
     analysis = _analyze_with_local_fallback(max_matches=100)
     analysis["report_html"] = markdown_to_html(analysis.get("report_markdown", ""))
-    return render_template("macro.html", analysis=analysis)
+    return render_template("macro.html", analysis=analysis,
+                           tools=_external_tools(_cfg.ACCOUNT_ID))
 
 
 @app.route("/report")

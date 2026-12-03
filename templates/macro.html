@@ -27,6 +27,86 @@
 </div>
 {% endif %}
 
+<!-- Инструменты: OpenDota / Stratz / Dotabuff -->
+{% if tools %}
+<div class="dota-section" id="tools">
+    <div class="dota-section-title">🧰 Инструменты</div>
+    <div class="stats-grid">
+        {% for t in tools.player %}
+        <a class="stat-card service-card" href="{{ t.url }}" target="_blank" rel="noopener noreferrer">
+            <div class="stat-label">{{ t.name }}</div>
+            <div class="stat-value stat-value-xs">профиль ↗</div>
+            <div class="stat-sub">{{ t.note }}</div>
+        </a>
+        {% endfor %}
+    </div>
+
+    {% if tools.profile and tools.profile.name %}
+    <p class="muted fs-sm mt-md">
+        Профиль Stratz: <strong>{{ tools.profile.name }}</strong>
+        {% if tools.summary.games %}
+        · {{ tools.summary.games }} матчей · WR {{ tools.summary.win_rate }}%
+        {% if tools.summary.avg_imp is not none %} · средний IMP {{ tools.summary.avg_imp }}{% endif %}
+        {% if tools.summary.last_match %} · последний матч {{ tools.summary.last_match }}{% endif %}
+        {% endif %}
+    </p>
+    {% elif not tools.configured %}
+    <div class="tip-box fs-sm mt-md">
+        🧩 <strong>Stratz ещё не подключён.</strong>
+        Токен берётся на <a href="https://stratz.com/api" target="_blank" rel="noopener noreferrer">stratz.com/api</a>
+        и кладётся в <span class="mono">STRATZ_API_TOKEN</span> — после этого здесь появятся матчи,
+        позиции и IMP. Dotabuff API не имеет, поэтому для него доступны только ссылки.
+    </div>
+    {% elif tools.error %}
+    <div class="tip-box warn fs-sm mt-md">⚠️ {{ tools.error }}</div>
+    {% endif %}
+
+    {% if tools.stratz_matches %}
+    <table class="dota-table mt-md">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Match ID</th>
+                <th class="center">Результат</th>
+                <th class="num">KDA</th>
+                <th class="num">GPM</th>
+                <th class="num">LH</th>
+                <th class="center">Позиция</th>
+                <th class="num">IMP</th>
+                <th>Когда</th>
+                <th class="center">Сервисы</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for m in tools.stratz_matches %}
+            <tr class="{% if m.match_id %}match-row-clickable{% endif %}"
+                {% if m.match_id %}data-match-id="{{ m.match_id }}" tabindex="0" role="link"
+                onclick="window.location.href='/match/{{ m.match_id }}'"
+                onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); window.location.href='/match/{{ m.match_id }}'; }"{% endif %}>
+                <td class="muted">{{ loop.index }}</td>
+                <td class="mono fs-xs">{{ m.match_id }}</td>
+                <td class="center">
+                    {% if m.result == 'win' %}<span class="result-win">V</span>{% else %}<span class="result-loss">X</span>{% endif %}
+                </td>
+                <td class="num">{{ m.kills }}/{{ m.deaths }}/{{ m.assists }}</td>
+                <td class="num">{{ m.gpm }}</td>
+                <td class="num">{{ m.last_hits }}</td>
+                <td class="center fs-sm">{{ m.position or '—' }}</td>
+                <td class="num">{{ m.imp if m.imp is not none else '—' }}</td>
+                <td class="muted fs-xs">{{ m.date_full }}</td>
+                <td class="center fs-xs">
+                    <a href="https://stratz.com/matches/{{ m.match_id }}" target="_blank" rel="noopener noreferrer" class="gold" title="Stratz">S</a>
+                    <a href="https://www.dotabuff.com/matches/{{ m.match_id }}" target="_blank" rel="noopener noreferrer" class="gold" title="Dotabuff">D</a>
+                    <a href="https://www.opendota.com/matches/{{ m.match_id }}" target="_blank" rel="noopener noreferrer" class="gold" title="OpenDota">O</a>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endif %}
+
 {% if analysis.matches_analyzed == 0 %}
 <div class="dota-section">
     <div class="empty-state">

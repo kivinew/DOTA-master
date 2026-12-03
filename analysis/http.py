@@ -20,19 +20,32 @@ BROWSER_USER_AGENT = (
 
 
 def fetch_json(url: str, timeout: int = 30, retries: int = 3,
-               user_agent: str = USER_AGENT) -> Optional[dict | list]:
-    """GET-запрос, распарсить JSON. При ошибке — None (после retry).
+               user_agent: str = USER_AGENT,
+               headers: Optional[dict] = None,
+               payload: Optional[dict | list] = None) -> Optional[dict | list]:
+    """GET (или POST при payload) запрос, распарсить JSON. При ошибке — None.
 
     429 (rate limit) и сетевые ошибки повторяются с экспоненциальной паузой,
     прочие HTTP-ошибки возвращают None сразу.
+
+    headers — дополнительные заголовки (например Authorization для Stratz),
+    payload — тело POST-запроса (GraphQL).
     """
     last_err = None
+    body = None
+    if payload is not None:
+        body = json.dumps(payload).encode("utf-8")
     for attempt in range(max(1, retries)):
         try:
-            req = urllib.request.Request(url, headers={
+            request_headers = {
                 "User-Agent": user_agent,
                 "Accept": "application/json",
-            })
+            }
+            if headers:
+                request_headers.update(headers)
+            if body is not None:
+                request_headers.setdefault("Content-Type", "application/json")
+            req = urllib.request.Request(url, data=body, headers=request_headers)
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:

@@ -9,6 +9,12 @@
     <img src="{{ hero_img_url(match.hero_name, 192) }}" alt="{{ match.hero_name }}" class="match-hero-portrait">
     <div class="match-hero-info">
         <h1 class="page-title">🎮 <a href="https://www.opendota.com/matches/{{ match.match_id }}" target="_blank" rel="noopener noreferrer" class="match-id-link">Матч {{ match.match_id }} ↗</a></h1>
+        <div class="fs-xs muted" style="margin-bottom:.4rem;">
+            Открыть в:
+            <a href="https://www.opendota.com/matches/{{ match.match_id }}" target="_blank" rel="noopener noreferrer" class="gold">OpenDota</a> ·
+            <a href="https://stratz.com/matches/{{ match.match_id }}" target="_blank" rel="noopener noreferrer" class="gold">Stratz</a> ·
+            <a href="https://www.dotabuff.com/matches/{{ match.match_id }}" target="_blank" rel="noopener noreferrer" class="gold">Dotabuff</a>
+        </div>
         <div class="match-hero-name">{{ match.hero_name }}</div>
         <div class="match-result-banner {% if match.result == 'win' %}result-win-banner{% else %}result-loss-banner{% endif %}">
             {% if match.result == 'win' %}

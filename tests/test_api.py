@@ -397,3 +397,58 @@ def test_navigation_has_no_separate_fresh_entry():
     nav = html.split('<nav class="nav-bar">', 1)[1].split("</nav>", 1)[0]
     assert "/fresh" not in nav
     assert 'href="/games' in nav
+
+
+def test_macro_page_shows_tools_block_without_token(monkeypatch):
+    """Блок «Инструменты» есть всегда: 3 сервиса + подсказка про токен Stratz."""
+    from analysis import config
+
+    monkeypatch.setattr(config, "STRATZ_TOKEN", "")
+    body = _client().get("/macro").get_data(as_text=True)
+    assert "🧰 Инструменты" in body
+    assert "https://stratz.com/players/41099157" in body
+    assert "https://www.dotabuff.com/players/41099157" in body
+    assert "https://www.opendota.com/players/41099157" in body
+    assert "STRATZ_API_TOKEN" in body
+
+
+def test_macro_page_renders_stratz_matches_when_configured(monkeypatch):
+    """С токеном на странице появляются профиль, сводка и таблица матчей Stratz."""
+    from analysis import config, stratz
+
+    monkeypatch.setattr(config, "STRATZ_TOKEN", "token")
+    monkeypatch.setattr(stratz, "get_profile", lambda sid: {"name": "KIVINEW", "avatar": ""})
+    monkeypatch.setattr(stratz, "get_recent_matches", lambda sid, take=20: [{
+        "match_id": 780000001, "date": "2026-11-21", "date_full": "2026-11-21 18:00",
+        "duration": 2400, "hero_id": 74, "result": "win", "side": "Radiant",
+        "kills": 9, "deaths": 2, "assists": 14, "gpm": 640, "xpm": 720,
+        "last_hits": 240, "position": 2, "imp": 13.7, "source": "stratz",
+    }])
+
+    body = _client().get("/macro").get_data(as_text=True)
+    assert "KIVINEW" in body
+    assert "780000001" in body
+    assert "13.7" in body
+    assert "https://stratz.com/matches/780000001" in body
+    assert "https://www.dotabuff.com/matches/780000001" in body
+
+
+def test_match_page_links_to_three_services():
+    """На странице матча есть ссылки OpenDota / Stratz / Dotabuff."""
+    from flask import render_template
+
+    match = {"match_id": 9098079575, "hero_name": "Invoker", "hero_id": 74,
+             "result": "win", "radiant_win": True, "radiant_score": 24, "dire_score": 18,
+             "tips": [], "skill_build": {"build": [], "notes": []},
+             "item_build": {"items": [], "notes": []},
+             "kills": 4, "deaths": 2, "assists": 10, "kda": 7, "gpm": 500, "xpm": 600,
+             "dpm": 300, "lhpm": 4, "tower_damage": 1000, "tower_part": 20,
+             "kill_part": 30, "damage_part": 25, "gpm_part": 20, "xpm_part": 20,
+             "lh_part": 20, "team_avg": {"gpm": 450, "xpm": 550, "deaths": 5},
+             "mvp_radiant": None, "mvp_dire": None}
+    with webapp.app.test_request_context("/match/9098079575"):
+        body = render_template("match_detail.html", match=match, picks_bans=[],
+                               counter_list=[], primary=None)
+    assert "https://www.opendota.com/matches/9098079575" in body
+    assert "https://stratz.com/matches/9098079575" in body
+    assert "https://www.dotabuff.com/matches/9098079575" in body

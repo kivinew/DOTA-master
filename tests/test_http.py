@@ -68,3 +68,37 @@ def test_fetch_json_gives_up_on_network_error(monkeypatch):
 
     monkeypatch.setattr("urllib.request.urlopen", fake)
     assert http.fetch_json("http://x", retries=2) is None
+
+
+def test_fetch_json_posts_payload_with_headers(monkeypatch):
+    """POST (GraphQL): тело и дополнительные заголовки доходят до Request."""
+    captured = {}
+
+    def fake_urlopen(req, timeout=30):
+        captured["data"] = req.data
+        captured["auth"] = req.headers.get("Authorization")
+        captured["ctype"] = req.headers.get("Content-type")
+        return _Resp(b'{"data": {"ok": true}}')
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    result = http.fetch_json(
+        "https://api.stratz.com/graphql",
+        headers={"Authorization": "Bearer token"},
+        payload={"query": "{ player { id } }", "variables": {"steamId": 1}},
+    )
+    assert result == {"data": {"ok": True}}
+    assert b'"query"' in captured["data"]
+    assert captured["auth"] == "Bearer token"
+    assert captured["ctype"] == "application/json"
+
+
+def test_fetch_json_get_has_no_body(monkeypatch):
+    captured = {}
+
+    def fake_urlopen(req, timeout=30):
+        captured["data"] = req.data
+        return _Resp(b"{}")
+
+    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    assert http.fetch_json("http://x") == {}
+    assert captured["data"] is None

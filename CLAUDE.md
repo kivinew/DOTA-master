@@ -60,6 +60,7 @@ python -m pytest tests/test_stats_engine.py -q  # single test file
 | http.py | Shared HTTP client (`fetch_json` with retry on 429/network errors). All network code must use this. |
 | fetcher.py | OpenDota API: get_player_matches, normalize_open_dota_match, save_matches, resolve_steam_profile, get_heroes_list. Rate limit 1s, User-Agent: DOTA_MASTER/1.0. |
 | web_fetcher.py | OpenDota API (альтернатива API): загрузка recentMatches + догоняющий запрос |
+| stratz.py | STRATZ GraphQL client (STRATZ_API_TOKEN): matches, positions, IMP + OpenDota/Stratz/Dotabuff links. |
 | fresh_cache.py | TTL cache (60s) stale-while-revalidate for fresh matches. `/` and `/games` (live section) hit this, not API directly. |
 | stats_engine.py | Storage, aggregation, detect_errors, merge_games, get_game_by_match_id, in-memory indexes (_match_id_index, _hero_index). Private `_load_games`/`_save_games` — use public API. |
 | macro_analyzer.py | Match analysis vs Legend benchmarks (GPM/XPM/LH, deaths, damage). Single request per match. |
