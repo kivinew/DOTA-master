@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="talentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFD700;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFA500;stop-opacity:1" />
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Star shape for talent -->
+  <polygon points="32,4 37,20 54,22 40,32 42,49 32,38 22,49 24,32 10,22 27,20" 
+           fill="url(#talentGrad)" stroke="#FFD700" stroke-width="2" filter="url(#glow)"/>
+  <!-- Inner highlight -->
+  <polygon points="32,12 35,22 46,24 36,31 37,42 32,34 27,42 28,31 18,24 29,22" 
+           fill="rgba(255,255,255,0.3)" stroke="none"/>
+</svg>

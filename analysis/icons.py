@@ -200,9 +200,9 @@ def ability_img_url(ability_id: int) -> str:
 
     slug = ABILITY_SLUG_CACHE.get(ability_id)
     if slug:
-        # Таланты (slug начинается на special_bonus_) — нет иконок на CDN
+        # Таланты (slug начинается на special_bonus_) — используем общую иконку таланта
         if slug.startswith("special_bonus_"):
-            return "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+            return "/static/abilities/talent_generic.svg"
         # Проверяем локальный файл
         local_path = os.path.join("static", "abilities", f"{slug}.png")
         if os.path.exists(local_path):
