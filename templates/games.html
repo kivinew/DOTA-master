@@ -77,18 +77,18 @@
     </form>
 </div>
 
-<!-- Живые матчи из OpenDota (бывшая страница /fresh) -->
+<!-- Живые матчи (OpenDota или Stratz — выбирается переключателем источника) -->
 <div class="dota-section" id="live">
-    <div class="dota-section-title">🔄 Свежие матчи из OpenDota ({{ fresh_matches|length }})</div>
+    <div class="dota-section-title">🔄 Свежие матчи из {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }} ({{ fresh_matches|length }})</div>
 
     {% if not fresh_matches %}
     <div class="tip-box warn">
-        <strong>{% if source_note == 'error' %}⚠️ OpenDota не отвечает{% else %}📭 Данные ещё не загружены{% endif %}</strong><br>
+        <strong>{% if source_note == 'error' %}⚠️ {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }} не отвечает{% else %}📭 Данные ещё не загружены{% endif %}</strong><br>
         {% if source_note == 'error' %}
-        Запрос к <span class="mono">api.opendota.com</span> не удался — проверьте интернет/доступ к API.
+        Запрос к <span class="mono">{{ 'api.stratz.com' if fresh_source == 'stratz' else 'api.opendota.com' }}</span> не удался — проверьте интернет/доступ к API{{ ' и STRATZ_API_KEY' if fresh_source == 'stratz' else '' }}.
         Ниже — история из локальной базы, она доступна всегда.
         {% else %}
-        OpenDota вернул пустой список матчей для аккаунта
+        {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }} вернул пустой список матчей для аккаунта
         <span class="mono">{{ account_id or '—' }}</span>.
         {% endif %}
     </div>
@@ -160,7 +160,7 @@
     {% endif %}
 
     <div class="mt-sm">
-        <a href="/games?refresh=1#live" class="btn btn-primary">🔄 Обновить из OpenDota</a>
+        <a href="/games?refresh=1#live" class="btn btn-primary">🔄 Обновить из {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }}</a>
     </div>
 </div>
 

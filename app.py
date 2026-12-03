@@ -273,11 +273,28 @@ def validate_kda_value(kda) -> bool:
 # ── Вспомогательные функции ──────────────────────────────────────────────────
 
 def load_fresh_matches():
-    """Свежие матчи: TTL-кэш живых данных OpenDota, при сбое — файл."""
+    """Свежие матчи: TTL-кэш живых данных OpenDota, при сбое — файл.
+
+    Если выбран источник Stratz и задан STRATZ_API_KEY — тянем live-матчи из
+    Stratz GraphQL (без файлового кэша, один запрос). Иначе — OpenDota (как раньше).
+    Поле `fresh_source` ('opendota'/'stratz') сообщает шаблону, что показывать.
+    """
+    if get_fetch_source() == "stratz" and _cfg.STRATZ_API_KEY:
+        from analysis.stratz_fetcher import get_fresh_view
+        try:
+            matches = get_fresh_view(_cfg.ACCOUNT_ID, limit=20)
+            return {"fresh_matches": matches, "account_id": _cfg.ACCOUNT_ID,
+                    "live": True, "fresh_source": "stratz"}
+        except Exception:
+            return {"fresh_matches": [], "account_id": _cfg.ACCOUNT_ID or None,
+                    "live": False, "source_note": "error", "fresh_source": "stratz"}
+
+    # OpenDota (историческое поведение)
     try:
         live, fresh = get_cached_fresh_view(_cfg.ACCOUNT_ID, limit=20)
         if live:
-            return {"fresh_matches": live, "account_id": _cfg.ACCOUNT_ID, "live": fresh}
+            return {"fresh_matches": live, "account_id": _cfg.ACCOUNT_ID,
+                    "live": fresh, "fresh_source": "opendota"}
         # Пустой ответ API отличим от «ещё не загружали»: это важно в UI.
         source_note = "empty"
     except Exception:
@@ -287,9 +304,10 @@ def load_fresh_matches():
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
         if isinstance(data, dict) and data.get("fresh_matches"):
+            data["fresh_source"] = "opendota"
             return data
     return {"fresh_matches": [], "account_id": _cfg.ACCOUNT_ID or None,
-            "live": False, "source_note": source_note}
+            "live": False, "source_note": source_note, "fresh_source": "opendota"}
 
 
 def _safe_number(value, default=0):
@@ -618,6 +636,7 @@ def index():
     return render_template("index.html",
         stats=stats,
         fresh_matches=fresh_sorted,
+        fresh_source=fresh.get("fresh_source", "opendota"),
         top_heroes=top_heroes,
         total_games=len(get_games()))
 
@@ -738,6 +757,7 @@ def games_page():
         account_id=fresh.get("account_id"),
         live=fresh.get("live"),
         source_note=fresh.get("source_note"),
+        fresh_source=fresh.get("fresh_source", "opendota"),
         current_source=get_fetch_source(),
         stratz_enabled=bool(_cfg.STRATZ_API_KEY))
 
