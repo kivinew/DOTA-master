@@ -58,6 +58,9 @@ python scripts/fetch.py --steam-id64 76561198001364885 --max 30
 # Полная загрузка (детали каждого матча: KDA/GPM/XPM/драфт)
 python scripts/fetch.py --steam-id64 76561198001364885 --max 30 --source api
 
+# Загрузка из Stratz GraphQL API (нужен STRATZ_API_KEY в .env)
+python scripts/fetch.py --steam-id64 76561198001364885 --max 30 --source stratz
+
 # Импорт свежих матчей из games/fresh_matches.json (с дедупликацией)
 python scripts/import_matches.py --fresh
 ```
@@ -75,7 +78,8 @@ API: `GET /api/games?page=1&per_page=50` (пагинация, `per_page` ≤ 200
 - `hero_strategies.py` — для каждого героя, на котором вы играли > N игр, строит карту "что работает / что нет" по факторам: кастом-комп vs вражеский драфт, дельта GPM на ~10 мин, смерти-до-10-минут, контриб в командах-с-победой против проигрышных.
 - `macro_analyzer.py` + `report_generator.py` — макро-анализ свежих матчей vs бенчмарки ранга (GPM/XPM/LH, смерти, урон) и текстовые отчёты с трендами.
 - `web_fetcher.py` + `fetcher.py` — загрузка матчей из OpenDota API (recentMatches + детали `/matches/{id}`, дедупликация по `match_id`).
-- `http.py` — единый HTTP-клиент обоих fetcher'ов (`urllib` + retry на 429/сеть).
+- `stratz_fetcher.py` — загрузка матчей из Stratz GraphQL API (полные данные за 1 запрос; `STRATZ_API_KEY` обязателен). Нормализует в тот же формат (`source="stratz"`), поэтому Stratz-матчи сразу участвуют во всём анализе.
+- `http.py` — единый HTTP-клиент обоих fetcher'ов (`urllib` + retry на 429/сеть; `post_json` для GraphQL-запросов Stratz).
 - `fresh_cache.py` — TTL-кэш (60 c) свежих матчей: страницы `/` и `/games` (секция «Свежие матчи») не ждут API, протухшее отдаётся сразу с фоновым обновлением.
 - `auto_update.py` — фоновое обновление `games.json` каждые N минут, состояние в `games/.auto_update_state.json`.
 
@@ -191,7 +195,9 @@ pip install pytest                # только для запуска тест�
 Настройки — через переменные окружения (дефолты в `analysis/config.py`):
 `DOTA_ACCOUNT_ID` (по умолчанию 41099157), `DOTA_STEAM_ID64`, `PORT` (9999),
 `DOTA_UPDATE_INTERVAL` (300 c), `DOTA_MAX_MATCHES` (100), `DOTA_MASTER_SECRET`,
-`STEAM_API_KEY` (нужен только для резолва vanity URL в `main.py fetch`).
+`STEAM_API_KEY` (нужен только для резолва vanity URL в `main.py fetch`),
+`STRATZ_API_KEY` (Bearer-токен Stratz GraphQL; нужен для `--source stratz`
+в `main.py fetch` и `scripts/fetch.py`; бесплатно на https://stratz.com/api).
 
 Тесты (не трогают `games/games.json` — хранилище подменяется на tmp):
 ```

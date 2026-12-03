@@ -7,10 +7,11 @@
 - `main.py` — CLI: `add`, `import <csv>`, `report`, `hero <name>`, `list`, `errors`, `fetch`, `fetch-heroes`, `auto-update start|stop|status`
 - `app.py` — Flask app. Страницы: `/`, `/games` (история + живые матчи, бывшая `/fresh` — редирект на `/games#live`), `/errors`, `/macro` (объединённая «Анализ и отчёт»; `/report` — редирект на `/macro`), `/heroes`, `/hero/<name>`, `/match/<id>`, `/api`, `/healthz`. Запуск через `run_simple`, без reloader/debugger
 - `analysis/stats_engine.py` — хранилище `games/games.json`, `add_game`, `import_csv`, `merge_games` (дедуп по `match_id`/CSV-ключу), `global_stats`, `hero_stats`, `detect_errors`, `analyze_all_games`, `get_game_by_match_id`, in-memory indexes (`_match_id_index`, `_hero_index`)
-- `analysis/config.py` — единый конфиг через env (`DOTA_ACCOUNT_ID`, `PORT`, `DOTA_UPDATE_INTERVAL`, `DOTA_MAX_MATCHES`, `DOTA_MASTER_SECRET`, `DOTA_STEAM_ID64`); использовать его, не хардкодить
+- `analysis/config.py` — единый конфиг через env (`DOTA_ACCOUNT_ID`, `PORT`, `DOTA_UPDATE_INTERVAL`, `DOTA_MAX_MATCHES`, `DOTA_MASTER_SECRET`, `DOTA_STEAM_ID64`, `STRATZ_API_KEY`); использовать его, не хардкодить
 - `analysis/http.py` — единый HTTP-клиент (`fetch_json` с retry); новый сетевой код — только через него
 - `analysis/fresh_cache.py` — TTL-кэш (60 c) свежих матчей, stale-while-revalidate; страницы `/` и `/games` (секция живых матчей) идут через него, не напрямую в API
 - `analysis/fetcher.py` — OpenDota API (`urllib`, без внешних зависимостей): `get_player_matches`, `normalize_open_dota_match`, `save_matches`, `resolve_steam_profile`, `get_heroes_list`. Дедупликация по `match_id`
+- `analysis/stratz_fetcher.py` — Stratz GraphQL API (`post_json` из `http.py`, Bearer-токен `STRATZ_API_KEY`): `get_player_matches`, `normalize_stratz_match`, `save_matches`. 32-битный `account_id` — тот же, что у OpenDota. Нормализует в тот же формат (`source="stratz"`), поэтому Stratz-матчи сразу попадают во весь анализ (`stats_engine`, `hero_strategies`, `macro_analyzer`, отчёты). `gameMode`/`lobbyType` запрашиваются как числа (`@enum(as: NUMBER)`) — совместимы с числовыми константами OpenDota
 - `analysis/web_fetcher.py`, `analysis/macro_analyzer.py`, `analysis/report_generator.py` — свежие матчи, макро-анализ, отчёты (`analyze_match` для детали матча)
 - `analysis/hero_strategies.py` — стратегии победы по героям
 - `analysis/template_utils.py` — регистрация Jinja globals (`hero_slug`, `hero_img_url`, `HERO_SLUG_MAP`)
@@ -35,8 +36,9 @@ python main.py hero Invoker
 python main.py list --count 10
 python main.py errors
 python main.py fetch --steam-id <SteamID64> --max 50
+python main.py fetch --source stratz --steam-id <SteamID64> --max 30   # Stratz GraphQL (нужен STRATZ_API_KEY)
 python main.py fetch-heroes
-python scripts/fetch.py --steam-id64 76561198001364885 --max 30 --source web|api
+python scripts/fetch.py --steam-id64 76561198001364885 --max 30 --source web|api|stratz
 python scripts/import_matches.py --fresh|--csv <file>|--json <file>
 # веб:
 start_web.bat                      # или: python app.py  -> http://localhost:9999
@@ -51,6 +53,7 @@ start_web.bat                      # или: python app.py  -> http://localhost:
 3. **Портреты героев.** Использовать `hero_slug()` / `hero_img_url()` из `app.py` (локальный `static/heroes/<slug>.png`, fallback `https://cdn.opendota.com/heroes/<slug>.png`). Маппинг в `HERO_SLUG_MAP` — дополнять его, а не хардкодить URL в шаблонах.
 4. **Данные игр.** Читать/писать только через функции `stats_engine` (`_load_games`/`_save_games` — приватные, снаружи использовать `get_games`, `add_game`, `save_matches`, `merge_games`). Схема записи: `date, hero(Title), role(lower), result(win|loss), kills, deaths, assists, rotl, last_hits, gpm, xpm, game_mode, draft_allies, draft_enemies, notes, match_id, source`. Дедупликация: по `(date, hero, kills, deaths)` для CSV, по `match_id` для OpenDota. `open(..., encoding="utf-8")`, `json.dump(ensure_ascii=False)`.
 5. **OpenDota fetcher.** Только через `analysis/fetcher.py`: `urllib` + `User-Agent: DOTA_MASTER/1.0`, пауза `RATE_LIMIT_DELAY=1.0с`, retry на 429. `SteamID64 -> account_id = SID64 - 76561197960265728`. Даты в локальном времени игрока (UTC+7). Дефолтный `account_id=41099157` (`DOTA_ACCOUNT_ID`, `DOTA_UPDATE_INTERVAL` через env).
+5b. **Stratz fetcher.** Только через `analysis/stratz_fetcher.py`: GraphQL POST через `post_json` из `http.py`, Bearer-токен из `config.STRATZ_API_KEY` (retry на 429/401 как у `http.py`). `account_id` — 32-битный SteamID32 (тот же, что у OpenDota). Резолв `SteamID64 -> account_id` переиспользуется из `fetcher._steam_id64_to_account_id`. Нормализация — в `normalize_stratz_match`, выходной формат идентичен OpenDota (`source="stratz"`), чтобы матчи сразу шли во весь анализ. Без `STRATZ_API_KEY` источник молча возвращает `[]` с понятным сообщением.
 6. **Windows-специфика в `app.py`.** Не удалять `_SafeStderr`/патч colorama и `_is_process_running` (tasklist) — без них краш на Windows (`os.kill(pid,0)` и colorama с перенаправленным stderr не работают). Те же причины: запуск через `run_simple`, не `app.run`.
 7. **Пути.** `app.py` делает `os.chdir` в корень проекта — относительные пути (`games/`, `data/`, `static/`) резолвятся оттуда. В `main.py` и `scripts/*.py` добавлен `sys.path.insert` корня — сохранять.
 8. **Безопасность в `app.py`.** Security headers (CSP, X-Frame-Options, etc.), rate limiting на `/api/*` (in-memory), input validation helpers (`sanitize_string`, `validate_*`). Не убирать без замены.
