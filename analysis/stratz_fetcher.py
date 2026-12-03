@@ -15,6 +15,7 @@ OpenDota `account_id`. Поэтому резолв SteamID64 -> account_id пе�
 (stats_engine, hero_strategies, macro_analyzer, отчёты) без доп. правок.
 """
 
+import time
 from datetime import datetime, timezone, timedelta
 from typing import Optional
 
@@ -284,3 +285,83 @@ def save_matches(games: list[dict]) -> int:
     """Сохранить загруженные из Stratz матчи в games.json (дедуп по match_id)."""
     from .fetcher import save_matches as _save
     return _save(games)
+
+
+# ── Свежие (live) матчи для секции «Свежие матчи» на сайте ────────────────────
+
+def _parse_start_ts(start_raw: str) -> Optional[float]:
+    """ISO-строку startDateTime (UTC) -> unix timestamp."""
+    if not start_raw:
+        return None
+    iso = start_raw.replace("Z", "+00:00")
+    try:
+        return datetime.fromisoformat(iso).timestamp()
+    except ValueError:
+        return None
+
+
+def _time_ago(mins: int) -> str:
+    """Относительное время по-русски: '5 мин назад', '2 ч назад'."""
+    if mins < 1:
+        return "только что"
+    if mins < 60:
+        return f"{mins} мин назад"
+    hours = mins // 60
+    if hours < 24:
+        return f"{hours} ч назад"
+    return f"{hours // 24} дн назад"
+
+
+def get_fresh_view(account_id: int, limit: int = 20) -> list[dict]:
+    """Свежие матчи игрока из Stratz в формате шаблона /games (live-секция).
+
+    Возвращает список словарей с ключами, совместимыми с OpenDota-фетчером:
+    hero, match_id (str), time_ago, result, K, D, A, duration "MM:SS",
+    side, game_mode (число — форматируется через game_mode_name в шаблоне), date.
+    При отсутствии токена/сети — [] (вызывающий покажет ошибку).
+    """
+    data = _graphql(_PLAYER_MATCHES_QUERY, {
+        "accountId": int(account_id), "take": min(int(limit), 100)
+    })
+    if not data:
+        return []
+    player = data.get("player")
+    if not player:
+        return []
+    raw = player.get("matches") or []
+    if not raw:
+        return []
+
+    out = []
+    now_ts = time.time()
+    for m in sorted(raw, key=lambda x: (x.get("startDateTime") or ""), reverse=True)[:limit]:
+        # Найти себя среди 10 игроков матча
+        me = None
+        for p in m.get("players", []) or []:
+            if int(p.get("steamAccountId") or -1) == int(account_id):
+                me = p
+                break
+        if me is None and m.get("players"):
+            me = m["players"][0]
+
+        hero_id = (me or {}).get("heroId") or 0
+        hero_display = _hero_display_name(hero_id) if hero_id else "Unknown"
+        is_radiant = bool((me or {}).get("isRadiant", True))
+        result = "win" if (me or {}).get("isVictory", False) else "loss"
+        dur = int(m.get("durationSeconds") or 0)
+        ts = _parse_start_ts(m.get("startDateTime"))
+        mins = max(0, int((now_ts - ts) / 60)) if ts else 0
+        out.append({
+            "hero": hero_display,
+            "match_id": str(m.get("id", "")),
+            "time_ago": _time_ago(mins),
+            "result": result,
+            "K": int((me or {}).get("kills", 0) or 0),
+            "D": int((me or {}).get("deaths", 0) or 0),
+            "A": int((me or {}).get("assists", 0) or 0),
+            "duration": f"{dur // 60}:{dur % 60:02d}",
+            "side": "Radiant" if is_radiant else "Dire",
+            "game_mode": m.get("gameMode", ""),
+            "date": datetime.fromtimestamp(ts, tz=LOCAL_TZ).strftime("%Y-%m-%d %H:%M") if ts else "",
+        })
+    return out

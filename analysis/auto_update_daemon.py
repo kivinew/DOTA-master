@@ -31,6 +31,7 @@ from analysis.auto_update import (
     _is_running,
 )
 from analysis.config import ACCOUNT_ID, UPDATE_INTERVAL
+from analysis.fetch_source import get_fetch_source
 
 logging.basicConfig(
     level=logging.INFO,
@@ -67,6 +68,10 @@ def main():
     parser.add_argument(
         "--max", type=int, default=30, help="Максимум матчей за раз (по умолчанию 30)"
     )
+    parser.add_argument(
+        "--source", default=None, choices=("opendota", "stratz"),
+        help="Источник данных (opendota/stratz); по умолчанию — сохранённое предпочтение"
+    )
     args = parser.parse_args()
 
     # Обработчики сигналов
@@ -82,6 +87,7 @@ def main():
         account_id=args.account_id,
         interval_seconds=args.interval,
         max_matches=args.max,
+        source=args.source or get_fetch_source(),
         owner="daemon",
     )
 

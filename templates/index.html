@@ -78,7 +78,7 @@
 <!-- Свежие матчи -->
 {% if fresh_matches and fresh_matches|length > 0 %}
 <div class="dota-section">
-    <div class="dota-section-title"><span class="icon">🔄</span> Свежие матчи (последние 20)</div>
+    <div class="dota-section-title"><span class="icon">🔄</span> Свежие матчи из {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }} (последние 20)</div>
     {% for m in fresh_matches[:10] %}
     {% set mslug = hero_slug(m.hero) %}
     <a href="/match/{{ m.match_id }}" class="match-preview-link">
@@ -129,7 +129,7 @@
         {% endif %}
     </div>
     <p class="muted fs-sm mt-sm">
-        * Данные из OpenDota API. GPM/XPM/last_hits могут отсутствовать.
+        * Данные из {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }} API. GPM/XPM/last_hits могут отсутствовать.
     </p>
 </div>
 {% else %}

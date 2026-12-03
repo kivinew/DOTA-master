@@ -104,3 +104,44 @@ def test_hero_display_name_fallback():
     # hero_id=45 -> Pugna из embedded-таблицы fetcher.get_hero_name
     assert _hero_display_name(45) == "Pugna"
     assert _hero_display_name(999999).startswith("Hero_")
+
+
+# ── get_fresh_view (секция «Свежие матчи») ────────────────────────────────────
+
+import analysis.stratz_fetcher as sf
+
+
+def _fresh_players(**me_kw):
+    me = {
+        "playerSlot": 0, "heroId": 45, "isRadiant": True, "isVictory": True,
+        "steamAccountId": 41099157, "kills": 7, "deaths": 2, "assists": 14,
+    }
+    me.update(me_kw)
+    return [me]
+
+
+def test_get_fresh_view_normalizes(monkeypatch):
+    payload = {"player": {"matches": [
+        {"id": 9001, "startDateTime": "2026-12-03T10:00:00.000Z",
+         "durationSeconds": 2530, "gameMode": 0,
+         "players": _fresh_players()},
+    ]}}
+    monkeypatch.setattr(sf, "_graphql", lambda *a, **k: payload)
+    out = sf.get_fresh_view(41099157, limit=20)
+    assert len(out) == 1
+    m = out[0]
+    assert m["hero"] == "Pugna"
+    assert m["match_id"] == "9001"
+    assert m["result"] == "win"
+    assert m["K"] == 7 and m["D"] == 2 and m["A"] == 14
+    assert m["duration"] == "42:10"
+    assert m["side"] == "Radiant"
+    assert "2026-12-03" in m["date"]
+    assert "min назад" in m["time_ago"] or "ч" in m["time_ago"] or "дн" in m["time_ago"]
+
+
+def test_get_fresh_view_empty(monkeypatch):
+    monkeypatch.setattr(sf, "_graphql", lambda *a, **k: {"player": None})
+    assert sf.get_fresh_view(41099157) == []
+    monkeypatch.setattr(sf, "_graphql", lambda *a, **k: {})
+    assert sf.get_fresh_view(41099157) == []

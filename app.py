@@ -26,6 +26,7 @@ from analysis.report_generator import generate_full_report
 from analysis.fresh_cache import get_cached_fresh_view
 from analysis import fresh_cache
 from analysis import config as _cfg  # env: DOTA_ACCOUNT_ID, PORT, DOTA_UPDATE_INTERVAL...
+from analysis.fetch_source import get_fetch_source, set_fetch_source, VALID_SOURCES
 from analysis.template_utils import register_jinja_globals
 import markdown
 
@@ -272,11 +273,28 @@ def validate_kda_value(kda) -> bool:
 # ── Вспомогательные функции ──────────────────────────────────────────────────
 
 def load_fresh_matches():
-    """Свежие матчи: TTL-кэш живых данных OpenDota, при сбое — файл."""
+    """Свежие матчи: TTL-кэш живых данных OpenDota, при сбое — файл.
+
+    Если выбран источник Stratz и задан STRATZ_API_KEY — тянем live-матчи из
+    Stratz GraphQL (без файлового кэша, один запрос). Иначе — OpenDota (как раньше).
+    Поле `fresh_source` ('opendota'/'stratz') сообщает шаблону, что показывать.
+    """
+    if get_fetch_source() == "stratz" and _cfg.STRATZ_API_KEY:
+        from analysis.stratz_fetcher import get_fresh_view
+        try:
+            matches = get_fresh_view(_cfg.ACCOUNT_ID, limit=20)
+            return {"fresh_matches": matches, "account_id": _cfg.ACCOUNT_ID,
+                    "live": True, "fresh_source": "stratz"}
+        except Exception:
+            return {"fresh_matches": [], "account_id": _cfg.ACCOUNT_ID or None,
+                    "live": False, "source_note": "error", "fresh_source": "stratz"}
+
+    # OpenDota (историческое поведение)
     try:
         live, fresh = get_cached_fresh_view(_cfg.ACCOUNT_ID, limit=20)
         if live:
-            return {"fresh_matches": live, "account_id": _cfg.ACCOUNT_ID, "live": fresh}
+            return {"fresh_matches": live, "account_id": _cfg.ACCOUNT_ID,
+                    "live": fresh, "fresh_source": "opendota"}
         # Пустой ответ API отличим от «ещё не загружали»: это важно в UI.
         source_note = "empty"
     except Exception:
@@ -286,9 +304,10 @@ def load_fresh_matches():
         with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
         if isinstance(data, dict) and data.get("fresh_matches"):
+            data["fresh_source"] = "opendota"
             return data
     return {"fresh_matches": [], "account_id": _cfg.ACCOUNT_ID or None,
-            "live": False, "source_note": source_note}
+            "live": False, "source_note": source_note, "fresh_source": "opendota"}
 
 
 def _safe_number(value, default=0):
@@ -542,13 +561,68 @@ def api_auto_update_start():
     account_id = request.form.get("account_id") or request.args.get("account_id") or _cfg.ACCOUNT_ID
     interval = request.form.get("interval", request.args.get("interval"), type=int) or _cfg.UPDATE_INTERVAL
     max_matches = request.form.get("max_matches", request.args.get("max_matches"), type=int) or _cfg.MAX_MATCHES
-    start_auto_update(account_id, interval_seconds=interval, max_matches=max_matches)
+    source = request.form.get("source") or request.args.get("source") or None
+    start_auto_update(account_id, interval_seconds=interval, max_matches=max_matches, source=source)
     return jsonify({"status": "success", "message": "Автообновление запущено"})
 
 @app.route("/api/auto-update/stop", methods=["POST"])
 def api_auto_update_stop():
     stopped = stop_auto_update()
     return jsonify({"status": "success", "stopped": stopped})
+
+
+@app.route("/api/fetch-source", methods=["GET", "POST"])
+def api_fetch_source():
+    """GET — текущий источник и доступность Stratz; POST — сохранить выбор."""
+    if request.method == "POST":
+        src = request.form.get("source") or request.args.get("source") or ""
+        src = set_fetch_source(src)
+        return jsonify({"status": "success", "source": src})
+    return jsonify({
+        "status": "success",
+        "source": get_fetch_source(),
+        "valid": list(VALID_SOURCES),
+        "stratz_enabled": bool(_cfg.STRATZ_API_KEY),
+    })
+
+
+@app.route("/api/fetch", methods=["POST"])
+def api_fetch():
+    """Разовая загрузка матчей из выбранного источника в games.json.
+
+    Параметры (form/query): source=opendota|stratz (по умолчанию — сохранённый),
+    max=N (1..100). Использует быстрый путь OpenDota (web) и Stratz GraphQL.
+    """
+    source = (request.form.get("source") or request.args.get("source") or get_fetch_source())
+    source = (source or "").strip().lower()
+    if source not in VALID_SOURCES:
+        return api_error("Unknown source", 400)
+
+    try:
+        max_matches = int(request.form.get("max", request.args.get("max")) or 30)
+    except (TypeError, ValueError):
+        max_matches = 30
+    max_matches = max(1, min(max_matches, 100))
+
+    try:
+        if source == "stratz":
+            from analysis.stratz_fetcher import get_player_matches, save_matches
+            if not _cfg.STRATZ_API_KEY:
+                return jsonify({"status": "error",
+                                "message": "STRATZ_API_KEY не задан — Stratz недоступен"}), 200
+            matches = get_player_matches(int(_cfg.ACCOUNT_ID), max_matches=max_matches)
+            added = save_matches(matches)
+        else:
+            from analysis.web_fetcher import fetch_and_save
+            added = fetch_and_save(str(_cfg.ACCOUNT_ID), max_matches=max_matches)
+        set_fetch_source(source)  # запомнить выбор для автообновления/UI
+        return jsonify({
+            "status": "success", "source": source, "added": added,
+            "message": f"Добавлено {added} новых матчей из {source}",
+        })
+    except Exception as exc:  # noqa: BLE001 — не падаем на сетевой ошибке
+        return jsonify({"status": "error",
+                        "message": f"Ошибка загрузки из {source}: {exc}"}), 200
 
 
 # ── Страницы ────────────────────────────────────────────────────────────────
@@ -562,6 +636,7 @@ def index():
     return render_template("index.html",
         stats=stats,
         fresh_matches=fresh_sorted,
+        fresh_source=fresh.get("fresh_source", "opendota"),
         top_heroes=top_heroes,
         total_games=len(get_games()))
 
@@ -681,7 +756,10 @@ def games_page():
         fresh_latest=(fresh_sorted[0].get("date") if fresh_sorted else None),
         account_id=fresh.get("account_id"),
         live=fresh.get("live"),
-        source_note=fresh.get("source_note"))
+        source_note=fresh.get("source_note"),
+        fresh_source=fresh.get("fresh_source", "opendota"),
+        current_source=get_fetch_source(),
+        stratz_enabled=bool(_cfg.STRATZ_API_KEY))
 
 
 @app.route("/fresh")
