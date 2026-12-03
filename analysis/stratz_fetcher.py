@@ -1,0 +1,286 @@
+# -*- coding: utf-8 -*-
+"""DOTA_MASTER — загрузка матчей из Stratz GraphQL API.
+
+Stratz (https://stratz.com) — альтернативный источник статистики Dota 2 с
+богатым GraphQL API (поминутные таймлайны, IMP, детальные тайминги). В отличие
+от OpenDota, эндпоинт требует Bearer-токен (`STRATZ_API_KEY`): бесплатно по
+https://stratz.com/api после входа через Steam.
+
+Stratz оперирует 32-битным `steamAccountId` (SteamID32) — тем же, что и
+OpenDota `account_id`. Поэтому резолв SteamID64 -> account_id переиспользуется
+из `analysis.fetcher`.
+
+Все матчи нормализуются в тот же внутренний формат, что у OpenDota
+(`source="stratz"`), поэтому они сразу попадают во все существующие анализы
+(stats_engine, hero_strategies, macro_analyzer, отчёты) без доп. правок.
+"""
+
+from datetime import datetime, timezone, timedelta
+from typing import Optional
+
+from .http import post_json
+from .config import STRATZ_API_KEY
+
+STRATZ_ENDPOINT = "https://api.stratz.com/graphql"
+
+# Часовой пояс игрока (UTC+7 без DST) — совпадает с web_fetcher/local логикой,
+# чтобы даты матчей не "скакали" на день при утренних играх.
+LOCAL_TZ = timezone(timedelta(hours=7))
+
+
+def _has_token() -> bool:
+    """Есть ли токен Stratz для запросов."""
+    return bool(STRATZ_API_KEY and STRATZ_API_KEY.strip())
+
+
+# ── GraphQL-запрос ───────────────────────────────────────────────────────────
+
+# gameMode/lobbyType запрашиваем как числа (@enum(as: NUMBER)), чтобы они
+# совпадали с числовыми константами OpenDota и корректно отображались через
+# template_utils.game_mode_name().
+_PLAYER_MATCHES_QUERY = """
+query PlayerMatches($accountId: Long!, $take: Int!) {
+  player(steamAccountId: $accountId) {
+    matches(request: { take: $take }) {
+      id
+      startDateTime
+      durationSeconds
+      gameMode @enum(as: NUMBER)
+      lobbyType @enum(as: NUMBER)
+      radiantWin
+      players {
+        playerSlot
+        heroId
+        isRadiant
+        isVictory
+        steamAccountId
+        kills
+        deaths
+        assists
+        numLastHits
+        numDenies
+        goldPerMinute
+        experiencePerMinute
+        level
+        networth
+      }
+    }
+  }
+}
+"""
+
+
+# ── Низкоуровневая загрузка ───────────────────────────────────────────────────
+
+def _graphql(query: str, variables: dict) -> Optional[dict]:
+    """Выполнить GraphQL-запрос к Stratz с Bearer-токеном.
+
+    Возвращает содержимое поля `data` или None при ошибке/отсутствии токена.
+    Ошибки GraphQL (в теле ответа, HTTP 200) логируются и возвращают None.
+    """
+    if not _has_token():
+        print("  STRATZ_API_KEY не задан — не могу обратиться к Stratz GraphQL. "
+              "Получите токен на https://stratz.com/api и укажите в .env.")
+        return None
+    headers = {"Authorization": f"Bearer {STRATZ_API_KEY.strip()}"}
+    resp = post_json(
+        STRATZ_ENDPOINT,
+        {"query": query, "variables": variables},
+        headers=headers,
+        timeout=30,
+        retries=3,
+    )
+    if resp is None:
+        return None
+    if isinstance(resp, dict) and resp.get("errors"):
+        msgs = "; ".join(str(e.get("message", e)) for e in resp["errors"])
+        print(f"  Stratz GraphQL error: {msgs}")
+        return None
+    return resp.get("data") if isinstance(resp, dict) else None
+
+
+# ── Имя героя ─────────────────────────────────────────────────────────────────
+
+def _hero_display_name(hero_id: int) -> str:
+    """Имя героя по hero_id (ID совпадают с OpenDota/Valve)."""
+    if not hero_id:
+        return "Unknown"
+    from .fetcher import load_heroes_cache, get_hero_name
+    cache = load_heroes_cache()
+    cached = cache.get(str(hero_id)) if cache else None
+    if cached:
+        return cached
+    if hero_id:
+        return get_hero_name(hero_id)
+    return f"Hero_{hero_id}"
+
+
+# ── Нормализация одного матча ─────────────────────────────────────────────────
+
+def normalize_stratz_match(match: dict, account_id: int) -> Optional[dict]:
+    """Преобразовать один матч Stratz в наш внутренний формат.
+
+    Args:
+        match: объект из `matches` в ответе Stratz.
+        account_id: 32-битный Steam account_id игрока (для поиска своих данных
+            среди 10 игроков матча и определения стороны/результата).
+
+    Возвращает нормализованный dict (source="stratz") или None.
+    """
+    try:
+        match_id = match.get("id")
+        if not match_id:
+            return None
+
+        # Дата: Stratz отдаёт startDateTime в UTC (ISO 8601). Переводим в
+        # локальное время игрока (UTC+7), как остальные фетчеры.
+        date_iso = ""
+        date_full = ""
+        start_raw = match.get("startDateTime")
+        if start_raw:
+            # 'Z' -> '+00:00' для совместимости с fromisoformat (Python < 3.11)
+            iso = start_raw.replace("Z", "+00:00")
+            try:
+                dt_utc = datetime.fromisoformat(iso)
+            except ValueError:
+                dt_utc = None
+            if dt_utc is not None:
+                dt_local = dt_utc.astimezone(LOCAL_TZ)
+                date_iso = dt_local.date().isoformat()
+                date_full = dt_local.strftime("%Y-%m-%d %H:%M:%S +07")
+
+        # Найти игрока в матче (по steamAccountId; OpenDota account_id == Stratz steamAccountId)
+        me = None
+        for p in match.get("players", []) or []:
+            pid = p.get("steamAccountId")
+            if pid is not None and int(pid) == int(account_id):
+                me = p
+                break
+        # Fallback: если аккаунт не найден (очень редко), берём первого radiant
+        if me is None:
+            for p in match.get("players", []) or []:
+                if p.get("isRadiant"):
+                    me = p
+                    break
+        if me is None and match.get("players"):
+            me = match["players"][0]
+
+        hero_id = (me or {}).get("heroId") or 0
+        hero_display = _hero_display_name(hero_id)
+
+        # Результат/сторона берём напрямую из isVictory / isRadiant матча игрока
+        is_radiant = bool((me or {}).get("isRadiant", True))
+        is_victory = bool((me or {}).get("isVictory", False))
+        result = "win" if is_victory else "loss"
+
+        kills = int((me or {}).get("kills", 0) or 0)
+        deaths = int((me or {}).get("deaths", 0) or 0)
+        assists = int((me or {}).get("assists", 0) or 0)
+        last_hits = int((me or {}).get("numLastHits", 0) or 0)
+        denies = int((me or {}).get("numDenies", 0) or 0)
+        gpm = int((me or {}).get("goldPerMinute", 0) or 0)
+        xpm = int((me or {}).get("experiencePerMinute", 0) or 0)
+        level = int((me or {}).get("level", 0) or 0)
+        net_worth = int((me or {}).get("networth", 0) or 0)
+        player_slot = int((me or {}).get("playerSlot", 0) or 0)
+
+        duration = int(match.get("durationSeconds", 0) or 0)
+        game_mode = str(match.get("gameMode", "") or "")
+        lobby_type = str(match.get("lobbyType", "") or "")
+
+        # RoTL Stratz не предоставляет — ставим 0 (как OpenDota-фетчер).
+        rotl = 0.0
+
+        return {
+            "date": date_iso,
+            "date_full": date_full,
+            "hero": hero_display,
+            "hero_id": hero_id,
+            "role": "",                       # Stratz не даёт роль явно
+            "result": result,
+            "kills": kills,
+            "deaths": deaths,
+            "assists": assists,
+            "rotl": rotl,
+            "last_hits": last_hits,
+            "gpm": gpm,
+            "xpm": xpm,
+            "denies": denies,
+            "level": level,
+            "net_worth": net_worth,
+            "game_mode": game_mode,
+            "lobby_type": lobby_type,
+            "duration": duration,
+            "player_slot": player_slot,
+            "draft_allies": "",               # Stratz не возвращает драфт в этом запросе
+            "draft_enemies": "",
+            "notes": "",
+            "match_id": match_id,
+            "source": "stratz",
+        }
+    except Exception as e:  # noqa: BLE001 — логируем и пропускаем битый матч
+        print(f"  Не удалось нормализовать матч {match.get('id')}: {e}")
+        return None
+
+
+# ── Высокоуровневая загрузка ──────────────────────────────────────────────────
+
+def get_player_matches(
+    account_id: int,
+    max_matches: int = 100,
+    skip_duplicates: Optional[set] = None,
+    enrich_missing: bool = True,
+) -> list[dict]:
+    """Загрузить недавние матчи игрока из Stratz.
+
+    Args:
+        account_id: 32-битный Steam account_id (SteamID32).
+        max_matches: максимум матчей (Stratz отдаёт до 100 за запрос).
+        skip_duplicates: set match_id, которые уже есть (инкрементальная загрузка).
+        enrich_missing: зарезервировано для совместимости с сигнатурой
+            fetcher.get_player_matches; Stratz уже возвращает полные данные.
+
+    Returns:
+        Список нормализованных записей (source="stratz").
+    """
+    take = min(int(max_matches) or 100, 100)
+    print(f"  Fetching matches for account_id={account_id} from Stratz (take={take})...")
+    data = _graphql(_PLAYER_MATCHES_QUERY, {"accountId": account_id, "take": take})
+    if not data:
+        return []
+    player = data.get("player")
+    if not player:
+        print("  Stratz: player не найден (профиль приватный или нет игр).")
+        return []
+    raw_matches = player.get("matches") or []
+    if not raw_matches:
+        print("  Stratz: матчей не найдено.")
+        return []
+
+    # Сортируем по дате (новые сначала) — Stratz не гарантирует порядок.
+    def _sort_key(m):
+        ts = m.get("startDateTime") or ""
+        return ts
+    raw_matches = sorted(raw_matches, key=_sort_key, reverse=True)
+
+    matches = []
+    seen_ids = skip_duplicates or set()
+    for m in raw_matches:
+        match_id = m.get("id")
+        if match_id in seen_ids:
+            continue
+        parsed = normalize_stratz_match(m, account_id)
+        if parsed:
+            matches.append(parsed)
+            seen_ids.add(match_id)
+        if len(matches) >= max_matches:
+            break
+
+    print(f"  Got {len(matches)} matches from Stratz")
+    return matches
+
+
+def save_matches(games: list[dict]) -> int:
+    """Сохранить загруженные из Stratz матчи в games.json (дедуп по match_id)."""
+    from .fetcher import save_matches as _save
+    return _save(games)

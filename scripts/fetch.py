@@ -11,7 +11,8 @@ fetch_web_matches.py одним скриптом с выбором источн�
 
 Источники (--source):
   web — быстрый: recentMatches + догоняющий запрос (без деталей матча);
-  api — медленный, но богатый: детали каждого /matches/{id} (KDA/GPM/XPM/дpафт).
+  api — медленный, но богатый: детали каждого /matches/{id} (KDA/GPM/XPM/дpафт);
+  stratz — GraphQL API Stratz (нужен STRATZ_API_KEY), полные данные за 1 запрос.
 """
 
 import argparse
@@ -57,8 +58,9 @@ def main() -> None:
     ap.add_argument("--account-id", help="account_id (по умолчанию из DOTA_ACCOUNT_ID)")
     ap.add_argument("--steam-id64", help="SteamID64 из профиля Steam (17 цифр)")
     ap.add_argument("--max", type=int, default=30, help="максимум матчей (по умолчанию 30)")
-    ap.add_argument("--source", choices=("web", "api"), default="web",
-                    help="web — быстро без деталей, api — медленно с деталями")
+    ap.add_argument("--source", choices=("web", "api", "stratz"), default="web",
+                    help="web — быстро без деталей, api — медленно с деталями, "
+                         "stratz — GraphQL API Stratz (нужен STRATZ_API_KEY)")
     args = ap.parse_args()
 
     account_id = _resolve_account_id(args)
@@ -70,6 +72,18 @@ def main() -> None:
 
         print(f"  Быстрая загрузка (web) для account_id={account_id}, max={args.max}...")
         added = fetch_and_save(str(account_id), max_matches=args.max)
+    elif args.source == "stratz":
+        from analysis.stratz_fetcher import get_player_matches, save_matches
+
+        print(f"  Загрузка из Stratz для account_id={account_id}, max={args.max}...")
+        matches = get_player_matches(account_id, max_matches=args.max)
+        added = save_matches(matches)
+        if matches:
+            print("  Первые несколько:")
+            for m in matches[:3]:
+                print(f"    [{m.get('date')}] {m.get('hero')} | {m.get('result')} | "
+                      f"KDA={m.get('kills')}/{m.get('deaths')}/{m.get('assists')} | "
+                      f"GPM={m.get('gpm')} XPM={m.get('xpm')}")
     else:
         from analysis.fetcher import get_player_matches, save_matches
 

@@ -36,6 +36,7 @@ python main.py fetch-heroes     # Update hero cache from OpenDota
 # Fetch matches from OpenDota (scripts/fetch.py is canonical)
 python scripts/fetch.py --steam-id64 76561198001364885 --max 30           # web (fast, recentMatches)
 python scripts/fetch.py --steam-id64 76561198001364885 --max 30 --source api  # api (full detail)
+python scripts/fetch.py --steam-id64 76561198001364885 --max 30 --source stratz  # Stratz GraphQL (needs STRATZ_API_KEY)
 python scripts/import_matches.py --fresh  # Import from games/fresh_matches.json (deduped)
 
 # Tests (uses tmp storage, doesn't touch games/games.json)
@@ -50,16 +51,17 @@ python -m pytest tests/test_stats_engine.py -q  # single test file
 |------|---------|
 | app.py | Flask app (port 9999), registers Jinja globals, API + page routes. Uses `run_simple` (no reloader/debugger). Chdirs to project root. |
 | main.py | CLI with subcommands (add/import/report/hero/list/errors/fetch/fetch-heroes/auto-update). Inserts project root into sys.path. |
-| scripts/fetch.py | Canonical match fetcher (web/api sources), writes to games/games.json via analysis.* |
+| scripts/fetch.py | Canonical match fetcher (web/api/stratz sources), writes to games/games.json via analysis.* |
 | scripts/import_matches.py | Import fresh matches from games/fresh_matches.json with dedup |
 
 ### Core Modules (analysis/)
 | Module | Responsibility |
 |--------|----------------|
-| config.py | **Single source of truth** for env config (DOTA_ACCOUNT_ID, PORT, DOTA_UPDATE_INTERVAL, DOTA_MAX_MATCHES, DOTA_MASTER_SECRET, DOTA_STEAM_ID64). Use this, don't hardcode. |
-| http.py | Shared HTTP client (`fetch_json` with retry on 429/network errors). All network code must use this. |
+| config.py | **Single source of truth** for env config (DOTA_ACCOUNT_ID, PORT, DOTA_UPDATE_INTERVAL, DOTA_MAX_MATCHES, DOTA_MASTER_SECRET, DOTA_STEAM_ID64, STRATZ_API_KEY). Use this, don't hardcode. |
+| http.py | Shared HTTP client (`fetch_json` GET + `post_json` for GraphQL, retry on 429/network errors). All network code must use this. |
 | fetcher.py | OpenDota API: get_player_matches, normalize_open_dota_match, save_matches, resolve_steam_profile, get_heroes_list. Rate limit 1s, User-Agent: DOTA_MASTER/1.0. |
 | web_fetcher.py | OpenDota API (альтернатива API): загрузка recentMatches + догоняющий запрос |
+| stratz_fetcher.py | Stratz GraphQL API: get_player_matches, normalize_stratz_match, save_matches. Needs STRATZ_API_KEY (Bearer). Uses 32-bit account_id (= OpenDota account_id). Normalizes to same schema (source="stratz"). |
 | fresh_cache.py | TTL cache (60s) stale-while-revalidate for fresh matches. `/` and `/games` (live section) hit this, not API directly. |
 | stats_engine.py | Storage, aggregation, detect_errors, merge_games, get_game_by_match_id, in-memory indexes (_match_id_index, _hero_index). Private `_load_games`/`_save_games` — use public API. |
 | macro_analyzer.py | Match analysis vs Legend benchmarks (GPM/XPM/LH, deaths, damage). Single request per match. |
@@ -74,6 +76,7 @@ python -m pytest tests/test_stats_engine.py -q  # single test file
 ### Data Flow
 `
 OpenDota API -> fetcher.py/web_fetcher.py -> stats_engine.save_matches()
+Stratz GraphQL -> stratz_fetcher.py        -> stats_engine.save_matches()
                                                     v
                                               games/games.json
                                                     v
@@ -143,7 +146,7 @@ Utility: `.muted`, `.gold`, `.cyan`, `.fs-sm` (0.8rem), `.fs-xs` (0.7rem), `.mon
 ```
 date, hero(Title), role(lower), result(win|loss), kills, deaths, assists, rotl,
 last_hits, gpm, xpm, game_mode, draft_allies, draft_enemies, notes,
-match_id, source(opendota_web|opendota|csv|manual)
+match_id, source(opendota_web|opendota|stratz|csv|manual)
 ```
 - Dedup: CSV by `(date, hero, kills, deaths)`; OpenDota by `match_id`
 - `rotl == 0` means "no data from OpenDota" — not flagged as error
@@ -165,6 +168,7 @@ match_id, source(opendota_web|opendota|csv|manual)
 | DOTA_MAX_MATCHES | 100 | Max matches to fetch/store |
 | DOTA_MASTER_SECRET | — | Flask secret key |
 | STEAM_API_KEY | — | Only for vanity URL resolution in CLI fetch |
+| STRATZ_API_KEY | — | Stratz GraphQL Bearer token; required for `--source stratz` (free at https://stratz.com/api) |
 
 ### Dependencies
 - Python 3.10+

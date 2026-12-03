@@ -29,3 +29,8 @@ MAX_MATCHES: int = _int_env("DOTA_MAX_MATCHES", 100)
 # Flask secret: только из env; без него — одноразовый (сессии сгорят при рестарте).
 # Приложение не использует сессии, поэтому эфемерный ключ безопасен для dev.
 SECRET_KEY: str = os.environ.get("DOTA_MASTER_SECRET") or secrets.token_hex(32)
+
+# Stratz GraphQL API — Bearer-токен (бесплатно после входа через Steam:
+# https://stratz.com/api). Без него источник `stratz` недоступен.
+# Stratz принимает 32-битный account_id (SteamID32) — тот же, что для OpenDota.
+STRATZ_API_KEY: str = os.environ.get("STRATZ_API_KEY", "")

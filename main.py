@@ -202,13 +202,24 @@ def cmd_fetch(args):
         return
 
     max_games = args.max or 50
-    print(f"  Загружаю до {max_games} игр из OpenDota...")
-    matches = get_player_matches(account_id, max_matches=max_games)
-    if not matches:
-        print("  Не получил матчи. Проверьте account_id и соединение.")
-        return
+    source = (getattr(args, "source", "opendota") or "opendota").lower()
 
-    saved = save_matches(matches)
+    if source == "stratz":
+        from analysis.stratz_fetcher import get_player_matches as stratz_matches, save_matches as stratz_save
+        print(f"  Загружаю до {max_games} игр из Stratz (account_id={account_id})...")
+        matches = stratz_matches(account_id, max_matches=max_games)
+        if not matches:
+            print("  Не получил матчи. Проверьте STRATZ_API_KEY и соединение.")
+            return
+        saved = stratz_save(matches)
+    else:
+        print(f"  Загружаю до {max_games} игр из OpenDota (account_id={account_id})...")
+        matches = get_player_matches(account_id, max_matches=max_games)
+        if not matches:
+            print("  Не получил матчи. Проверьте account_id и соединение.")
+            return
+        saved = save_matches(matches)
+
     print(f"  Сохранено {saved} новых игр в games.json")
 
     # Print summary of first few
@@ -326,9 +337,11 @@ def main():
     hr.set_defaults(func=cmd_hero)
 
     # fetch
-    ft = subparsers.add_parser("fetch", help="Загрузить матчи из OpenDota")
+    ft = subparsers.add_parser("fetch", help="Загрузить матчи из OpenDota/Stratz")
     ft.add_argument("--steam-id", help="SteamID64 или vanity URL")
     ft.add_argument("--max", type=int, default=50, help="Максимум игр (по умолчанию 50)")
+    ft.add_argument("--source", choices=("opendota", "stratz"), default="opendota",
+                    help="Источник данных: opendota (по умолчанию) или stratz (нужен STRATZ_API_KEY)")
     ft.set_defaults(func=cmd_fetch)
 
     # fetch-heroes

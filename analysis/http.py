@@ -53,3 +53,52 @@ def fetch_json(url: str, timeout: int = 30, retries: int = 3,
             return None
     print(f"  Не удалось после {retries} попыток: {last_err} ({url})")
     return None
+
+
+def post_json(url: str, payload: dict, *, headers: Optional[dict] = None,
+              timeout: int = 30, retries: int = 3) -> Optional[dict | list]:
+    """POST JSON, распарсить JSON-ответ. При ошибке — None (после retry).
+
+    Используется для GraphQL-эндпоинтов (например, Stratz), которым нужен
+    тело запроса и/или заголовок авторизации. Логика retry та же, что у
+    `fetch_json`: 429 и сетевые ошибки повторяются с экспоненциальной
+    паузой; 401 (плохой/пустой токен) и прочие HTTP-ошибки — None сразу.
+    """
+    last_err = None
+    base_headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+    }
+    if headers:
+        base_headers.update(headers)
+    data = json.dumps(payload).encode("utf-8")
+
+    for attempt in range(max(1, retries)):
+        try:
+            req = urllib.request.Request(
+                url, data=data, headers=base_headers, method="POST"
+            )
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if e.code == 429 and attempt < retries - 1:
+                wait = 2 ** attempt
+                print(f"  Rate limited (429), жду {wait}с...")
+                time.sleep(wait)
+                continue
+            if e.code == 401:
+                print("  HTTP 401: неверный или отсутствующий токен авторизации (STRATZ_API_KEY)")
+                return None
+            print(f"  HTTP {e.code}: {e.reason} ({url})")
+            return None
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            last_err = e
+            print(f"  Сеть (попытка {attempt + 1}/{retries}): {e}")
+            if attempt < retries - 1:
+                time.sleep(2)
+                continue
+            return None
+    print(f"  Не удалось после {retries} попыток: {last_err} ({url})")
+    return None
