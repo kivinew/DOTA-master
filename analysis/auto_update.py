@@ -191,6 +191,7 @@ class AutoUpdateThread(threading.Thread):
         interval_seconds: int = 300,
         max_matches: int = 30,
         new_game_hours: int = 24,
+        source: str = "opendota",
         daemon: bool = True,
     ):
         super().__init__(daemon=daemon)
@@ -198,6 +199,7 @@ class AutoUpdateThread(threading.Thread):
         self.interval_seconds = interval_seconds
         self.max_matches = max_matches
         self.new_game_hours = new_game_hours
+        self.source = source if source in ("opendota", "stratz") else "opendota"
         self._stop_event = threading.Event()
         self.last_update: datetime | None = None
         self.games_added: int = 0
@@ -230,8 +232,16 @@ class AutoUpdateThread(threading.Thread):
         state = _read_state()
         # Резолвим account_id из состояния (на случай если изменили)
         self.account_id = state.get("account_id", self.account_id)
+        # Источник: из состояния (если меняли через сайт), иначе с текущего потока
+        self.source = state.get("source", self.source)
 
-        count = fetch_and_save(self.account_id, max_matches=self.max_matches)
+        if self.source == "stratz":
+            # Stratz GraphQL: полные данные за один запрос
+            from .stratz_fetcher import get_player_matches, save_matches
+            matches = get_player_matches(int(self.account_id), max_matches=self.max_matches)
+            count = save_matches(matches)
+        else:
+            count = fetch_and_save(self.account_id, max_matches=self.max_matches)
         self.last_update = datetime.now()
         if count:
             self.games_added += count
@@ -254,6 +264,7 @@ class AutoUpdateThread(threading.Thread):
             "interval_seconds": self.interval_seconds,
             "max_matches": self.max_matches,
             "new_game_hours": self.new_game_hours,
+            "source": self.source,
             "last_update": (
                 self.last_update.isoformat()
                 if self.last_update
@@ -283,6 +294,7 @@ def start_auto_update(
     interval_seconds: int = 300,
     max_matches: int = 30,
     new_game_hours: int = 24,
+    source: str = None,
     owner: str = "server",
 ) -> AutoUpdateThread | None:
     """
@@ -319,11 +331,17 @@ def start_auto_update(
     except (TypeError, ValueError):
         max_matches = 100
 
+    # Источник: явно задан -> он; иначе сохранённое предпочтение сайта
+    from .fetch_source import get_fetch_source
+    if source not in ("opendota", "stratz"):
+        source = get_fetch_source()
+
     t = AutoUpdateThread(
         account_id=str(account_id),
         interval_seconds=interval_seconds,
         max_matches=max_matches,
         new_game_hours=new_game_hours,
+        source=source,
     )
     t.start()
     _THREAD = t

@@ -2193,3 +2193,46 @@ a.dota-logo:hover .dota-logo-text {
         --dota-border: #2a2a3a !important;
     }
 }
+/* ── Stratz source toggle (Источник данных) ──────────────────────────────── */
+.source-toggle {
+    display: inline-flex;
+    border: 1px solid var(--dota-input-border, #2a2f3a);
+    border-radius: 4px;
+    overflow: hidden;
+}
+.source-toggle .source-btn {
+    background: var(--dota-input-bg, #15181f);
+    color: var(--dota-text, #c7ccd6);
+    border: none;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-family: inherit;
+}
+.source-toggle .source-btn + .source-btn {
+    border-left: 1px solid var(--dota-input-border, #2a2f3a);
+}
+.source-toggle .source-btn:hover:not(:disabled) {
+    background: #1d212b;
+}
+.source-toggle .source-btn.active {
+    background: #c9a84c;
+    color: #1a1206;
+    font-weight: 600;
+}
+.source-toggle .source-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Source badges in game history */
+.badge-src-stratz {
+    background: rgba(80, 160, 240, 0.18);
+    color: #6cb6f7;
+    border: 1px solid rgba(80, 160, 240, 0.4);
+}
+.badge-src-opendota {
+    background: rgba(201, 168, 76, 0.18);
+    color: #d9b85e;
+    border: 1px solid rgba(201, 168, 76, 0.4);
+}

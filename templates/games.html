@@ -7,6 +7,23 @@
 <h1 class="page-title">📋 Игры</h1>
 <p class="page-subtitle">История матчей из базы DOTA_MASTER ({{ total_games }} игр) и живые матчи из OpenDota</p>
 
+<!-- Источник данных (OpenDota / Stratz) -->
+<div class="dota-section" style="margin-bottom: 1.5rem;">
+    <div class="dota-section-title">🔌 Источник данных</div>
+    <p class="muted fs-sm mb-sm">
+        Откуда подгружать матчи в локальную базу. Выбор запоминается и используется автообновлением.
+        {% if not stratz_enabled %}<span class="badge badge-warn">Stratz выключен: нет STRATZ_API_KEY</span>{% endif %}
+    </p>
+    <div class="filter-row" style="display: flex; flex-wrap: wrap; gap: .75rem; align-items: center;">
+        <div class="source-toggle" id="source-toggle" role="group" aria-label="Источник данных">
+            <button type="button" class="source-btn{% if current_source == 'opendota' %} active{% endif %}" data-source="opendota">OpenDota</button>
+            <button type="button" class="source-btn{% if current_source == 'stratz' %} active{% endif %}" data-source="stratz"{% if not stratz_enabled %} disabled title="Нужен STRATZ_API_KEY"{% endif %}>Stratz</button>
+        </div>
+        <button type="button" id="fetch-now" class="btn btn-primary">⬇️ Загрузить из <span id="fetch-source-label">{% if current_source == 'stratz' %}Stratz{% else %}OpenDota{% endif %}</span></button>
+        <span id="fetch-status" class="muted fs-sm"></span>
+    </div>
+</div>
+
 <!-- Filters Section -->
 <div class="dota-section" style="margin-bottom: 1.5rem;">
     <div class="dota-section-title">🔍 Фильтры</div>
@@ -163,6 +180,7 @@
                 <th class="num">KDA</th>
                 <th>Мода</th>
                 <th class="center">Роль</th>
+                <th class="center">Источник</th>
                 <th class="center">Страница</th>
             </tr>
         </thead>
@@ -208,6 +226,12 @@
                 <td class="center fs-sm">
                     {{ g.role or '—' }}
                 </td>
+                <td class="center fs-xs">
+                    {% set _src = g.source or '' %}
+                    {% if _src == 'stratz' %}<span class="badge badge-src-stratz">Stratz</span>
+                    {% elif _src in ('opendota', 'opendota_web') %}<span class="badge badge-src-opendota">OpenDota</span>
+                    {% else %}<span class="muted">—</span>{% endif %}
+                </td>
                 <td class="center">
                     {% if g.notes %}
                     <span class="fs-xs gold" title="{{ g.notes }}">📝</span>
@@ -242,4 +266,57 @@
     </div>
 </div>
 {% endif %}
+
+<script>
+(function () {
+  var toggle = document.getElementById('source-toggle');
+  var label = document.getElementById('fetch-source-label');
+  var status = document.getElementById('fetch-status');
+  var fetchBtn = document.getElementById('fetch-now');
+  if (!toggle) return;
+
+  function setActive(source) {
+    toggle.querySelectorAll('.source-btn').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.source === source);
+    });
+    if (label) label.textContent = source === 'stratz' ? 'Stratz' : 'OpenDota';
+  }
+
+  toggle.querySelectorAll('.source-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.disabled) return;
+      var src = b.dataset.source;
+      fetch('/api/fetch-source', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'source=' + encodeURIComponent(src)
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d.status === 'success') setActive(d.source); });
+    });
+  });
+
+  if (fetchBtn) {
+    fetchBtn.addEventListener('click', function () {
+      var active = toggle.querySelector('.source-btn.active');
+      var src = active ? active.dataset.source : 'opendota';
+      fetchBtn.disabled = true;
+      status.textContent = 'Загрузка…';
+      status.className = 'muted fs-sm';
+      fetch('/api/fetch', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'source=' + encodeURIComponent(src) + '&max=50'
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.status === 'success') { status.textContent = d.message; status.className = 'fs-sm gold'; }
+        else { status.textContent = d.message || 'Ошибка'; status.className = 'fs-sm badge-bad'; }
+      })
+      .catch(function () { status.textContent = 'Сетевая ошибка'; status.className = 'fs-sm badge-bad'; })
+      .finally(function () { fetchBtn.disabled = false; });
+    });
+  }
+})();
+</script>
 {% endblock %}
