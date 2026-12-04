@@ -2189,9 +2189,9 @@ a.dota-logo:hover .dota-logo-text {
 /* ── Ability Tooltip (detailed) ───────────────────────────────────────────── */
 .skill-badge {
     position: relative;
-    z-index: 1; /* create stacking context */
+    display: inline-block;
 }
-.skill-badge .ability-tooltip {
+.ability-tooltip {
     display: none;
     position: absolute;
     bottom: 120%;
@@ -2208,8 +2208,9 @@ a.dota-logo:hover .dota-logo-text {
     color: var(--dota-text, #d0d0d8);
     z-index: 9999; /* higher than any section */
     box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    pointer-events: none;
 }
-.skill-badge .ability-tooltip::after {
+.ability-tooltip::after {
     content: "";
     position: absolute;
     top: 100%;
@@ -2219,8 +2220,9 @@ a.dota-logo:hover .dota-logo-text {
     border-style: solid;
     border-color: var(--dota-border, #2a2a3a) transparent transparent transparent;
 }
-.skill-badge:hover .ability-tooltip,
-.skill-badge:focus-within .ability-tooltip {
+.skill-badge:hover + .ability-tooltip,
+.skill-badge:focus-within + .ability-tooltip,
+.ability-tooltip:hover {
     display: block;
 }
 .ability-tooltip-name {
