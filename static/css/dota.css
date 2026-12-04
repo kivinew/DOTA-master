@@ -2189,6 +2189,7 @@ a.dota-logo:hover .dota-logo-text {
 /* ── Ability Tooltip (detailed) ───────────────────────────────────────────── */
 .skill-badge {
     position: relative;
+    z-index: 1; /* create stacking context */
 }
 .skill-badge .ability-tooltip {
     display: none;
@@ -2205,7 +2206,7 @@ a.dota-logo:hover .dota-logo-text {
     font-size: 0.8rem;
     line-height: 1.5;
     color: var(--dota-text, #d0d0d8);
-    z-index: 1000;
+    z-index: 9999; /* higher than any section */
     box-shadow: 0 8px 24px rgba(0,0,0,0.5);
 }
 .skill-badge .ability-tooltip::after {
