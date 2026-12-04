@@ -2270,6 +2270,26 @@ a.dota-logo:hover .dota-logo-text {
     color: var(--dota-text, #d0d0d8);
 }
 
+/* Talent level badge */
+.talent-level {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    background: var(--dota-gold);
+    color: #1a1206;
+    border-radius: 50%;
+    font-size: 0.65rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--dota-bg-card);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    z-index: 10;
+}
+
 /* Touch support for mobile */
 @media (hover: none) and (pointer: coarse) {
     .skill-badge .ability-tooltip {

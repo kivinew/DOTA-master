@@ -5,7 +5,7 @@ import os
 import re
 from typing import Dict
 
-from .icons import item_img_url, ability_img_url, item_name, neutral_item_name, hero_item_name, get_ability_description
+from .icons import item_img_url, ability_img_url, item_name, neutral_item_name, hero_item_name, get_ability_description, ABILITY_SLUG_CACHE
 
 from analysis.hero_strategies import (get_counter_heroes, get_primary_counter,
                                        counter_note)
@@ -222,6 +222,7 @@ def register_jinja_globals(app) -> None:
     app.jinja_env.globals['get_primary_counter'] = get_primary_counter
     app.jinja_env.globals['counter_note'] = counter_note
     app.jinja_env.globals['get_ability_description'] = get_ability_description
+    app.jinja_env.globals['ABILITY_SLUG_CACHE'] = ABILITY_SLUG_CACHE
 
     # Config for templates
     from analysis import config as _cfg
