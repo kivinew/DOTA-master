@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **DOTA_MASTER** — Flask web interface + CLI for Dota 2 match statistics analysis.
 - Port: 9999
-- Style: Dota 2 dark theme (gold/green/red accents)
+- Style: STRATZ-like dark theme (flat panels, teal accent `#2fb3c4`; visual layer in `static/css/stratz.css`)
 - Data: games/games.json (312+ matches), OpenDota API integration
 - Language: Russian UI, Python 3.10+
 
@@ -91,8 +91,9 @@ Stratz GraphQL -> stratz_fetcher.py        -> stats_engine.save_matches()
 ### Templates & Static
 - templates/base.html — single layout: header menu, `<main class="container">`, footer
 - templates/*.html — extend base.html, define `{% block content %}` — **no custom CSS**
-- static/css/dota.css — **all** styling (CSS variables --dota-*, clip-path panels, responsive)
-- Version cache-busting: `dota.css?v=N` in base.html (bump on CSS changes)
+- static/css/dota.css + dota-modern.css + match-detail.css — base styling (variables --dota-*, panels, tables)
+- static/css/stratz.css — visual layer (STRATZ-like: teal accent, flat panels), loaded last in base.html
+- Version cache-busting: `<file>.css?v=N` in base.html (bump on CSS changes)
 - static/heroes|items|abilities|js/ — local assets (fallback for CDN)
 
 ### Key Routes
@@ -133,7 +134,7 @@ Stratz GraphQL -> stratz_fetcher.py        -> stats_engine.save_matches()
 Use utility classes: `.dota-section`, `.dota-table`, `.stat-card`, `.stats-row`/`.stats-grid`, `.tip-box`, `.btn`/`.btn-primary`, `.error-pill`, `.empty-state`, `.pagination`, `.hero-grid`/`.hero-card`, `.match-preview`, `.hero-large`/`.hero-portrait-large`.
 Utility: `.muted`, `.gold`, `.cyan`, `.fs-sm` (0.8rem), `.fs-xs` (0.7rem), `.mono`, `.tc`/`.tl`, `.mt-sm`/`.mt-md`, `.hidden`, `.note-box`, `.inline-code`, `.hero-thumb-sm`, `.stat-value-sm`, `.stat-value-xs`, `.empty-state-sm`.
 
-**After CSS changes:** bump version in base.html (`dota.css?v=N`). **After template changes:** restart server (Flask caches templates, no reloader).
+**After CSS changes:** bump version in base.html (`stratz.css?v=N` / `dota.css?v=N`). **After template changes:** restart server (Flask caches templates, no reloader).
 
 ### Icon System (analysis/icons.py)
 - `hero_img_url(hero)` — local `static/heroes/{slug}.png` → OpenDota CDN fallback. Uses `HERO_SLUG_MAP` in app.py — extend it, don't hardcode URLs.

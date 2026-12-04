@@ -1,13 +1,57 @@
 {% extends "base.html" %}
 
-{% block title %}DOTA_MASTER — Сравнение героев{% endblock %}
+{% block title %}DOTA_MASTER — Герои{% endblock %}
 
 {% block content %}
 <a href="/" class="back-btn">← Дашборд</a>
-<h1 class="page-title">👹 Сравнение героев</h1>
-<p class="page-subtitle">Статистика по всем героям</p>
+<h1 class="page-title">Герои</h1>
+<p class="page-subtitle">Твоя статистика по героям — винрейт, KDA и средние показатели</p>
 
+{% if stats and stats.by_hero %}
+{% set attr_groups = [
+    ('str', 'Сила', '#e0574c'),
+    ('agi', 'Ловкость', '#63c76a'),
+    ('int', 'Интеллект', '#4c9be8'),
+    ('all', 'Универсал', '#e8c14c')
+] %}
+{% for attr_key, attr_label, attr_color in attr_groups %}
+{% set group = hero_groups.get(attr_key, []) if hero_groups is defined else [] %}
+{% if group %}
+<section class="attr-group">
+    <h2 class="attr-group-title">
+        <span class="attr-dot" style="background: {{ attr_color }}"></span>
+        {{ attr_label }}
+        <span class="muted" style="letter-spacing: 0; font-weight: 500;">· {{ group|length }}</span>
+    </h2>
+    <div class="hero-grid stratz-grid">
+        {% for h in group %}
+        <a href="/hero/{{ h.hero }}" class="hero-card">
+            <div class="hero-card-top">
+                <img class="hero-portrait"
+                     src="{{ hero_img_url(h.hero) }}"
+                     alt="{{ h.hero }}"
+                     loading="lazy"
+                     onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2280%22>👾</text></svg>'">
+            </div>
+            <div class="hero-card-body">
+                <div class="hero-card-name">{{ h.hero }}</div>
+                <div class="hero-card-stats">
+                    <span class="hero-card-games">{{ h.games }} игр · {{ h.wins }}W / {{ h.losses }}L</span>
+                    <span class="hero-card-wr {% if h.win_rate >= 55 %}win{% elif h.win_rate >= 45 %}neutral{% else %}loss{% endif %}">
+                        {{ "%.1f"|format(h.win_rate) }}%
+                    </span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endfor %}
+
+<!-- Детальная таблица -->
 <div class="dota-section">
+    <div class="dota-section-title">Детальная таблица</div>
     <table class="dota-table">
         <thead>
             <tr>
@@ -28,7 +72,13 @@
             <tr class="match-row-clickable" data-hero="{{ h.hero }}" tabindex="0" role="link"
                 onclick="window.location.href='{{ hero_url }}'"
                 onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); window.location.href='{{ hero_url }}'; }">
-                <td><a href="{{ hero_url }}" class="gold">{{ h.hero }}</a></td>
+                <td>
+                    <div class="hero-cell">
+                        <img class="hero-thumb" src="{{ hero_img_url(h.hero) }}" alt="" loading="lazy"
+                             onerror="this.style.display='none'">
+                        <a href="{{ hero_url }}" class="gold">{{ h.hero }}</a>
+                    </div>
+                </td>
                 <td class="num">{{ h.games }}</td>
                 <td class="num {% if h.win_rate >= 50 %}result-win{% else %}result-loss{% endif %}">{{ h.win_rate }}%</td>
                 <td class="num">{{ h.avg_kd }}</td>
@@ -42,4 +92,13 @@
         </tbody>
     </table>
 </div>
+{% else %}
+<div class="dota-section">
+    <div class="empty-state">
+        <div class="icon">📭</div>
+        <p>Статистика появится после первых сохранённых игр.</p>
+        <p class="mt-sm"><a href="/games" class="btn btn-primary">Открыть игры</a></p>
+    </div>
+</div>
+{% endif %}
 {% endblock %}

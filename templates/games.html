@@ -4,12 +4,12 @@
 
 {% block content %}
 <a href="/" class="back-btn">← Назад к дашборду</a>
-<h1 class="page-title">📋 Игры</h1>
+<h1 class="page-title">Игры</h1>
 <p class="page-subtitle">История матчей из базы DOTA_MASTER ({{ total_games }} игр) и живые матчи из OpenDota</p>
 
 <!-- Источник данных (OpenDota / Stratz) -->
 <div class="dota-section" style="margin-bottom: 1.5rem;">
-    <div class="dota-section-title">🔌 Источник данных</div>
+    <div class="dota-section-title">Источник данных</div>
     <p class="muted fs-sm mb-sm">
         Откуда подгружать матчи в локальную базу. Выбор запоминается и используется автообновлением.
         {% if not stratz_enabled %}<span class="badge badge-warn">Stratz выключен: нет STRATZ_API_KEY</span>{% endif %}
@@ -19,18 +19,18 @@
             <button type="button" class="source-btn{% if current_source == 'opendota' %} active{% endif %}" data-source="opendota">OpenDota</button>
             <button type="button" class="source-btn{% if current_source == 'stratz' %} active{% endif %}" data-source="stratz"{% if not stratz_enabled %} disabled title="Нужен STRATZ_API_KEY"{% endif %}>Stratz</button>
         </div>
-        <button type="button" id="fetch-now" class="btn btn-primary">⬇️ Загрузить из <span id="fetch-source-label">{% if current_source == 'stratz' %}Stratz{% else %}OpenDota{% endif %}</span></button>
+        <button type="button" id="fetch-now" class="btn btn-primary">Загрузить из <span id="fetch-source-label">{% if current_source == 'stratz' %}Stratz{% else %}OpenDota{% endif %}</span></button>
         <span id="fetch-status" class="muted fs-sm"></span>
     </div>
 </div>
 
 <!-- Filters Section -->
 <div class="dota-section" style="margin-bottom: 1.5rem;">
-    <div class="dota-section-title">🔍 Фильтры</div>
+    <div class="dota-section-title">Фильтры</div>
     <div class="filter-row mb-md" style="display: flex; flex-wrap: wrap; gap: .5rem;">
-        <a href="/games?date_from={{ today }}&date_to={{ today }}" class="btn{% if request.args.get('date_from') == today and request.args.get('date_to') == today %} btn-primary{% endif %}">📅 Сегодня{% if games_today %} ({{ games_today }}){% endif %}</a>
-        <a href="/games?date_from={{ week_ago }}" class="btn{% if request.args.get('date_from') == week_ago %} btn-primary{% endif %}">🗓 7 дней</a>
-        <a href="/games" class="btn">✕ Без фильтра</a>
+        <a href="/games?date_from={{ today }}&date_to={{ today }}" class="btn{% if request.args.get('date_from') == today and request.args.get('date_to') == today %} btn-primary{% endif %}">Сегодня{% if games_today %} ({{ games_today }}){% endif %}</a>
+        <a href="/games?date_from={{ week_ago }}" class="btn{% if request.args.get('date_from') == week_ago %} btn-primary{% endif %}">7 дней</a>
+        <a href="/games" class="btn">Без фильтра</a>
     </div>
     <form id="games-filter-form" class="filter-form" method="GET" action="/games">
         <div class="filter-row" style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
@@ -79,7 +79,7 @@
 
 <!-- Живые матчи (OpenDota или Stratz — выбирается переключателем источника) -->
 <div class="dota-section" id="live">
-    <div class="dota-section-title">🔄 Свежие матчи из {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }} ({{ fresh_matches|length }})</div>
+    <div class="dota-section-title">Свежие матчи из {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }} ({{ fresh_matches|length }})</div>
 
     {% if not fresh_matches %}
     <div class="tip-box warn">
@@ -160,13 +160,13 @@
     {% endif %}
 
     <div class="mt-sm">
-        <a href="/games?refresh=1#live" class="btn btn-primary">🔄 Обновить из {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }}</a>
+        <a href="/games?refresh=1#live" class="btn btn-primary">Обновить из {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }}</a>
     </div>
 </div>
 
 {% if games %}
 <div class="dota-section">
-    <div class="dota-section-title">📊 Игры (страница {{ page }}{% if total_pages > 1 %} из {{ total_pages }}{% endif %}{% if games_today_str %} · сегодня {{ games_today_str }}{% endif %})</div>
+    <div class="dota-section-title">Игры (страница {{ page }}{% if total_pages > 1 %} из {{ total_pages }}{% endif %}{% if games_today_str %} · сегодня {{ games_today_str }}{% endif %})</div>
     <table class="dota-table">
         <thead>
             <tr>

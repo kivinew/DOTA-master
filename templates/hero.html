@@ -79,7 +79,7 @@
 <!-- Факторы победы/проигрыша (если есть в отчёте) -->
 {% if report and '## Что отличает победы от поражений' in report %}
 <div class="dota-section">
-    <div class="dota-section-title">📊 Что отличает победы от поражений</div>
+    <div class="dota-section-title">Что отличает победы от поражений</div>
     <table class="factor-table">
         <thead>
             <tr>
@@ -173,7 +173,7 @@
 <!-- Рекомендации -->
 {% if report and '## Выводы' in report %}
 <div class="dota-section">
-    <div class="dota-section-title">💡 Рекомендации для улучшения</div>
+    <div class="dota-section-title">Рекомендации для улучшения</div>
     <ul class="advice-list">
         {% for line in report.split('\n') %}
         {% if line.startswith('- ') %}
@@ -192,7 +192,7 @@
 <!-- Список игр -->
 {% if games %}
 <div class="dota-section">
-    <div class="dota-section-title">📋 Все игры на {{ hero }} ({{ games|length }})</div>
+    <div class="dota-section-title">Все игры на {{ hero }} ({{ games|length }})</div>
     <table class="dota-table">
         <thead>
             <tr>

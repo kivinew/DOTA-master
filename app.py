@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 DOTA_MASTER — Flask веб-интерфейс для анализа статистики игр в DOTA 2.
-Порт 9999, стиль DOTA 2, портреты героев с OpenDota CDN.
+Порт 9999, тёмный стиль в духе stratz.com (бирюзовый акцент), портреты героев с OpenDota CDN.
 """
 
 import sys
@@ -1020,6 +1020,13 @@ def match_detail_page(match_id):
             p["position"] = slot_to_position(hero_to_player[hero_id].get("player_slot"))
         if "hero_items" not in p and hero_id in hero_to_player:
             p["hero_items"] = extract_items(hero_to_player[hero_id])
+
+    # Мета-строка шапки матча (в стиле STRATZ): режим и дата из локальной БД.
+    game_mode = None
+    match_date = ""
+    if local_match:
+        game_mode = local_match.get("game_mode")
+        match_date = str(local_match.get("date") or "")
     return render_template(
         "match_detail.html",
         match=analysis,
@@ -1028,13 +1035,32 @@ def match_detail_page(match_id):
         counter_list=_enemy_counters,
         primary=_primary_counter,
         account_id=DEFAULT_ACCOUNT_ID,
+        game_mode=game_mode,
+        match_date=match_date,
     )
 
 
 @app.route("/heroes")
 def heroes_page():
     stats = global_stats()
-    return render_template("heroes.html", stats=stats)
+    # Метаданные каталога (атрибут/роли) — для группировки героев как на STRATZ.
+    hero_meta = {}
+    try:
+        catalog_path = os.path.join(os.path.dirname(__file__), "data", "heroes_cache.json")
+        with open(catalog_path, "r", encoding="utf-8") as catalog_file:
+            for entry in json.load(catalog_file):
+                if isinstance(entry, dict) and entry.get("localized_name"):
+                    hero_meta[entry["localized_name"]] = {
+                        "attr": entry.get("primary_attr") or "all",
+                        "roles": entry.get("roles") or [],
+                    }
+    except (OSError, ValueError, TypeError):
+        pass
+    grouped = {"str": [], "agi": [], "int": [], "all": []}
+    for h in (stats.get("by_hero") or []):
+        meta = hero_meta.get(h.get("hero")) or {}
+        grouped.setdefault(meta.get("attr") or "all", []).append(h)
+    return render_template("heroes.html", stats=stats, hero_groups=grouped)
 
 
 # ── Запуск ──────────────────────────────────────────────────────────────────
@@ -1047,7 +1073,7 @@ AUTO_UPDATE_INTERVAL = _cfg.UPDATE_INTERVAL
 def main():
     port = _cfg.PORT
     print(f"\n{'='*55}")
-    print(f"  DOTA_MASTER — Web Interface (стиль DOTA 2)")
+    print(f"  DOTA_MASTER — Web Interface (стиль STRATZ-like)")
     print(f"{'='*55}")
     print(f"  Локально:   http://localhost:{port}")
     print(f"  В сети:     http://<ваш-ip>:{port}")
