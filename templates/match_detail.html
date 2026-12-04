@@ -220,7 +220,7 @@
     <div class="skill-build">
         {% for skill in match.skill_build['build'] %}
         <span class="skill-badge">
-            <img src="{{ ability_img_url(skill.id | int) }}" alt="{{ skill.name }}" title="{{ skill.name }}">
+            <img src="{{ ability_img_url(skill.id | int) }}" alt="{{ skill.name }}" title="{{ skill.name }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';">
         </span>
         {% endfor %}
     </div>
