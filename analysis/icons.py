@@ -92,17 +92,69 @@ def _load_ability_desc_cache() -> dict[str, dict]:
 
 _ABILITY_DESC_CACHE = _load_ability_desc_cache()
 
+# ── Загрузка русской локализации способностей ───────────────────────────────
+
+_ABILITY_RU_CACHE: dict[str, dict] = {}
+
+
+def _load_ability_ru_cache() -> dict[str, dict]:
+    """Загрузить русские переводы способностей из data/ability_localization_ru.json."""
+    cache_path = os.path.join(PROJECT_ROOT, "data", "ability_localization_ru.json")
+    if not os.path.exists(cache_path):
+        return {}
+    try:
+        with open(cache_path, "r", encoding="utf-8") as f:
+            raw = _json.load(f)
+        return raw
+    except Exception:
+        return {}
+
+
+_ABILITY_RU_CACHE = _load_ability_ru_cache()
+
 
 def get_ability_description(ability_id: int) -> dict:
     """Получить полное описание способности по ID.
 
     Returns dict with keys: dname, desc, behavior, dmg_type, bkbpierce, attrib, cd, img, etc.
     Returns empty dict if not found.
+    Сначала пытается взять русский перевод, затем английский.
     """
     slug = ABILITY_SLUG_CACHE.get(ability_id)
-    if slug:
-        return _ABILITY_DESC_CACHE.get(slug, {})
-    return {}
+    if not slug:
+        return {}
+
+    # Сначала пробуем русский перевод
+    ru_data = _ABILITY_RU_CACHE.get(slug)
+    en_data = _ABILITY_DESC_CACHE.get(slug, {})
+
+    if ru_data:
+        # Мержим: русский текст + английские атрибуты/метаданные
+        merged = dict(en_data)
+        merged["dname"] = ru_data.get("dname", en_data.get("dname", f"Ability_{ability_id}"))
+        if "desc" in ru_data:
+            merged["desc"] = ru_data["desc"]
+        if "attrib" in ru_data:
+            # Русский attrib — это dict {key: header}, английский — list[{key, header, value}]
+            ru_attribs_dict = ru_data.get("attrib", {})
+            en_attribs_list = en_data.get("attrib", [])
+            en_attribs_by_key = {a.get("key"): a for a in en_attribs_list}
+
+            merged_attrib = []
+            # Сначала добавляем атрибуты из русского (переведенные заголовки)
+            for key, ru_header in ru_attribs_dict.items():
+                en_attr = en_attribs_by_key.get(key, {})
+                merged_attr = dict(en_attr)
+                merged_attr["header"] = ru_header
+                merged_attrib.append(merged_attr)
+            # Добавляем атрибуты, которых нет в русском, но есть в английском
+            for key, en_attr in en_attribs_by_key.items():
+                if key not in ru_attribs_dict:
+                    merged_attrib.append(en_attr)
+            merged["attrib"] = merged_attrib
+        return merged
+
+    return en_data
 
 
 # ── Загрузка кэша скиллов героев ──────────────────────────────────────────────

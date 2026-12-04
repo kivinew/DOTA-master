@@ -1,0 +1,271 @@
+{
+  "clinkz_searing_arrows": {
+    "dname": "Опаляющие стрелы",
+    "desc": "Накладывает на стрелы Клинкза огонь, нанося дополнительный урон.\n\nСкелетные лучники будут стрелять Опаляющими стрелами в цели, которых атакует Клинкз, с 50% урона.",
+    "attrib": {
+      "damage_bonus": "ДОПОЛНИТЕЛЬНЫЙ УРОН:",
+      "skeleton_damage_pct": "УРОН СКЕЛЕТНЫХ ЛУЧНИКОВ:",
+      "abilitycastrange": "ДАЛЬНОСТЬ:",
+      "abilitycastpoint": "ВРЕМЯ НАКЛАДЫВАНИЯ:"
+    }
+  },
+  "clinkz_death_pact": {
+    "dname": "Пакт смерти",
+    "desc": "Клинкз пожирает целевого вражеского крипа или дружественного скелетного лучника, исцеляясь и получая макс. здоровье. Не выводит Клинкза из Скелетной ходьбы.",
+    "attrib": {
+      "duration": "ДЛИТЕЛЬНОСТЬ:",
+      "abilitycharges": "МАКС. ЗАРЯДЫ:",
+      "abilitychargerestoretime": "ВОССТАНОВЛЕНИЕ ЗАРЯДА:",
+      "health_gain": "БОНУС ЗДОРОВЬЯ:",
+      "creep_level": "МАКС. УРОВЕНЬ КРИПА:",
+      "abilitycastrange": "ДАЛЬНОСТЬ:",
+      "abilitycastpoint": "ВРЕМЯ НАКЛАДЫВАНИЯ:"
+    }
+  },
+  "clinkz_strafe": {
+    "dname": "Залп",
+    "desc": "Клинкз получает скорость атаки и бонус дальности. Любые текущие скелетные лучники в радиусе 1200 от Клинкза также получают бонус дальности и 40% бонуса скорости атаки.\n\n Накладывание Залпа не прерывает невидимость Скелетной ходьбы.",
+    "attrib": {
+      "attack_speed_bonus": "БОНУС СКОРОСТИ АТАКИ:",
+      "duration": "ДЛИТЕЛЬНОСТЬ:",
+      "attack_range_bonus": "БОНУС ДАЛЬНОСТИ:",
+      "strafe_skeleton_radius": "РАДИУС ЗАЛПА ДЛЯ СКЕЛЕТОВ:",
+      "archer_attack_speed_pct": "СКОРОСТЬ АТАКИ ЛУЧНИКОВ:",
+      "abilitycastrange": "ДАЛЬНОСТЬ:",
+      "abilitycastpoint": "ВРЕМЯ НАКЛАДЫВАНИЯ:"
+    }
+  },
+  "clinkz_wind_walk": {
+    "dname": "Скелетная ходьба",
+    "desc": "Клинкз невидимо движется сквозь юнитов до момента атаки или использования предметов. Покидание Скелетной ходьбы наносит урон и замедляет врага.",
+    "attrib": {
+      "duration": "ДЛИТЕЛЬНОСТЬ:",
+      "move_speed_bonus": "БОНУС СКОРОСТИ ДВИЖЕНИЯ:",
+      "bonus_damage": "БОНУС УРОНА:",
+      "fade_time": "ВРЕМЯ ВХОДА В НЕВИДИМОСТЬ:",
+      "abilitycastrange": "ДАЛЬНОСТЬ:",
+      "abilitycastpoint": "ВРЕМЯ НАКЛАДЫВАНИЯ:"
+    }
+  },
+  "clinkz_burning_barrage": {
+    "dname": "Пылающий обстрел",
+    "desc": "КАНАЛИЗУЕМОЕ — Клинкз запускает волну горящих стрел в целевую область, нанося урон и поджигая врагов.",
+    "attrib": {
+      "damage": "УРОН:",
+      "duration": "ДЛИТЕЛЬНОСТЬ:",
+      "arrows_per_second": "СТРЕЛ В СЕКУНДУ:",
+      "radius": "РАДИУС:",
+      "channel_time": "ВРЕМЯ КАНАЛИЗАЦИИ:",
+      "abilitycastrange": "ДАЛЬНОСТЬ:",
+      "abilitycastpoint": "ВРЕМЯ НАКЛАДЫВАНИЯ:"
+    }
+  },
+  "clinkz_burning_army": {
+    "dname": "Пылающая армия",
+    "desc": "Призывает ряд горящих скелетных лучников в целевом месте.",
+    "attrib": {
+      "range": "ДАЛЬНОСТЬ:",
+      "count": "КОЛИЧЕСТВО:",
+      "duration": "ДЛИТЕЛЬНОСТЬ:",
+      "abilitycastrange": "ДАЛЬНОСТЬ:",
+      "abilitycastpoint": "ВРЕМЯ НАКЛАДЫВАНИЯ:"
+    }
+  },
+  "clinkz_scepter": {
+    "dname": "Скиптер Клинкза",
+    "desc": "Добавляет новый эффект к Пакту смерти."
+  },
+  "special_bonus_unique_clinkz_1": {
+    "dname": "+1.0с длительность Залпа"
+  },
+  "special_bonus_unique_clinkz_2": {
+    "dname": "Пакт смерти крадет способности крипов"
+  },
+  "special_bonus_unique_clinkz_3": {
+    "dname": "Многозарядные Опаляющие стрелы"
+  },
+  "special_bonus_unique_clinkz_4": {
+    "dname": "-9с КД Залпа"
+  },
+  "special_bonus_unique_clinkz_5": {
+    "dname": "-{s:value}с КД Пылающей армии"
+  },
+  "special_bonus_unique_clinkz_6": {
+    "dname": "+{s:value} здоровья Пактом смерти"
+  },
+  "special_bonus_unique_clinkz_7": {
+    "dname": "+{s:bonus_attack_speed_bonus} скорости атаки Залпа"
+  },
+  "special_bonus_unique_clinkz_8": {
+    "dname": "+{s:bonus_health_gain} бонус здоровья Пактом смерти"
+  },
+  "special_bonus_unique_clinkz_9": {
+    "dname": "-{s:bonus_AbilityChargeRestoreTime}с восстановления заряда Пакта смерти"
+  },
+  "special_bonus_unique_clinkz_10": {
+    "dname": "-4с КД Скелетной ходьбы"
+  },
+  "special_bonus_unique_clinkz_11": {
+    "dname": "Убийства сбрасывают КД Пакта смерти"
+  },
+  "special_bonus_unique_clinkz_12": {
+    "dname": "+{s:value} стрел Пылающего обстрела"
+  },
+  "special_bonus_unique_clinkz_13": {
+    "dname": "+25 Урона"
+  },
+  "special_bonus_unique_clinkz_skeletons": {
+    "dname": "+2 скелета Скелетной ходьбы"
+  },
+  "special_bonus_unique_clinkz_engulfing_step": {
+    "dname": "Пакт смерти телепортирует и создает скелета"
+  },
+
+  "pugna_nether_blast": {
+    "dname": "Пустотный взрыв",
+    "desc": "Взрывает область, нанося урон врагам.",
+    "attrib": {
+      "radius": "РАДИУС:",
+      "damage": "УРОН:",
+      "delay": "ЗАДЕРЖКА:",
+      "abilitycastrange": "ДАЛЬНОСТЬ:",
+      "abilitycastpoint": "ВРЕМЯ НАКЛАДЫВАНИЯ:",
+      "mc": "МАНА:",
+      "cd": "КД:"
+    }
+  },
+  "pugna_decrepify": {
+    "dname": "Упрямство",
+    "desc": "Цель становится физически неуязвимой, но получает больше магического урона и не может атаковать.",
+    "attrib": {
+      "duration": "ДЛИТЕЛЬНОСТЬ:",
+      "magic_resistance": "МАГ. СОПРОТИВЛЕНИЕ:",
+      "abilitycastrange": "ДАЛЬНОСТЬ:",
+      "abilitycastpoint": "ВРЕМЯ НАКЛАДЫВАНИЯ:",
+      "mc": "МАНА:",
+      "cd": "КД:"
+    }
+  },
+  "pugna_nether_ward": {
+    "dname": "Пустотный оберег",
+    "desc": "Создает оберег, который наносит урон врагам, тратящим ману в радиусе действия.",
+    "attrib": {
+      "radius": "РАДИУС:",
+      "damage_per_mana": "УРОН ЗА МАНУ:",
+      "duration": "ДЛИТЕЛЬНОСТЬ:",
+      "max_mana_drained": "МАКС. ПОТРАЧЕННАЯ МАНА:",
+      "abilitycastrange": "ДАЛЬНОСТЬ:",
+      "abilitycastpoint": "ВРЕМЯ НАКЛАДЫВАНИЯ:",
+      "mc": "МАНА:",
+      "cd": "КД:"
+    }
+  },
+  "pugna_life_drain": {
+    "dname": "Вытягивание жизни",
+    "desc": "Вытягивает здоровье цели, исцеляя Пугну.",
+    "attrib": {
+      "damage_per_second": "УРОН В СЕКУНДУ:",
+      "heal_per_second": "ИСЦЕЛЕНИЕ В СЕКУНДУ:",
+      "duration": "ДЛИТЕЛЬНОСТЬ:",
+      "abilitycastrange": "ДАЛЬНОСТЬ:",
+      "abilitycastpoint": "ВРЕМЯ НАКЛАДЫВАНИЯ:",
+      "mc": "МАНА:",
+      "cd": "КД:"
+    }
+  },
+
+  "special_bonus_unique_pugna_1": {
+    "dname": "+{s:value} Урона Пустотным взрывом"
+  },
+  "special_bonus_unique_pugna_2": {
+    "dname": "+{s:value}% Мана Пустотного оберега"
+  },
+  "special_bonus_unique_pugna_3": {
+    "dname": "+{s:value}% Маг. сопротивление Упрямству"
+  },
+  "special_bonus_unique_pugna_4": {
+    "dname": "+{s:value}% Вытягивание жизни"
+  },
+  "special_bonus_unique_pugna_5": {
+    "dname": "-{s:value}с КД Пустотного взрыва"
+  },
+  "special_bonus_unique_pugna_6": {
+    "dname": "Пустотный оберег игнорирует иммунитет к магии"
+  },
+  "special_bonus_unique_pugna_7": {
+    "dname": "Вытягивание жизни пробивает БКБ"
+  },
+  "special_bonus_unique_pugna_8": {
+    "dname": "+{s:value}% Урона Пустотным оберегом"
+  },
+
+  "antimage_mana_break": {
+    "dname": "Разрыв маны",
+    "desc": "Сжигает ману цели при атаке, нанося урон равный сожженной мане.",
+    "attrib": {
+      "mana_burned": "СЖИГАЕМАЯ МАНА:",
+      "damage_per_burned_mana": "УРОН ЗА МАНУ:",
+      "abilitycastrange": "ДАЛЬНОСТЬ:",
+      "mc": "МАНА:",
+      "cd": "КД:"
+    }
+  },
+  "antimage_blink": {
+    "dname": "Рвение",
+    "desc": "Телепортирует Анти-Мейджа на небольшое расстояние вперед.",
+    "attrib": {
+      "blink_range": "ДАЛЬНОСТЬ РВЕНИЯ:",
+      "abilitycastrange": "ДАЛЬНОСТЬ:",
+      "mc": "МАНА:",
+      "cd": "КД:"
+    }
+  },
+  "antimage_counterspell": {
+    "dname": "Контрзаклинание",
+    "desc": "Пассивно дает магическое сопротивление. Активация отражает одиночные заклинания.",
+    "attrib": {
+      "magic_resistance": "МАГ. СОПРОТИВЛЕНИЕ:",
+      "reflect_chance": "ШАНС ОТРАЖЕНИЯ:",
+      "duration": "ДЛИТЕЛЬНОСТЬ АКТИВАЦИИ:",
+      "mc": "МАНА:",
+      "cd": "КД:"
+    }
+  },
+  "antimage_mana_void": {
+    "dname": "Пустота маны",
+    "desc": "Наносит урон пропорционально отсутствующей мане цели и соседним врагам.",
+    "attrib": {
+      "radius": "РАДИУС:",
+      "damage_per_mana": "УРОН ЗА МАНУ:",
+      "mana_void_damage_per_mana": "УРОН ЗА МАНУ:",
+      "abilitycastrange": "ДАЛЬНОСТЬ:",
+      "mc": "МАНА:",
+      "cd": "КД:"
+    }
+  },
+
+  "special_bonus_unique_antimage_1": {
+    "dname": "+{s:value} Урона Разрывом маны"
+  },
+  "special_bonus_unique_antimage_2": {
+    "dname": "+{s:value}% КД Рвения"
+  },
+  "special_bonus_unique_antimage_3": {
+    "dname": "+{s:value} Маны Контрзаклинанием"
+  },
+  "special_bonus_unique_antimage_4": {
+    "dname": "+{s:value}% Урона Пустотой маны"
+  },
+  "special_bonus_unique_antimage_5": {
+    "dname": "-{s:value}с КД Рвения"
+  },
+  "special_bonus_unique_antimage_6": {
+    "dname": "Рвение пробивает иммунитет к магии"
+  },
+  "special_bonus_unique_antimage_7": {
+    "dname": "Контрзаклинание пробивает иммунитет"
+  },
+  "special_bonus_unique_antimage_8": {
+    "dname": "Пустота маны игнорирует иммунитет"
+  }
+}
