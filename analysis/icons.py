@@ -2,6 +2,7 @@
 """DOTA_MASTER — утилиты для иконок предметов и скиллов."""
 
 import os
+import re
 import json as _json
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -113,6 +114,117 @@ def _load_ability_ru_cache() -> dict[str, dict]:
 _ABILITY_RU_CACHE = _load_ability_ru_cache()
 
 
+# ── Загрузка русской локализации героев ──────────────────────────────────────
+
+_HERO_RU_CACHE: dict[str, dict] = {}
+
+
+def _load_hero_ru_cache() -> dict[str, dict]:
+    """Загрузить русские переводы героев из data/hero_localization_ru.json."""
+    cache_path = os.path.join(PROJECT_ROOT, "data", "hero_localization_ru.json")
+    if not os.path.exists(cache_path):
+        return {}
+    try:
+        with open(cache_path, "r", encoding="utf-8") as f:
+            raw = _json.load(f)
+        return raw
+    except Exception:
+        return {}
+
+
+_HERO_RU_CACHE = _load_hero_ru_cache()
+
+
+# ── Метаданные героев: роли, атрибут, тип атаки, количество ног ──────────────
+
+_HERO_META: dict[str, dict] = {}
+_HERO_SLUG_BY_NAME: dict[str, str] = {}
+_RU_KEY_BY_SLUG: dict[str, str] = {}
+
+# Ключи в hero_localization_ru.json отличаются от внутренних имён героев.
+_HERO_RU_ALIASES: dict[str, str] = {
+    "shadow_fiend": "nevermore",
+    "vengeful_spirit": "vengefulspirit",
+    "windranger": "windrunner",
+    "zeus": "zuus",
+}
+
+
+def _load_hero_meta() -> None:
+    """Загрузить базовые данные героев (roles/attr/legs) из data/heroes_cache.json."""
+    global _HERO_META, _HERO_SLUG_BY_NAME, _RU_KEY_BY_SLUG
+    path = os.path.join(PROJECT_ROOT, "data", "heroes_cache.json")
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            raw = _json.load(f)
+    except Exception:
+        return
+    if isinstance(raw, dict):
+        raw = list(raw.values())
+    if not isinstance(raw, list):
+        return
+    for hero in raw:
+        if not isinstance(hero, dict):
+            continue
+        slug = str(hero.get("name") or "").replace("npc_dota_hero_", "").strip().lower()
+        if not slug:
+            continue
+        _HERO_META[slug] = hero
+        localized = str(hero.get("localized_name") or "").strip().lower()
+        if localized:
+            _HERO_SLUG_BY_NAME.setdefault(localized, slug)
+
+    for ru_key, slug in _HERO_RU_ALIASES.items():
+        if slug in _HERO_META:
+            _RU_KEY_BY_SLUG[slug] = ru_key
+    for slug in _HERO_META:
+        if slug in _HERO_RU_CACHE:
+            _RU_KEY_BY_SLUG.setdefault(slug, slug)
+
+
+_load_hero_meta()
+
+
+# ── Загрузка русской локализации предметов ───────────────────────────────────
+
+_ITEM_RU_CACHE: dict[str, dict] = {}
+
+
+def _load_item_ru_cache() -> dict[str, dict]:
+    """Загрузить русские переводы предметов из data/item_localization_ru.json."""
+    cache_path = os.path.join(PROJECT_ROOT, "data", "item_localization_ru.json")
+    if not os.path.exists(cache_path):
+        return {}
+    try:
+        with open(cache_path, "r", encoding="utf-8") as f:
+            raw = _json.load(f)
+        return raw
+    except Exception:
+        return {}
+
+
+_ITEM_RU_CACHE = _load_item_ru_cache()
+
+# Шаблон описаний (английский) — фолбэк, если русского перевода нет.
+_ITEM_TEMPLATE_CACHE: dict[str, dict] = {}
+
+
+def _load_item_template_cache() -> dict[str, dict]:
+    """Загрузить data/item_localization_ru_template.json (англ. описания/стоимость)."""
+    cache_path = os.path.join(PROJECT_ROOT, "data", "item_localization_ru_template.json")
+    if not os.path.exists(cache_path):
+        return {}
+    try:
+        with open(cache_path, "r", encoding="utf-8") as f:
+            raw = _json.load(f)
+        return raw if isinstance(raw, dict) else {}
+    except Exception:
+        return {}
+
+
+_ITEM_TEMPLATE_CACHE = _load_item_template_cache()
+
+
 def get_ability_description(ability_id: int) -> dict:
     """Получить полное описание способности по ID.
 
@@ -189,6 +301,212 @@ def translate_bkb_pierce(bkb: str) -> str:
     common = get_ability_common_ru()
     bkb_dict = common.get("bkb_pierce", {})
     return bkb_dict.get(bkb, bkb)
+
+
+def _hero_slug(hero_name: str) -> str:
+    """Slug героя по отображаемому имени (Anti-Mage -> antimage)."""
+    name = (hero_name or "").strip()
+    low = name.lower()
+    if low in _HERO_META:
+        return low
+    slug = _HERO_SLUG_BY_NAME.get(low)
+    if slug:
+        return slug
+    slug = re.sub(r"[^\w]+", "_", low).strip("_")
+    if slug in _HERO_META:
+        return slug
+    return slug
+
+
+def _ru_int(value, default: int = 0) -> int:
+    """Безопасно превратить значение в int."""
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return default
+
+
+def _clean_text(value) -> str:
+    """Свёрнуть переносы и лишние пробелы в однострочный текст."""
+    return re.sub(r"\s+", " ", str(value or "")).strip()
+
+
+def _truncate(text: str, limit: int) -> str:
+    """Обрезать текст по границе слова с многоточием."""
+    text = _clean_text(text)
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    if " " in cut:
+        cut = cut[:cut.rfind(" ")]
+    return cut.rstrip(" ,;:-—") + "…"
+
+
+def get_hero_description(hero_name: str) -> dict:
+    """Получить описание героя: русское, если есть, иначе метаданные с переводом.
+
+    Всегда возвращает словарь (никогда {}), иначе шаблон падал на героях
+    без перевода (например Huskar).
+    """
+    slug = _hero_slug(hero_name)
+    ru = _HERO_RU_CACHE.get(_RU_KEY_BY_SLUG.get(slug, slug)) or {}
+    meta = _HERO_META.get(slug) or {}
+
+    dname = _clean_text(ru.get("dname") or meta.get("localized_name") or hero_name)
+    desc = _clean_text(ru.get("desc"))
+    if ru:
+        roles = [str(r) for r in (ru.get("roles") or []) if str(r).strip()]
+        primary = _clean_text(ru.get("primary_attr"))
+        attack = _clean_text(ru.get("attack_type"))
+        legs = _ru_int(ru.get("legs"), 2)
+    else:
+        roles = [translate_hero_role(r) for r in (meta.get("roles") or []) if r]
+        primary = translate_primary_attr(meta.get("primary_attr") or "")
+        attack = translate_attack_type(meta.get("attack_type") or "")
+        legs = _ru_int(meta.get("legs"), 2)
+
+    return {
+        "dname": dname or "Герой",
+        "desc": desc,
+        "roles": roles,
+        "primary_attr": primary,
+        "attack_type": attack,
+        "legs": legs,
+    }
+
+
+def hero_tooltip(hero_name: str) -> str:
+    """Текст тултипа героя: имя, роли/атрибут/тип/ноги и описание."""
+    info = get_hero_description(hero_name)
+    dname = info.get("dname") or hero_name or "Герой"
+    meta = []
+    roles = info.get("roles") or []
+    if roles:
+        meta.append(", ".join(str(r) for r in roles))
+    if info.get("primary_attr"):
+        meta.append(str(info["primary_attr"]))
+    if info.get("attack_type"):
+        meta.append(str(info["attack_type"]))
+    if info.get("legs"):
+        meta.append(f"{info['legs']} ног")
+
+    text = f"{dname} — " + " · ".join(meta) if meta else dname
+    desc = _clean_text(info.get("desc"))
+    if desc:
+        text += (" — " if meta else " ") + _truncate(desc, 220)
+    return text
+
+
+def _item_slug(item_title: str) -> str:
+    """Slug предмета по отображаемому имени (Blink Dagger -> blink_dagger)."""
+    return re.sub(r"[^\w]+", "_", (item_title or "").strip().lower()).strip("_")
+
+
+def get_item_description(item_slug: str) -> dict:
+    """Получить описание предмета: русское, иначе английский шаблон.
+
+    Никогда не возвращает {} — иначе шаблон падал на предметах
+    без перевода (например Sabatons of Mordiggian).
+    """
+    key = (item_slug or "").strip().lower()
+    ru = _ITEM_RU_CACHE.get(key) or {}
+    meta = _ITEM_TEMPLATE_CACHE.get(key) or {}
+
+    dname = _clean_text(ru.get("dname") or meta.get("dname") or key.replace("_", " ").title())
+    desc = _clean_text(ru.get("desc") or meta.get("desc"))
+    return {
+        "dname": dname or "Предмет",
+        "desc": desc,
+        "behavior": _clean_text(ru.get("behavior") or meta.get("behavior")),
+        "qual": _clean_text(ru.get("qual") or meta.get("qual")),
+        "cost": _ru_int(ru.get("cost")) or _ru_int(meta.get("cost")),
+    }
+
+
+def item_tooltip(item_title: str) -> str:
+    """Текст тултипа предмета: название, цена и описание (если есть)."""
+    slug = _item_slug(item_title)
+    if not _ITEM_RU_CACHE.get(slug) and not _ITEM_TEMPLATE_CACHE.get(slug):
+        # Нет ни перевода, ни шаблона — не выдумываем название, берём как есть.
+        return _clean_text(item_title) or "Предмет"
+
+    info = get_item_description(slug)
+    dname = info.get("dname") or item_title or "Предмет"
+    cost = int(info.get("cost") or 0)
+    desc = _clean_text(info.get("desc"))
+
+    text = dname
+    if cost:
+        text += f" — {cost} зм"
+    if desc:
+        text += (" — " if cost else " ") + _truncate(desc, 240)
+    return text
+
+
+def get_hero_common_ru() -> dict:
+    """Получить общие переводы для героев (роли, типы атак, атрибуты)."""
+    common = _HERO_RU_CACHE.get("common", {})
+    return {
+        "attributes": common.get("attributes", {}),
+        "attack_types": common.get("attack_types", {}),
+        "roles": common.get("roles", {}),
+        "primary_attrs": common.get("primary_attrs", {}),
+        "hero_attrs": common.get("hero_attrs", {}),
+    }
+
+
+def translate_hero_role(role: str) -> str:
+    """Перевести роль героя на русский."""
+    common = get_hero_common_ru()
+    roles = common.get("roles", {})
+    return roles.get(role, role)
+
+
+def translate_attack_type(atk_type: str) -> str:
+    """Перевести тип атаки на русский."""
+    common = get_hero_common_ru()
+    attack_types = common.get("attack_types", {})
+    return attack_types.get(atk_type, atk_type)
+
+
+def translate_primary_attr(attr: str) -> str:
+    """Перевести основной атрибут на русский."""
+    common = get_hero_common_ru()
+    primary_attrs = common.get("primary_attrs", {})
+    return primary_attrs.get(attr, attr)
+
+
+def get_item_common_ru() -> dict:
+    """Получить общие переводы для предметов (качества, поведения)."""
+    common = _ITEM_RU_CACHE.get("common", {})
+    return {
+        "item_qualities": common.get("item_qualities", {}),
+        "item_behaviors": common.get("item_behaviors", {}),
+        "damage_types": common.get("damage_types", {}),
+        "bkb_pierce": common.get("bkb_pierce", {}),
+        "common_attrs": common.get("common_attrs", {}),
+    }
+
+
+def translate_item_quality(qual: str) -> str:
+    """Перевести качество предмета на русский."""
+    common = get_item_common_ru()
+    qualities = common.get("item_qualities", {})
+    return qualities.get(qual, qual)
+
+
+def translate_item_behavior(behavior: str) -> str:
+    """Перевести поведение предмета на русский."""
+    common = get_item_common_ru()
+    behaviors = common.get("item_behaviors", {})
+    return behaviors.get(behavior, behavior)
+
+
+def translate_common_attr(attr_key: str) -> str:
+    """Перевести общий атрибут на русский."""
+    common = get_item_common_ru()
+    attrs = common.get("common_attrs", {})
+    return attrs.get(attr_key, attr_key)
 
 
 # ── Загрузка кэша скиллов героев ──────────────────────────────────────────────

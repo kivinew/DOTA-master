@@ -95,7 +95,10 @@
                             {% if p.position %}
                             <span class="hero-position pos-{{ p.position }}">{{ p.position }}</span>
                             {% endif %}
-                            <img src="{{ hero_img_url(p.hero_name) }}" class="draft-hero-img" title="{{ p.hero_name }}">
+                            
+                            <span class="item-tooltip hero-tooltip">
+                                <img src="{{ hero_img_url(p.hero_name) }}" class="draft-hero-img" alt="{{ p.hero_name }}" loading="lazy">
+                            </span>
                             <span class="hero-level">Lv{{ p.level | default('—') }}</span>
                                                         {% set player_kills = p.kills | default(0, true) | int %}
                             {% set player_deaths = p.deaths | default(0, true) | int %}
@@ -116,7 +119,7 @@
                             <div class="draft-hero-items">
                                 {% for item_id in hero_items %}
                                     {% set item_title = hero_item_name(item_id) %}
-                                    <span class="item-tooltip" data-tooltip="{{ item_title }}" title="{{ item_title }}" tabindex="0" role="img" aria-label="{{ item_title }}">
+                                    <span class="item-tooltip" data-tooltip="{{ item_tooltip(item_title) }}" title="{{ item_title }}" tabindex="0" role="img" aria-label="{{ item_title }}">
                                         <img src="{{ item_img_url(item_id) }}" class="draft-item-img" alt="{{ item_title }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';">
                                     </span>
                                 {% endfor %}
@@ -125,7 +128,7 @@
                             <div class="draft-hero-items neutral">
                                 {% for item_id in hero_neutrals %}
                                     {% set item_title = hero_item_name(item_id) %}
-                                    <span class="item-tooltip" data-tooltip="{{ item_title }}" title="{{ item_title }}" tabindex="0" role="img" aria-label="{{ item_title }}">
+                                    <span class="item-tooltip" data-tooltip="{{ item_tooltip(item_title) }}" title="{{ item_title }}" tabindex="0" role="img" aria-label="{{ item_title }}">
                                         <img src="{{ item_img_url(item_id) }}" class="draft-item-img neutral-item-img" alt="{{ item_title }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';">
                                     </span>
                                 {% endfor %}
@@ -145,7 +148,10 @@
                             {% if p.position %}
                             <span class="hero-position pos-{{ p.position }}">{{ p.position }}</span>
                             {% endif %}
-                            <img src="{{ hero_img_url(p.hero_name) }}" class="draft-hero-img" title="{{ p.hero_name }}">
+                            
+                            <span class="item-tooltip hero-tooltip">
+                                <img src="{{ hero_img_url(p.hero_name) }}" class="draft-hero-img" alt="{{ p.hero_name }}" loading="lazy">
+                            </span>
                             <span class="hero-level">Lv{{ p.level | default('—') }}</span>
                                                         {% set player_kills = p.kills | default(0, true) | int %}
                             {% set player_deaths = p.deaths | default(0, true) | int %}
@@ -166,7 +172,7 @@
                             <div class="draft-hero-items">
                                 {% for item_id in hero_items %}
                                     {% set item_title = hero_item_name(item_id) %}
-                                    <span class="item-tooltip" data-tooltip="{{ item_title }}" title="{{ item_title }}" tabindex="0" role="img" aria-label="{{ item_title }}">
+                                    <span class="item-tooltip" data-tooltip="{{ item_tooltip(item_title) }}" title="{{ item_title }}" tabindex="0" role="img" aria-label="{{ item_title }}">
                                         <img src="{{ item_img_url(item_id) }}" class="draft-item-img" alt="{{ item_title }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';">
                                     </span>
                                 {% endfor %}
@@ -175,7 +181,7 @@
                             <div class="draft-hero-items neutral">
                                 {% for item_id in hero_neutrals %}
                                     {% set item_title = hero_item_name(item_id) %}
-                                    <span class="item-tooltip" data-tooltip="{{ item_title }}" title="{{ item_title }}" tabindex="0" role="img" aria-label="{{ item_title }}">
+                                    <span class="item-tooltip" data-tooltip="{{ item_tooltip(item_title) }}" title="{{ item_title }}" tabindex="0" role="img" aria-label="{{ item_title }}">
                                         <img src="{{ item_img_url(item_id) }}" class="draft-item-img neutral-item-img" alt="{{ item_title }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';">
                                     </span>
                                 {% endfor %}
@@ -296,7 +302,7 @@
         {% for item in match.item_build['items'] %}
         {% if item.id | int > 0 %}
         {% set item_title = item.name or item_name(item.id | int) %}
-        <span class="item-badge item-tooltip" data-tooltip="{{ item_title }}" title="{{ item_title }}" tabindex="0" role="img" aria-label="{{ item_title }}">
+        <span class="item-badge item-tooltip" data-tooltip="{{ item_tooltip(item_title) }}" title="{{ item_title }}" tabindex="0" role="img" aria-label="{{ item_title }}">
             <img src="{{ item_img_url(item.id) }}" alt="{{ item_title }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';">
         </span>
         {% endif %}

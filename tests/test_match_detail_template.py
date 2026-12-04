@@ -11,7 +11,9 @@ def test_match_detail_score_lives_in_team_header():
         "match_id": 9098079575, "hero_name": "Invoker", "hero_id": 74,
         "result": "win", "radiant_win": True, "radiant_score": 24, "dire_score": 18,
         "tips": [], "skill_build": {"build": [], "notes": []},
-        "item_build": {"items": [{"id": "1", "name": "Blink"}], "notes": []},
+        # 1953 — Sabatons of Mordiggian: нет ru-описания, шаблон не должен падать
+        "item_build": {"items": [{"id": "1", "name": "Blink"},
+                                {"id": 1953, "name": "Sabatons of Mordiggian"}], "notes": []},
         "kills": 4, "deaths": 2, "assists": 10, "kda": 7,
         "gpm": 500, "xpm": 600, "dpm": 300, "lhpm": 4,
         "tower_damage": 1000, "tower_part": 20, "kill_part": 30,
@@ -21,7 +23,7 @@ def test_match_detail_score_lives_in_team_header():
     }
     picks = [
         {"team": 0, "is_pick": True, "hero_id": 74, "hero_name": "Invoker",
-         "kills": 4, "deaths": 2, "assists": 10, "position": 2, "hero_items": []},
+         "kills": 4, "deaths": 2, "assists": 10, "position": 2, "hero_items": [1953]},
         {"team": 1, "is_pick": True, "hero_id": 2, "hero_name": "Axe",
          "kills": 8, "deaths": 4, "assists": 4, "position": 3, "hero_items": []},
     ]
@@ -43,3 +45,6 @@ def test_match_detail_score_lives_in_team_header():
     assert "item-tooltip" in html
     assert "item_placeholder.svg" in html
     assert "/static/items/blink.png" in html
+    # Тултип предмета без ru-описания рендерится и в драфте, и в билде.
+    assert html.count('data-tooltip="Sabatons of Mordiggian') >= 2
+    assert "5950" in html
