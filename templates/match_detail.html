@@ -19,12 +19,21 @@
             </span>
         </div>
         <div class="score-center">
+            {% if match_is_coop %}
+            <span class="score-box">—</span>
+            <span class="score-clock">
+                <span>{% if _dur > 0 %}{{ (_dur / 60)|int }}:{{ '%02d'|format(_dur % 60) }}{% else %}—{% endif %}</span>
+                {% if match_date %}<span class="score-date">{{ match_date[:16] }}</span>{% endif %}
+            </span>
+            <span class="score-box">—</span>
+            {% else %}
             <span class="score-box{% if match.radiant_win %} winner{% endif %}">{{ _rs }}</span>
             <span class="score-clock">
                 <span>{% if _dur > 0 %}{{ (_dur / 60)|int }}:{{ '%02d'|format(_dur % 60) }}{% else %}—{% endif %}</span>
                 {% if match_date %}<span class="score-date">{{ match_date[:16] }}</span>{% endif %}
             </span>
             <span class="score-box{% if not match.radiant_win %} winner{% endif %}">{{ _ds }}</span>
+            {% endif %}
         </div>
         <div class="score-team dire">
             <span class="score-team-name">Dire</span>
@@ -36,6 +45,7 @@
     <div class="score-sub">
         <img class="score-hero-img" src="{{ hero_img_url(match.hero_name, 192) }}" alt="{{ match.hero_name }}">
         <span class="score-hero-name">{{ match.hero_name }}</span>
+        {% if match_is_coop %}<span class="score-chip">Co-op vs AI · {{ picks_bans|length }} игрока</span>{% endif %}
         <span class="score-chip">Матч
             <a href="https://www.opendota.com/matches/{{ match.match_id }}" target="_blank" rel="noopener noreferrer">{{ match.match_id }} ↗</a>
         </span>
@@ -72,15 +82,18 @@
 
 {% if picks_bans %}
 <div class="match-draft">
+    {% if match_is_coop %}
+    <div class="tip-box">Co-op vs. AI: в матче 4 игрока, драфт и состав соперника недоступны (OpenDota не возвращает picks_bans). Ниже — ваши игроки.</div>
+    {% endif %}
     <div class="draft-header">
         <span class="draft-label radiant">
             RADIANT
-            <span class="draft-label-score">{{ match.radiant_score | default(0, true) }}</span>
+            <span class="draft-label-score">{% if match_is_coop %}—{% else %}{{ match.radiant_score | default(0, true) }}{% endif %}</span>
         </span>
         <span class="draft-vs">VS</span>
         <span class="draft-label dire">
             DIRE
-            <span class="draft-label-score">{{ match.dire_score | default(0, true) }}</span>
+            <span class="draft-label-score">{% if match_is_coop %}—{% else %}{{ match.dire_score | default(0, true) }}{% endif %}</span>
         </span>
         {% set mvp = match.mvp_radiant or match.mvp_dire %}
         {% set mvp_team = "Radiant" if match.mvp_radiant else ("Dire" if match.mvp_dire else "—") %}
@@ -191,6 +204,9 @@
                         </div>
                     {% endif %}
                 {% endfor %}
+                {% if match_is_coop %}
+                <div class="draft-hero empty"><span class="muted">Боты</span></div>
+                {% endif %}
             </div>
         </div>
     </div>
@@ -231,7 +247,11 @@
 {% else %}
 <div class="dota-section counter-section counter-empty">
     <div class="dota-section-title">Контрпик</div>
+    {% if match_is_coop %}
+    <p class="muted">Соперник — боты, данные для анализа контрпика недоступны.</p>
+    {% else %}
     <p class="muted">В составе соперника нет героя из списка контрпиков для {{ match.hero_name }}.</p>
+    {% endif %}
 </div>
 {% endif %}
 

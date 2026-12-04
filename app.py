@@ -863,6 +863,16 @@ def match_detail_page(match_id):
             d["players"] = []
         if not isinstance(d.get("picks_bans"), list):
             d["picks_bans"] = []
+    # Co-op vs. AI и другие неполные матчи: меньше 10 игроков и нет picks_bans.
+    # Шапку, драфт и контрпик показываем иначе, чтобы не выдавать их за обычный матч.
+    match_players = (d or {}).get("players") or []
+    match_lobby = (d or {}).get("lobby_type")
+    match_human = (d or {}).get("human_players")
+    match_is_coop = bool(
+        match_lobby == 12
+        or (match_human is not None and 0 < match_human < 10)
+        or len(match_players) < 10
+    )
     player_slot = None
     
     # Наш игрок в матче: сначала ищем по account_id, затем по hero_id из локальной БД
@@ -1057,6 +1067,7 @@ def match_detail_page(match_id):
         account_id=DEFAULT_ACCOUNT_ID,
         game_mode=game_mode,
         match_date=match_date,
+        match_is_coop=match_is_coop,
     )
 
 

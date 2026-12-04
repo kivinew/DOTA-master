@@ -189,28 +189,47 @@ def analyze_skill_build(ability_upgrades: list[int], hero_id: int = 0) -> dict:
         return {"build": [], "notes": ["Нет данных о прокачке"]}
 
     # Получаем имена скиллов для этого героя (из heroes_cache.json если есть)
-    ability_names = HERO_ABILITIES.get(hero_id, {})
+    ability_names = dict(HERO_ABILITIES.get(hero_id, {}))
     # Фоллбэк на глобальный маппинг ability_names.json
     for aid, name in ABILITY_DISPLAY_NAMES.items():
         if aid not in ability_names:
             ability_names[aid] = name
 
-    # Фильтруем: убираем таланты (обычно ID > 6000 или специальные ID),
-    # Aghanim's Scepter (6448), Aghanim's Shard (5903), Moon Shard (6541)
-    # Оставляем только базовые скиллы (обычно ID < 6000, исключая специальные)
+    # Фильтруем: убираем Aghanim's Scepter (6448), Aghanim's Shard (5903),
+    # Moon Shard (6541) и таланты (ID >= 14000). Обычные апгрейды скиллов
+    # могут иметь ID >= 6000 (например, 12120/12119/12114), поэтому фильтр
+    # по 6000 некорректен и выбрасывал бы половину билда.
     SPECIAL_ABILITIES = {6448, 5903, 6541, 775, 776, 777, 778, 779, 780, 781, 782, 783, 784, 785, 786, 787, 788, 789, 790}
-    # Таланты обычно имеют ID в диапазоне 6000+ или конкретные ID
+    TALENT_MIN_ID = 14000
+
+    # Базовые скиллы героя обычно лежат в диапазоне 5xxx. Апгрейды других
+    # скиллов в ability_upgrades_arr могут иметь ID 12xxx и отсутствовать в
+    # HERO_ABILITIES — сопоставляем их с отсутствующими базовыми, если количество
+    # совпадает (иначе оставляем ID как есть).
+    base_ids = {
+        a for a in HERO_ABILITIES.get(hero_id, {})
+        if 5000 <= a < 6000 and a not in SPECIAL_ABILITIES
+    }
+    known_base = {a for a in ability_upgrades if a in base_ids}
+    missing_base = sorted(base_ids - known_base)
+    unknown_ids = []
+    for a in ability_upgrades:
+        if a in base_ids or a in SPECIAL_ABILITIES or a >= TALENT_MIN_ID:
+            continue
+        if a not in unknown_ids:
+            unknown_ids.append(a)
+    upgrade_map = {}
+    if missing_base and len(missing_base) == len(unknown_ids) and not any(a >= TALENT_MIN_ID for a in ability_upgrades):
+        upgrade_map = dict(zip(unknown_ids, missing_base))
 
     build = []
     for a in ability_upgrades:
-        # Пропускаем специальные способности (Скиптер/Шард/Мун шард)
-        if a in SPECIAL_ABILITIES:
+        # Пропускаем специальные способности (Скиптер/Шард/Мун шард) и таланты
+        if a in SPECIAL_ABILITIES or a >= TALENT_MIN_ID:
             continue
-        # Пропускаем таланты (ID >= 6000) — у них нет иконок, не показываем в билде
-        if a >= 6000:
-            continue
-        name = ability_names.get(a, f"Ability_{a}")
-        build.append({"id": a, "name": name})
+        mapped = upgrade_map.get(a, a)
+        name = ability_names.get(mapped, f"Ability_{mapped}")
+        build.append({"id": mapped, "name": name})
 
     notes = []
     skill_counts = Counter(ability_upgrades)
@@ -220,7 +239,7 @@ def analyze_skill_build(ability_upgrades: list[int], hero_id: int = 0) -> dict:
     # Базовые скиллы обычно берутся на 1-5 уровнях, ульт на 6
     basic_skills = set()
     for aid, count in skill_counts.items():
-        if aid in SPECIAL_ABILITIES or aid >= 6000:
+        if aid in SPECIAL_ABILITIES or aid >= TALENT_MIN_ID:
             continue
         name = ability_names.get(aid, f"Ability_{aid}")
         # Исключаем улучшения талантов и специальные способности (они содержат слова типа Cooldown, Duration, Range и т.п.)
@@ -233,7 +252,7 @@ def analyze_skill_build(ability_upgrades: list[int], hero_id: int = 0) -> dict:
     # Эвристика: ульт — это скилл, который берется только 1-3 раза и обычно позже
     ult_ability_id = None
     for aid in ability_upgrades:
-        if aid in SPECIAL_ABILITIES or aid >= 6000:
+        if aid in SPECIAL_ABILITIES or aid >= TALENT_MIN_ID:
             continue
         if aid not in basic_skills:
             continue
@@ -252,7 +271,7 @@ def analyze_skill_build(ability_upgrades: list[int], hero_id: int = 0) -> dict:
     # Проверить что базовые скиллы прокачаны до макса
     # Ульта макс 3 уровня (6/12/18), базовые скиллы макс 4 уровня
     for aid in basic_skills:
-        if aid in SPECIAL_ABILITIES or aid >= 6000:
+        if aid in SPECIAL_ABILITIES or aid >= TALENT_MIN_ID:
             continue
         count = skill_counts.get(aid, 0)
         skill_name = ability_names.get(aid, f"Ability_{aid}")
