@@ -333,7 +333,7 @@
         </div>
         <div class="stat-card level-card">
             <div class="stat-label">Level</div>
-            <div class="stat-value {% if match.level >= 25 %}stat-good{% elif match.level >= 20 %}stat-neutral{% else %}stat-bad{% endif %}">{{ match.level | default('—') }}</div>
+            <div class="stat-value {% if (match.level or 0) >= 25 %}stat-good{% elif (match.level or 0) >= 20 %}stat-neutral{% else %}stat-bad{% endif %}">{{ match.level | default('—') }}</div>
             <div class="stat-sub">уровень в конце игры</div>
         </div>
         <div class="stat-card">
