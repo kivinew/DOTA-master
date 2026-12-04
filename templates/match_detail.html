@@ -258,13 +258,13 @@
             <div class="ability-tooltip-desc">{{ ability_desc.desc }}</div>
             {% endif %}
             {% if ability_desc.behavior %}
-            <div class="ability-tooltip-behavior">Поведение: {{ ability_desc.behavior | join(', ') }}</div>
+            <div class="ability-tooltip-behavior">Поведение: {{ translate_behavior(ability_desc.behavior) }}</div>
             {% endif %}
             {% if ability_desc.dmg_type %}
-            <div class="ability-tooltip-dmg">Тип урона: {{ ability_desc.dmg_type }}</div>
+            <div class="ability-tooltip-dmg">Тип урона: {{ translate_damage_type(ability_desc.dmg_type) }}</div>
             {% endif %}
             {% if ability_desc.bkbpierce %}
-            <div class="ability-tooltip-bkb">Пробивает BKB: {{ ability_desc.bkbpierce }}</div>
+            <div class="ability-tooltip-bkb">Пробивает BKB: {{ translate_bkb_pierce(ability_desc.bkbpierce) }}</div>
             {% endif %}
             {% if ability_desc.attrib %}
             <div class="ability-tooltip-attribs">

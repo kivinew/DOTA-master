@@ -157,6 +157,40 @@ def get_ability_description(ability_id: int) -> dict:
     return en_data
 
 
+def get_ability_common_ru() -> dict:
+    """Получить общие переводы для способностей (поведение, типы урона, BKB)."""
+    common = _ABILITY_RU_CACHE.get("common", {})
+    return {
+        "behaviors": common.get("behaviors", {}),
+        "damage_types": common.get("damage_types", {}),
+        "bkb_pierce": common.get("bkb_pierce", {}),
+        "common_attrs": common.get("common_attrs", {}),
+    }
+
+
+def translate_behavior(behavior: str | list) -> str:
+    """Перевести поведение способности на русский."""
+    common = get_ability_common_ru()
+    behaviors = common.get("behaviors", {})
+    if isinstance(behavior, list):
+        return ", ".join(behaviors.get(b, b) for b in behavior)
+    return behaviors.get(behavior, behavior)
+
+
+def translate_damage_type(dmg_type: str) -> str:
+    """Перевести тип урона на русский."""
+    common = get_ability_common_ru()
+    dmg_types = common.get("damage_types", {})
+    return dmg_types.get(dmg_type, dmg_type)
+
+
+def translate_bkb_pierce(bkb: str) -> str:
+    """Перевести пробивание BKB на русский."""
+    common = get_ability_common_ru()
+    bkb_dict = common.get("bkb_pierce", {})
+    return bkb_dict.get(bkb, bkb)
+
+
 # ── Загрузка кэша скиллов героев ──────────────────────────────────────────────
 
 def _load_ability_cache() -> dict:

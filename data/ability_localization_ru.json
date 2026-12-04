@@ -267,5 +267,43 @@
   },
   "special_bonus_unique_antimage_8": {
     "dname": "Пустота маны игнорирует иммунитет"
+  },
+  "common": {
+    "behaviors": {
+      "Unit Target": "Цель — юнит",
+      "No Target": "Без цели",
+      "Point Target": "Цель — точка",
+      "Autocast": "Автокаст",
+      "Instant Cast": "Мгновенное накладывание",
+      "Channeled": "Канализируемое",
+      "Passive": "Пассивное",
+      "Hidden": "Скрытое",
+      "AOE": "В области",
+      "Attack Modifier": "Модификатор атаки"
+    },
+    "damage_types": {
+      "Physical": "Физический",
+      "Magical": "Магический",
+      "Pure": "Чистый"
+    },
+    "bkb_pierce": {
+      "Yes": "Да",
+      "No": "Нет"
+    },
+    "common_attrs": {
+      "mc": "МАНА:",
+      "cd": "КД:",
+      "damage": "УРОН:",
+      "radius": "РАДИУС:",
+      "duration": "ДЛИТЕЛЬНОСТЬ:",
+      "delay": "ЗАДЕРЖКА:",
+      "range": "ДАЛЬНОСТЬ:",
+      "count": "КОЛИЧЕСТВО:",
+      "channel_time": "ВРЕМЯ КАНАЛИЗАЦИИ:",
+      "abilitycastrange": "ДАЛЬНОСТЬ:",
+      "abilitycastpoint": "ВРЕМЯ НАКЛАДЫВАНИЯ:",
+      "mc": "МАНА:",
+      "cd": "КД:"
+    }
   }
 }
