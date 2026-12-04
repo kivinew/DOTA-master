@@ -7,7 +7,7 @@
         <meta id="theme-color" name="theme-color" content="#0e0f11">
         <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%94%3C/text%3E%3C/svg%3E">
         <!-- One shared layout stylesheet; themes change color tokens only. -->
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/dota.css', v='21') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/dota.css', v='22') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/dota-modern.css', v='2') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/match-detail.css', v='5') }}">
         <!-- STRATZ-style visual layer: loads last and overrides the palette. -->
@@ -121,34 +121,91 @@
         })();
     </script>
     <script>
-        // Touch support for ability tooltips on mobile
+        // Tooltip positioning at cursor
         (function() {
             'use strict';
             document.addEventListener('DOMContentLoaded', function() {
                 const skillBadges = document.querySelectorAll('.skill-badge');
+                let currentTooltip = null;
+                
                 skillBadges.forEach(function(badge) {
+                    const tooltipId = badge.getAttribute('data-ability-id');
+                    const tooltip = document.querySelector('.ability-tooltip[data-for="' + tooltipId + '"]');
+                    if (!tooltip) return;
+                    
+                    badge.addEventListener('mouseenter', function(e) {
+                        showTooltip(tooltip, e);
+                    });
+                    
+                    badge.addEventListener('mousemove', function(e) {
+                        if (tooltip.classList.contains('show')) {
+                            positionTooltip(tooltip, e);
+                        }
+                    });
+                    
+                    badge.addEventListener('mouseleave', function() {
+                        hideTooltip(tooltip);
+                    });
+                    
+                    // Touch support
                     badge.addEventListener('click', function(e) {
-                        // Toggle active class for touch devices
                         if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
                             e.preventDefault();
                             e.stopPropagation();
-                            badge.classList.toggle('active');
-                            // Close other open tooltips
-                            skillBadges.forEach(function(other) {
-                                if (other !== badge) other.classList.remove('active');
-                            });
+                            if (tooltip.classList.contains('show')) {
+                                hideTooltip(tooltip);
+                            } else {
+                                // Close other tooltips
+                                document.querySelectorAll('.ability-tooltip.show').forEach(function(t) {
+                                    t.classList.remove('show');
+                                });
+                                showTooltip(tooltip, e);
+                            }
                         }
                     });
                 });
+                
+                function positionTooltip(tooltip, e) {
+                    const padding = 15;
+                    let x = e.clientX + 20;
+                    let y = e.clientY - 20;
+                    
+                    // Check if tooltip would go off screen right
+                    const tooltipRect = tooltip.getBoundingClientRect();
+                    if (x + tooltipRect.width > window.innerWidth - padding) {
+                        x = window.innerWidth - tooltipRect.width - padding;
+                    }
+                    // Check if tooltip would go off screen bottom
+                    if (y + tooltipRect.height > window.innerHeight - padding) {
+                        y = window.innerHeight - tooltipRect.height - padding;
+                    }
+                    
+                    tooltip.style.left = x + 'px';
+                    tooltip.style.top = y + 'px';
+                }
+                
+                function showTooltip(tooltip, e) {
+                    // Hide other tooltips
+                    document.querySelectorAll('.ability-tooltip.show').forEach(function(t) {
+                        if (t !== tooltip) t.classList.remove('show');
+                    });
+                    tooltip.classList.add('show');
+                    positionTooltip(tooltip, e);
+                }
+                
+                function hideTooltip(tooltip) {
+                    tooltip.classList.remove('show');
+                }
+                
                 // Close tooltip when clicking elsewhere
                 document.addEventListener('click', function(e) {
                     if (!e.target.closest('.skill-badge') && !e.target.closest('.ability-tooltip')) {
-                        document.querySelectorAll('.skill-badge.active').forEach(function(b) {
-                            b.classList.remove('active');
+                        document.querySelectorAll('.ability-tooltip.show').forEach(function(t) {
+                            t.classList.remove('show');
                         });
                     }
                 });
-            })();
+            });
         })();
     </script>
 </body>

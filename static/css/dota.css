@@ -325,6 +325,20 @@ body {
     margin-bottom: 0.3rem;
 }
 
+/* Color indicator classes for statistics */
+.stat-card .stat-value.stat-good {
+    color: var(--dota-green);
+}
+.stat-card .stat-value.stat-bad {
+    color: var(--dota-red);
+}
+.stat-card .stat-value.stat-neutral {
+    color: var(--dota-cyan);
+}
+.stat-card .stat-value.stat-warn {
+    color: var(--dota-orange);
+}
+
 .stat-card .stat-sub {
     font-size: 0.75rem;
     color: var(--dota-text-muted);
@@ -2193,10 +2207,8 @@ a.dota-logo:hover .dota-logo-text {
 }
 .ability-tooltip {
     display: none;
-    position: absolute;
-    bottom: 120%;
-    left: 50%;
-    transform: translateX(-50%);
+    position: fixed;
+    z-index: 9999;
     width: 320px;
     max-width: 90vw;
     background: var(--dota-bg-card, #1a1a24);
@@ -2206,7 +2218,6 @@ a.dota-logo:hover .dota-logo-text {
     font-size: 0.8rem;
     line-height: 1.5;
     color: var(--dota-text, #d0d0d8);
-    z-index: 9999; /* higher than any section */
     box-shadow: 0 8px 24px rgba(0,0,0,0.5);
     pointer-events: none;
 }
@@ -2214,15 +2225,13 @@ a.dota-logo:hover .dota-logo-text {
     content: "";
     position: absolute;
     top: 100%;
-    left: 50%;
+    left: 20px;
     transform: translateX(-50%);
     border-width: 6px;
     border-style: solid;
     border-color: var(--dota-border, #2a2a3a) transparent transparent transparent;
 }
-.skill-badge:hover + .ability-tooltip,
-.skill-badge:focus-within + .ability-tooltip,
-.ability-tooltip:hover {
+.ability-tooltip.show {
     display: block;
 }
 .ability-tooltip-name {
