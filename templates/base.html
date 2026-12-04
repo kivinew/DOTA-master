@@ -9,7 +9,7 @@
         <!-- One shared layout stylesheet; themes change color tokens only. -->
         <link rel="stylesheet" href="{{ url_for('static', filename='css/dota.css', v='22') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/dota-modern.css', v='2') }}">
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/match-detail.css', v='5') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/match-detail.css', v='6') }}">
         <!-- STRATZ-style visual layer: loads last and overrides the palette. -->
         <link rel="stylesheet" href="{{ url_for('static', filename='css/stratz.css', v='2') }}">
         {% block extra_css %}{% endblock %}
@@ -189,6 +189,10 @@
                     document.querySelectorAll('.ability-tooltip.show').forEach(function(t) {
                         if (t !== tooltip) t.classList.remove('show');
                     });
+                    // Выносим из панели: у .dota-section есть clip-path, который режет тултип.
+                    if (tooltip.parentNode !== document.body) {
+                        document.body.appendChild(tooltip);
+                    }
                     tooltip.classList.add('show');
                     positionTooltip(tooltip, e);
                 }
@@ -206,6 +210,91 @@
                     }
                 });
             });
+        })();
+    </script>
+
+    <script>
+        // Tooltip portal: [data-tooltip] показываем вне панелей с clip-path,
+        // иначе тултип обрезается рамкой блока.
+        (function() {
+            'use strict';
+            var tip = null;
+            var current = null;
+
+            function ensureTip() {
+                if (tip) return tip;
+                tip = document.createElement('div');
+                tip.className = 'tooltip-portal';
+                tip.setAttribute('role', 'tooltip');
+                document.body.appendChild(tip);
+                return tip;
+            }
+
+            function hideTip() {
+                if (tip) {
+                    tip.classList.remove('show');
+                    tip.textContent = '';
+                }
+                current = null;
+            }
+
+            function positionTip(el) {
+                var tt = ensureTip();
+                var pad = 12;
+                var rect = el.getBoundingClientRect();
+                var tw = tt.offsetWidth || 220;
+                var th = tt.offsetHeight || 60;
+                var x = rect.left + rect.width / 2 - tw / 2;
+                var y = rect.top - th - 10;
+                if (y < pad) y = rect.bottom + 10;
+                x = Math.max(pad, Math.min(x, window.innerWidth - tw - pad));
+                if (y + th > window.innerHeight - pad) {
+                    y = Math.max(pad, window.innerHeight - th - pad);
+                }
+                tt.style.left = x + 'px';
+                tt.style.top = y + 'px';
+            }
+
+            function showTip(el) {
+                if (current === el) return;
+                hideTip();
+                current = el;
+                var tt = ensureTip();
+                tt.textContent = el.getAttribute('data-tooltip') || '';
+                tt.classList.add('show');
+                positionTip(el);
+            }
+
+            function targetOf(e) {
+                return e.target && e.target.closest ? e.target.closest('[data-tooltip]') : null;
+            }
+
+            document.addEventListener('mouseover', function(e) {
+                var el = targetOf(e);
+                if (el && el !== current) showTip(el);
+            });
+            document.addEventListener('mouseout', function(e) {
+                var el = targetOf(e);
+                if (el && (!e.relatedTarget || !el.contains(e.relatedTarget))) hideTip();
+            });
+            document.addEventListener('focusin', function(e) {
+                var el = targetOf(e);
+                if (el) showTip(el);
+            });
+            document.addEventListener('focusout', function(e) {
+                var el = targetOf(e);
+                if (el && (!e.relatedTarget || !el.contains(e.relatedTarget))) hideTip();
+            });
+            document.addEventListener('click', function(e) {
+                            var el = targetOf(e);
+                            if (el) {
+                                showTip(el);
+                            } else {
+                                hideTip();
+                            }
+                        });
+            window.addEventListener('scroll', hideTip, true);
+            window.addEventListener('resize', hideTip);
         })();
     </script>
 </body>

@@ -98,3 +98,29 @@
     .draft-label { padding: 4px 8px; }
     .draft-label-score { margin-left: 4px; padding-left: 6px; font-size: .78rem; }
 }
+
+/* Портальный тултип для [data-tooltip]: показываем вне clip-path панелей. */
+.item-tooltip::after { display: none; }
+.tooltip-portal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    max-width: min(280px, 80vw);
+    padding: .4rem .6rem;
+    border: 1px solid var(--dota-gold-dim, #6b5a2a);
+    border-radius: 4px;
+    background: rgba(14, 15, 16, .97);
+    color: #f4ecd7;
+    font-size: .72rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .38);
+    pointer-events: none;
+    white-space: normal;
+}
+.tooltip-portal.show { display: block; }
+[data-theme="light"] .tooltip-portal {
+    background: rgba(44, 38, 27, .97);
+    color: #fffaf0;
+}
