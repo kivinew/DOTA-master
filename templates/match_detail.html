@@ -96,7 +96,7 @@
                             <span class="hero-position pos-{{ p.position }}">{{ p.position }}</span>
                             {% endif %}
                             
-                            <span class="item-tooltip hero-tooltip">
+                            <span class="item-tooltip hero-tooltip" data-tooltip="{{ hero_tooltip(p.hero_name) }}" tabindex="0" role="img" aria-label="{{ p.hero_name }}">
                                 <img src="{{ hero_img_url(p.hero_name) }}" class="draft-hero-img" alt="{{ p.hero_name }}" loading="lazy">
                             </span>
                             <span class="hero-level">Lv{{ p.level | default('—') }}</span>
@@ -149,7 +149,7 @@
                             <span class="hero-position pos-{{ p.position }}">{{ p.position }}</span>
                             {% endif %}
                             
-                            <span class="item-tooltip hero-tooltip">
+                            <span class="item-tooltip hero-tooltip" data-tooltip="{{ hero_tooltip(p.hero_name) }}" tabindex="0" role="img" aria-label="{{ p.hero_name }}">
                                 <img src="{{ hero_img_url(p.hero_name) }}" class="draft-hero-img" alt="{{ p.hero_name }}" loading="lazy">
                             </span>
                             <span class="hero-level">Lv{{ p.level | default('—') }}</span>

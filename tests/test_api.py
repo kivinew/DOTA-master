@@ -53,6 +53,32 @@ def test_match_page_fetches_details_only_once(monkeypatch):
     assert calls == [9098079575]
 
 
+def test_match_page_survives_null_players_and_picks_bans(monkeypatch):
+    """OpenDota отдаёт players/picks_bans как null у обычных режимов — не 500."""
+    from analysis import macro_analyzer
+
+    monkeypatch.setattr(stats_engine, "get_games", lambda: [])
+    monkeypatch.setattr(macro_analyzer, "analyze_match", lambda *a, **k: {"hero_name": "Pugna"})
+    monkeypatch.setattr(webapp, "render_template", lambda template, **context: webapp.jsonify({
+        "picks_bans": context["picks_bans"],
+    }))
+
+    # picks_bans=null: страница грузится, драфт собирается из players.
+    details = {"players": [{"account_id": webapp.ACCOUNT_ID, "player_slot": 0, "hero_id": 45}],
+               "picks_bans": None}
+    monkeypatch.setattr(macro_analyzer, "get_match_details", lambda match_id: details)
+    response = _client().get("/match/9098079575")
+    assert response.status_code == 200
+    assert [p["hero_id"] for p in response.json["picks_bans"]] == [45]
+
+    # players=null: роут нормализует в список, вместо TypeError — пустой драфт.
+    details_null = {"players": None, "picks_bans": None}
+    monkeypatch.setattr(macro_analyzer, "get_match_details", lambda match_id: details_null)
+    response = _client().get("/match/9098079576")
+    assert response.status_code == 200
+    assert response.json["picks_bans"] == []
+
+
 @pytest.mark.parametrize(("enemy_hero_id", "expected_counter"), [(2, None), (1, "Anti-Mage")])
 def test_match_counterpick_must_be_on_enemy_roster(monkeypatch, enemy_hero_id, expected_counter):
     from analysis import macro_analyzer

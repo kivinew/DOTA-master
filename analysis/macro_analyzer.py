@@ -105,8 +105,19 @@ def _fetch_json(url: str, timeout: int = 30) -> Optional[dict | list]:
 
 
 def get_match_details(match_id: int) -> Optional[dict]:
-    """Загрузить детали матча."""
-    return _fetch_json(f"https://api.opendota.com/api/matches/{match_id}")
+    """Загрузить детали матча.
+
+    OpenDota отдаёт ``players``/``picks_bans`` как ``null`` у обычных режимов
+    (не Captain's Mode) и у части старых матчей — нормализуем в списки,
+    чтобы вызывающий код не падал при итерации по None.
+    """
+    d = _fetch_json(f"https://api.opendota.com/api/matches/{match_id}")
+    if isinstance(d, dict):
+        if not isinstance(d.get("players"), list):
+            d["players"] = []
+        if not isinstance(d.get("picks_bans"), list):
+            d["picks_bans"] = []
+    return d
 
 
 def get_player_match(match_id: int, account_id: int = ACCOUNT_ID) -> Optional[dict]:
