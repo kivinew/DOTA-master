@@ -645,7 +645,9 @@ def index():
         fresh_matches=fresh_sorted,
         fresh_source=fresh.get("fresh_source", "opendota"),
         top_heroes=top_heroes,
-        total_games=len(get_games()))
+        total_games=len(get_games()),
+        current_source=get_fetch_source(),
+        stratz_enabled=bool(_cfg.STRATZ_API_KEY))
 
 
 @app.route("/hero/<hero>")
@@ -1025,6 +1027,7 @@ def match_detail_page(match_id):
         our_team=our_team,
         counter_list=_enemy_counters,
         primary=_primary_counter,
+        account_id=DEFAULT_ACCOUNT_ID,
     )
 
 

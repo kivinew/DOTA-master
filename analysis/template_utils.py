@@ -222,6 +222,10 @@ def register_jinja_globals(app) -> None:
     app.jinja_env.globals['get_primary_counter'] = get_primary_counter
     app.jinja_env.globals['counter_note'] = counter_note
 
+    # Config for templates
+    from analysis import config as _cfg
+    app.jinja_env.globals['config'] = _cfg
+
     # Utility functions
     app.jinja_env.globals['max'] = lambda *args: max(*args) if args else 0
     app.jinja_env.globals['min'] = lambda *args: min(*args) if args else 0

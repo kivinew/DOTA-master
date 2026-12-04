@@ -25,6 +25,21 @@
     </div>
 </div>
 
+<!-- Source info -->
+<div class="dota-section" style="margin-bottom: 1rem;">
+    <p class="muted fs-sm mb-sm">
+        📥 Данные матча загружены из:
+        <span class="mono">
+            {% if match.source == 'stratz' %}
+                <a href="https://stratz.com/matches/{{ match.match_id }}" target="_blank" rel="noopener">Stratz</a>
+            {% else %}
+                <a href="https://www.opendota.com/matches/{{ match.match_id }}" target="_blank" rel="noopener">OpenDota</a>
+            {% endif %}
+        </span>
+        · Account ID <span class="mono">{{ account_id or '—' }}</span>
+    </p>
+</div>
+
 <!-- Проблемы/Рекомендации -->
 {% if match.tips %}
 <div class="dota-section">
