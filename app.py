@@ -856,6 +856,13 @@ def match_detail_page(match_id):
     # Ранее route сначала запрашивал список недавних матчей, затем детали,
     # а analyze_match ещё раз скачивал те же детали.
     d = get_match_details(match_id)
+    # OpenDota присылает picks_bans/players как null (обычные режимы) —
+    # без нормализации итерация ниже роняет страницу матча (500).
+    if isinstance(d, dict):
+        if not isinstance(d.get("players"), list):
+            d["players"] = []
+        if not isinstance(d.get("picks_bans"), list):
+            d["picks_bans"] = []
     player_slot = None
     
     # Наш игрок в матче: сначала ищем по account_id, затем по hero_id из локальной БД

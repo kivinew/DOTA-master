@@ -9,7 +9,7 @@ DOTA_MASTER/
 ├── requirements.txt     # Зависимости (Flask; PyYAML опционально; pytest для тестов)
 ├── start_web.bat        # Launcher сервера (UTF-8, порт 9999)
 ├── games/               # Хранилище игр: games.json + кэши fresh_matches.json / match_list.json
-├── data/                # heroes_cache.json, sample.csv
+├── data/                # кэши: heroes/items, ru-локализации, sample.csv
 ├── analysis/
 │   ├── config.py            # Единый конфиг через env (DOTA_ACCOUNT_ID, PORT, ...)
 │   ├── http.py              # Единый HTTP-клиент (urllib + retry)
