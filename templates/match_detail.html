@@ -5,18 +5,49 @@
 
 {% block content %}
 <a href="/macro" class="back-btn">← Анализ</a>
-<div class="match-hero-header">
-    <img src="{{ hero_img_url(match.hero_name, 192) }}" alt="{{ match.hero_name }}" class="match-hero-portrait">
-    <div class="match-hero-info">
-        <h1 class="page-title">🎮 <a href="https://www.opendota.com/matches/{{ match.match_id }}" target="_blank" rel="noopener noreferrer" class="match-id-link">Матч {{ match.match_id }} ↗</a></h1>
-        <div class="match-hero-name">{{ match.hero_name }}</div>
-        <div class="match-result-banner {% if match.result == 'win' %}result-win-banner{% else %}result-loss-banner{% endif %}">
-            {% if match.result == 'win' %}
-                <span class="result-icon">🏆</span> Победа
-            {% else %}
-                <span class="result-icon">💀</span> Поражение
-            {% endif %}
+
+<!-- STRATZ-style match header: team sides, score boxes, meta chips -->
+{% set _dur = match.duration | default(0, true) | int %}
+{% set _rs = match.radiant_score | default(0, true) %}
+{% set _ds = match.dire_score | default(0, true) %}
+<div class="match-score-header">
+    <div class="score-teams">
+        <div class="score-team radiant">
+            <span class="score-team-name">Radiant</span>
+            <span class="score-team-tag {% if match.radiant_win %}won radiant-tag{% else %}lost{% endif %}">
+                {% if match.radiant_win %}Won{% else %}Lost{% endif %}
+            </span>
         </div>
+        <div class="score-center">
+            <span class="score-box{% if match.radiant_win %} winner{% endif %}">{{ _rs }}</span>
+            <span class="score-clock">
+                <span>{% if _dur > 0 %}{{ (_dur / 60)|int }}:{{ '%02d'|format(_dur % 60) }}{% else %}—{% endif %}</span>
+                {% if match_date %}<span class="score-date">{{ match_date[:16] }}</span>{% endif %}
+            </span>
+            <span class="score-box{% if not match.radiant_win %} winner{% endif %}">{{ _ds }}</span>
+        </div>
+        <div class="score-team dire">
+            <span class="score-team-name">Dire</span>
+            <span class="score-team-tag {% if not match.radiant_win %}won dire-tag{% else %}lost{% endif %}">
+                {% if not match.radiant_win %}Won{% else %}Lost{% endif %}
+            </span>
+        </div>
+    </div>
+    <div class="score-sub">
+        <img class="score-hero-img" src="{{ hero_img_url(match.hero_name, 192) }}" alt="{{ match.hero_name }}">
+        <span class="score-hero-name">{{ match.hero_name }}</span>
+        <span class="score-chip">Матч
+            <a href="https://www.opendota.com/matches/{{ match.match_id }}" target="_blank" rel="noopener noreferrer">{{ match.match_id }} ↗</a>
+        </span>
+        {% if game_mode %}<span class="score-chip">{{ game_mode_name(game_mode) }}</span>{% endif %}
+        {% if match_date %}<span class="score-chip">{{ match_date[:16] }}</span>{% endif %}
+        <span class="score-chip">Источник:
+            {% if match.source == 'stratz' %}
+                <a href="https://stratz.com/matches/{{ match.match_id }}" target="_blank" rel="noopener">Stratz</a>
+            {% else %}
+                <a href="https://www.opendota.com/matches/{{ match.match_id }}" target="_blank" rel="noopener">OpenDota</a>
+            {% endif %}
+        </span>
         <div class="match-kda-highlight" aria-label="Мой KDA">
             <span>МОЙ KDA</span>
             <strong>{{ "%.1f"|format(match.kda|default(0, true)|float) }}</strong>
@@ -25,25 +56,10 @@
     </div>
 </div>
 
-<!-- Source info -->
-<div class="dota-section" style="margin-bottom: 1rem;">
-    <p class="muted fs-sm mb-sm">
-        📥 Данные матча загружены из:
-        <span class="mono">
-            {% if match.source == 'stratz' %}
-                <a href="https://stratz.com/matches/{{ match.match_id }}" target="_blank" rel="noopener">Stratz</a>
-            {% else %}
-                <a href="https://www.opendota.com/matches/{{ match.match_id }}" target="_blank" rel="noopener">OpenDota</a>
-            {% endif %}
-        </span>
-        · Account ID <span class="mono">{{ account_id or '—' }}</span>
-    </p>
-</div>
-
 <!-- Проблемы/Рекомендации -->
 {% if match.tips %}
 <div class="dota-section">
-    <div class="dota-section-title">💡 Рекомендации</div>
+    <div class="dota-section-title">Рекомендации</div>
     <div class="tip-box">
         <ul>
         {% for tip in match.tips %}
@@ -58,12 +74,12 @@
 <div class="match-draft">
     <div class="draft-header">
         <span class="draft-label radiant">
-            {% if match.radiant_win %}🏆{% else %}💀{% endif %} RADIANT
+            RADIANT
             <span class="draft-label-score">{{ match.radiant_score | default(0, true) }}</span>
         </span>
         <span class="draft-vs">VS</span>
         <span class="draft-label dire">
-            {% if not match.radiant_win %}🏆{% else %}💀{% endif %} DIRE
+            DIRE
             <span class="draft-label-score">{{ match.dire_score | default(0, true) }}</span>
         </span>
         {% set mvp = match.mvp_radiant or match.mvp_dire %}
@@ -178,7 +194,7 @@
 <!-- Компактная сводка контрпика: только герои, присутствующие в матче -->
 {% if counter_list and primary %}
 <div class="dota-section counter-section">
-    <div class="dota-section-title">🎯 Контрпик</div>
+    <div class="dota-section-title">Контрпик</div>
     <div class="counter-matchup">
         <div class="counter-matchup-hero">
             <img src="{{ hero_img_url(match.hero_name) }}" alt="{{ match.hero_name }}" loading="lazy">
@@ -208,7 +224,7 @@
 </div>
 {% else %}
 <div class="dota-section counter-section counter-empty">
-    <div class="dota-section-title">🎯 Контрпик</div>
+    <div class="dota-section-title">Контрпик</div>
     <p class="muted">В составе соперника нет героя из списка контрпиков для {{ match.hero_name }}.</p>
 </div>
 {% endif %}
@@ -216,7 +232,7 @@
 <!-- Билд скиллов -->
 {% if match.skill_build.build %}
 <div class="dota-section">
-    <div class="dota-section-title">⚡ Прокачка</div>
+    <div class="dota-section-title">Прокачка</div>
     <div class="skill-build">
         {% for skill in match.skill_build['build'] %}
         {% set ability_desc = get_ability_description(skill.id | int) %}
@@ -262,7 +278,7 @@
 <!-- Айтемы -->
 {% if match.item_build.items %}
 <div class="dota-section">
-    <div class="dota-section-title">🎒 Айтемы</div>
+    <div class="dota-section-title">Айтемы</div>
     <div class="item-list">
         {% for item in match.item_build['items'] %}
         {% if item.id | int > 0 %}
@@ -287,7 +303,7 @@
 
 
 <div class="dota-section">
-    <div class="dota-section-title">📊 Статистика</div>
+    <div class="dota-section-title">Статистика</div>
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-label">KDA</div>
@@ -339,7 +355,7 @@
 
 <!-- Вклад в игру (проценты) -->
 <div class="dota-section">
-    <div class="dota-section-title">📈 Вклад в игру (%)</div>
+    <div class="dota-section-title">Вклад в игру (%)</div>
     <table class="dota-table">
         <thead>
             <tr>
@@ -434,7 +450,7 @@
 
 <!-- Сравнение с командой -->
 <div class="dota-section">
-    <div class="dota-section-title">🤝 Сравнение с командой</div>
+    <div class="dota-section-title">Сравнение с командой</div>
     <table class="dota-table">
         <thead>
             <tr>

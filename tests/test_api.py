@@ -294,8 +294,8 @@ def test_analysis_page_has_unified_sections(monkeypatch):
     ]
     monkeypatch.setattr(macro_analyzer, "get_recent_matches_batch", lambda *a, **kw: fake)
     body = _client().get("/macro").get_data(as_text=True)
-    for section in ("📊 Сводка", "📈 Тренд", "💡 Рекомендации", "📋 Последние матчи",
-                    "🏆 Лучший и худший матч", "📝 Текстовый отчёт"):
+    for section in ("Сводка", "Тренд", "Рекомендации", "Последние матчи",
+                    "Лучший и худший матч", "Текстовый отчёт"):
         assert section in body, section
 
 

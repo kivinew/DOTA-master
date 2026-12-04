@@ -3,9 +3,23 @@
 {% block title %}DOTA_MASTER — Статистика игр{% endblock %}
 
 {% block content %}
+<section class="dashboard-hero" aria-labelledby="dashboard-title">
+    <div class="dashboard-hero-copy">
+        <span class="eyebrow"><span class="live-dot"></span> ЛИЧНАЯ АНАЛИТИКА · {{ 'STRATZ' if current_source == 'stratz' else 'OPEN DOTA' }}</span>
+        <h1 id="dashboard-title">Каждый матч<br><em>рассказывает историю.</em></h1>
+        <p>Разбирай победы, находи точки роста и возвращайся на поле боя сильнее.</p>
+        <div class="dashboard-actions">
+            <a href="{{ url_for('games_page') }}" class="btn btn-primary">Матчи и история <span aria-hidden="true">→</span></a>
+            <a href="{{ url_for('macro_page') }}" class="btn btn-ghost">Анализ и отчёт</a>
+        </div>
+    </div>
+    <div class="dashboard-hero-mark" aria-hidden="true"><span>✦</span></div>
+    <div class="dashboard-hero-caption"><span>STRATEGY · PERFORMANCE · VICTORY</span><span>01 / OVERVIEW</span></div>
+</section>
+
 <!-- Source switcher for dashboard -->
 <div class="dota-section" style="margin-bottom: 1.5rem;">
-    <div class="dota-section-title">🔌 Источник данных</div>
+    <div class="dota-section-title">Источник данных</div>
     <p class="muted fs-sm mb-sm">
         Откуда подгружать матчи в локальную базу. Выбор запоминается и используется автообновлением.
         {% if not stratz_enabled %}<span class="badge badge-warn">Stratz выключен: нет STRATZ_API_KEY</span>{% endif %}
@@ -15,30 +29,17 @@
             <button type="button" class="source-btn{% if current_source == 'opendota' %} active{% endif %}" data-source="opendota">OpenDota</button>
             <button type="button" class="source-btn{% if current_source == 'stratz' %} active{% endif %}" data-source="stratz"{% if not stratz_enabled %} disabled title="Нужен STRATZ_API_KEY"{% endif %}>Stratz</button>
         </div>
-        <button type="button" id="fetch-now" class="btn btn-primary">⬇️ Загрузить из <span id="fetch-source-label">{% if current_source == 'stratz' %}Stratz{% else %}OpenDota{% endif %}</span></button>
+        <button type="button" id="fetch-now" class="btn btn-primary">Загрузить из <span id="fetch-source-label">{% if current_source == 'stratz' %}Stratz{% else %}OpenDota{% endif %}</span></button>
         <span id="fetch-status" class="muted fs-sm"></span>
     </div>
 </div>
 
-<section class="dashboard-hero" aria-labelledby="dashboard-title">
-    <div class="dashboard-hero-copy">
-        <span class="eyebrow"><span class="live-dot"></span> ЛИЧНАЯ АНАЛИТИКА · {{ 'STRATZ' if current_source == 'stratz' else 'OPEN DOTA' }}</span>
-        <h1 id="dashboard-title">Каждый матч<br><em>рассказывает историю.</em></h1>
-        <p>Разбирай победы, находи точки роста и возвращайся на поле боя сильнее.</p>
-        <div class="dashboard-actions">
-            <a href="{{ url_for('games_page') }}" class="btn btn-primary">⚔ Матчи и история <span aria-hidden="true">→</span></a>
-            <a href="{{ url_for('macro_page') }}" class="btn btn-ghost">✦ Анализ и отчёт</a>
-        </div>
-    </div>
-    <div class="dashboard-hero-mark" aria-hidden="true"><span>✦</span></div>
-    <div class="dashboard-hero-caption"><span>STRATEGY · PERFORMANCE · VICTORY</span><span>01 / OVERVIEW</span></div>
-</section>
+{% if stats and stats.total_games > 0 %}
 <div class="dashboard-section-heading">
     <div><span class="eyebrow">ТВОИ ПОКАЗАТЕЛИ</span><h2>Обзор статистики</h2></div>
     <a class="text-link" href="{{ url_for('games_page') }}">Все матчи <span aria-hidden="true">↗</span></a>
 </div>
 <!-- Статистика -->
-{% if stats and stats.total_games > 0 %}
 <div class="stats-row">
     <div class="stat-card win-card">
         <div class="stat-label">Побед</div>
@@ -66,7 +67,7 @@
 <!-- Герой-сетка -->
 {% if top_heroes and top_heroes|length > 0 %}
 <div class="dota-section">
-    <div class="dota-section-title"><span class="icon">👥</span> Герои (топ по играм)</div>
+    <div class="dota-section-title">Герои (топ по играм)</div>
     <div class="hero-grid">
         {% for h in top_heroes %}
         {% set slug = hero_slug(h.hero) %}
@@ -95,7 +96,7 @@
 <!-- Свежие матчи -->
 {% if fresh_matches and fresh_matches|length > 0 %}
 <div class="dota-section">
-    <div class="dota-section-title"><span class="icon">🔄</span> Свежие матчи из {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }} (последние 20)</div>
+    <div class="dota-section-title">Свежие матчи из {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }} (последние 20)</div>
     {% for m in fresh_matches[:10] %}
     {% set mslug = hero_slug(m.hero) %}
     <a href="/match/{{ m.match_id }}" class="match-preview-link">
@@ -132,7 +133,7 @@
 <!-- Краткий анализ -->
 {% if stats and stats.total_games > 0 %}
 <div class="dota-section">
-    <div class="dota-section-title"><span class="icon">📈</span> Краткий анализ</div>
+    <div class="dota-section-title">Краткий анализ</div>
     {% set wr = stats.win_rate %}
     {% set top_hero = stats.by_hero[0] if stats.by_hero else None %}
     <div class="tip-box">
@@ -161,8 +162,8 @@
         <span class="mono">api.opendota.com</span>.
         {% endif %}
         <div class="mt-sm">
-            <a href="/games?refresh=1#live" class="btn btn-primary">🔄 Загрузить матчи</a>
-            <a href="/games" class="btn">📋 Все игры</a>
+            <a href="/games?refresh=1#live" class="btn btn-primary">Загрузить матчи</a>
+            <a href="/games" class="btn">Все игры</a>
         </div>
     </div>
 </div>

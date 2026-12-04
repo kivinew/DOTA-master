@@ -4,7 +4,7 @@
 
 {% block content %}
 <a href="/" class="back-btn">← Дашборд</a>
-<h1 class="page-title">📈 Анализ и отчёт</h1>
+<h1 class="page-title">Анализ и отчёт</h1>
 <p class="page-subtitle">Макро-анализ по эталону ранга Legend: сводка, тренд, ошибки, рекомендации и текстовый отчёт по последним матчам</p>
 
 {% if analysis.fallback_reason == 'open_dota_unavailable' %}
@@ -38,7 +38,7 @@
 
 <!-- Общая статистика -->
 <div class="dota-section">
-    <div class="dota-section-title">📊 Сводка ({{ analysis.matches_analyzed }} матчей)</div>
+    <div class="dota-section-title">Сводка ({{ analysis.matches_analyzed }} матчей)</div>
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-label">Винрейт</div>
@@ -76,7 +76,7 @@
 <!-- Тренд -->
 {% if analysis.gpm_trend is defined or analysis.deaths_trend is defined %}
 <div class="dota-section">
-    <div class="dota-section-title">📈 Тренд</div>
+    <div class="dota-section-title">Тренд</div>
     {% if analysis.gpm_trend and analysis.gpm_trend > 0 %}
     <div class="tip-box ok">📈 GPM растёт (+{{ analysis.gpm_trend }}) — фармишь эффективнее.</div>
     {% elif analysis.gpm_trend and analysis.gpm_trend < 0 %}
@@ -96,7 +96,7 @@
 <!-- Критические ошибки -->
 {% if analysis.critical_errors %}
 <div class="dota-section">
-    <div class="dota-section-title">🔴 Критические ошибки</div>
+    <div class="dota-section-title">Критические ошибки</div>
     {% for err in analysis.critical_errors %}
     <div class="error-card">
         <div class="error-card-title">{{ err.issue }}</div>
@@ -113,7 +113,7 @@
 <!-- Частые ошибки -->
 {% if analysis.top_errors %}
 <div class="dota-section">
-    <div class="dota-section-title">⚠️ Частые проблемы</div>
+    <div class="dota-section-title">Частые проблемы</div>
     <div class="error-list">
         {% for err, count in analysis.top_errors %}
         <div class="error-item">
@@ -137,7 +137,7 @@
 
 <!-- Рекомендации -->
 <div class="dota-section">
-    <div class="dota-section-title">💡 Рекомендации</div>
+    <div class="dota-section-title">Рекомендации</div>
     <div class="tip-box">
         <ul>
         {% for tip in analysis.general_tips %}
@@ -149,7 +149,7 @@
 
 <!-- Таблица матчей -->
 <div class="dota-section">
-    <div class="dota-section-title">📋 Последние матчи</div>
+    <div class="dota-section-title">Последние матчи</div>
     <table class="dota-table">
         <thead>
             <tr>
@@ -214,7 +214,7 @@
 <!-- Лучший и худший матч -->
 {% if analysis.best_kda and analysis.worst_kda %}
 <div class="dota-section">
-    <div class="dota-section-title">🏆 Лучший и худший матч</div>
+    <div class="dota-section-title">Лучший и худший матч</div>
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-label">Лучший KDA</div>
@@ -239,7 +239,7 @@
 <!-- Текстовый отчёт -->
 {% if analysis.report_html %}
 <div class="dota-section">
-    <div class="dota-section-title">📝 Текстовый отчёт</div>
+    <div class="dota-section-title">Текстовый отчёт</div>
     <div class="report-text">
     {{ analysis.report_html | safe }}
     </div>

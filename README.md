@@ -28,7 +28,7 @@ DOTA_MASTER/
 │                       # старые fetch_*/import_* оставлены для совместимости
 │                       # (писали в scripts/games/ — теневую копию базы)
 ├── tests/               # pytest: stats_engine, fetcher, hero_strategies, http,
-├── static/css/dota.css  # Единая тема оформления (стиль Dota 2)
+├── static/css/dota.css  # Базовая тема + stratz.css (визуальный слой в стиле STRATZ)
 ├── templates/
 │   ├── base.html        # Общий каркас страниц: шапка, меню, подвал
 │   └── *.html           # Страницы (расширяют base.html, своего CSS не содержат)
@@ -105,14 +105,17 @@ python main.py hero Invoker
 
 ```
 templates/base.html      # <head>, шапка с меню, <main class="container">, подвал
-static/css/dota.css      # вся тема: палитра, панели, таблицы, кнопки, адаптивность
+static/css/stratz.css   # визуальный слой: бирюзовый акцент, плоские панели (STRATZ-like)
+static/css/dota.css     # базовая тема: палитра --dota-*, панели, таблицы, адаптивность
 templates/<page>.html    # {% extends "base.html" %} + {% block content %}
 ```
 
-* Палитра в стиле Dota 2: тёмный фон `#0d0d12`, золото `#c9a84c`, зелёный/красный
-  для побед и поражений; переменные `--dota-*` объявлены в `:root`.
-* Гранёные углы панелей — `clip-path` со срезом (top-left + bottom-right);
-  тени сделаны через `filter: drop-shadow()`, чтобы повторять силуэт среза.
+* Палитра в стиле STRATZ: тёмный почти-чёрный фон `#0e0f11`, плоские панели,
+  бирюзовый акцент `#2fb3c4` (переменная `--dota-gold`), зелёный/красный
+  для побед и поражений; токены `--dota-*` объявлены в `:root`.
+* Визуальный слой — `static/css/stratz.css` (подключается последним в
+  `base.html` и перекрывает `dota.css`/`dota-modern.css`): плоские панели
+  без `clip-path`-срезов, чистая типографика, чипы метаданных матча.
 * Меню одно для всех страниц; активный пункт подсвечивается по `request.path`,
   ссылка «герой» ведёт на текущего героя (`/hero/<hero>`).
 * Заголовки страниц единообразны: `.page-title` + `.page-subtitle` + `.back-btn`.
@@ -144,7 +147,7 @@ templates/<page>.html    # {% extends "base.html" %} + {% block content %}
 `.hidden`, `.note-box`, `.inline-code`, `.hero-thumb-sm`, `.stat-value-sm`,
 `.stat-value-xs`, `.empty-state-sm`.
 
-При изменении CSS увеличьте параметр версии в ссылке (`dota.css?v=2` в
+При изменении CSS увеличьте параметр версии в ссылке (`stratz.css?v=2` в
 `base.html`) — иначе браузер может показать старый файл из кеша.
 
 > Важно: после правки шаблонов перезапустите сервер (`start_web.bat`) —

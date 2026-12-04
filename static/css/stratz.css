@@ -1,0 +1,1481 @@
+/* =========================================================================
+   STRATZ-style theme for DOTA_MASTER
+   -------------------------------------------------------------------------
+   Подключается ПОСЛЕ dota.css / dota-modern.css / match-detail.css
+   и перекрывает их: близкий к stratz.com визуальный язык —
+   тёмный почти-чёрный фон, плоские панели, бирюзовый (teal) акцент,
+   чистая типографика, без золотых граней и свечений.
+   Светлая тема — нейтрально-белая, как у STRATZ.
+   ========================================================================= */
+
+/* ── 1. Токены темы ─────────────────────────────────────────────────────── */
+
+:root,
+[data-theme="dark"] {
+    --dota-bg: #0e0f11;
+    --dota-bg-card: #17181b;
+    --dota-bg-card-hover: #1d1f23;
+    --dota-border: #2a2c31;
+    --dota-border-light: #383b42;
+    --dota-text: #e6e8eb;
+    --dota-text-muted: #878d96;
+    /* Акцент вместо золота — фирменный teal STRATZ */
+    --dota-gold: #2fb3c4;
+    --dota-gold-dim: #1e8ea0;
+    --dota-green: #63c76a;
+    --dota-red: #e0524a;
+    --dota-blue: #4c9be8;
+    --dota-purple: #9b7ede;
+    --dota-orange: #e8792e;
+    --dota-cyan: #35c3d6;
+    --dota-shadow: 0 2px 10px rgba(0, 0, 0, .28);
+    --dota-bevel: 0px;
+    --dota-input-bg: #131416;
+    --dota-input-border: #2a2c31;
+    --dota-input-focus: #2fb3c4;
+    --dota-hover-glow: rgba(47, 179, 196, .12);
+    --dota-overlay: rgba(0, 0, 0, .6);
+
+    --dota-accent: #2fb3c4;
+    --modern-header-bg: #131417;
+    --modern-header-border: rgba(255, 255, 255, .08);
+    --modern-panel-bg: #17181b;
+    --modern-panel-border: rgba(255, 255, 255, .07);
+    --modern-ghost-bg: rgba(255, 255, 255, .12);
+    --modern-ghost-color: #ffffff;
+    --modern-ghost-border: rgba(255, 255, 255, .4);
+}
+
+[data-theme="light"] {
+    --dota-bg: #f4f5f6;
+    --dota-bg-card: #ffffff;
+    --dota-bg-card-hover: #f7f8f9;
+    --dota-border: #e3e5e8;
+    --dota-border-light: #d5d8dc;
+    --dota-text: #1b1d1f;
+    --dota-text-muted: #666b70;
+    --dota-gold: #0e8ea0;
+    --dota-gold-dim: #0a6f81;
+    --dota-green: #2f9e44;
+    --dota-red: #d64541;
+    --dota-blue: #2f7cb8;
+    --dota-purple: #7c5cbf;
+    --dota-orange: #d4682a;
+    --dota-cyan: #157f8c;
+    --dota-shadow: 0 2px 10px rgba(27, 29, 31, .08);
+    --dota-input-bg: #ffffff;
+    --dota-input-border: #d5d8dc;
+    --dota-input-focus: #0e8ea0;
+    --dota-hover-glow: rgba(14, 142, 160, .1);
+    --dota-overlay: rgba(244, 245, 246, .9);
+
+    --dota-accent: #0e8ea0;
+    --modern-header-bg: #ffffff;
+    --modern-header-border: #e3e5e8;
+    --modern-panel-bg: #ffffff;
+    --modern-panel-border: #e3e5e8;
+    --modern-ghost-bg: rgba(255, 255, 255, .85);
+    --modern-ghost-color: #1b1d1f;
+    --modern-ghost-border: #d5d8dc;
+}
+
+/* ── 2. База: фон, шрифт, скроллбар, выделение ──────────────────────────── */
+
+body {
+    background-color: var(--dota-bg) !important;
+    background-image: none !important;
+    font-family: 'Roboto', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    color: var(--dota-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body::after {
+    display: none !important;
+}
+
+::selection {
+    background: rgba(47, 179, 196, .32);
+    color: #fff;
+}
+
+:focus-visible {
+    outline: 2px solid var(--dota-gold);
+    outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--dota-bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #33363b;
+    border: 1px solid var(--dota-border);
+    border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--dota-gold-dim);
+}
+
+[data-theme="light"] ::-webkit-scrollbar-thumb {
+    background: #c4c8cd;
+    border-color: var(--dota-border);
+}
+
+/* ── 3. Шапка и навигация ───────────────────────────────────────────────── */
+
+.dota-header {
+    background: var(--modern-header-bg) !important;
+    border-bottom: 1px solid var(--modern-header-border) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: .55rem clamp(1rem, 3vw, 2rem);
+    gap: 1.25rem;
+}
+
+.dota-header::after {
+    display: none;
+}
+
+.dota-logo {
+    gap: .7rem;
+    text-decoration: none;
+}
+
+.dota-logo-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #34b5c6, #17707e);
+    border: none;
+    clip-path: none;
+    filter: none;
+    box-shadow: none;
+    font-size: 1.35rem;
+}
+
+.dota-logo-text {
+    color: #fff;
+    font-size: 1.05rem;
+    letter-spacing: .08em;
+    text-shadow: none;
+}
+
+[data-theme="light"] .dota-logo-text {
+    color: #1b1d1f;
+}
+
+.dota-logo-sub {
+    color: var(--dota-text-muted);
+    font-size: .6rem;
+    letter-spacing: .16em;
+}
+
+a.dota-logo:hover .dota-logo-text {
+    text-shadow: none;
+    color: var(--dota-gold);
+}
+
+.nav-bar {
+    gap: .15rem;
+    margin-left: 0; /* лого + меню слева, управление справа — как у STRATZ */
+}
+
+.nav-link {
+    color: #9aa0a6;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    padding: .5rem .8rem;
+    font-size: .82rem;
+    font-weight: 500;
+    letter-spacing: .01em;
+}
+
+.nav-link::after {
+    display: none;
+}
+
+.nav-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, .06);
+    border-color: transparent;
+}
+
+.nav-link.active {
+    color: #fff;
+    background: rgba(255, 255, 255, .08);
+    border-color: transparent;
+    box-shadow: inset 0 -2px 0 var(--dota-gold);
+    font-weight: 600;
+}
+
+[data-theme="light"] .nav-link {
+    color: #5f6469;
+}
+
+[data-theme="light"] .nav-link:hover {
+    color: #1b1d1f;
+    background: rgba(0, 0, 0, .05);
+}
+
+[data-theme="light"] .nav-link.active {
+    color: #0e8ea0;
+    background: rgba(14, 142, 160, .08);
+    box-shadow: inset 0 -2px 0 #0e8ea0;
+}
+
+.theme-toggle {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: transparent;
+    border: 1px solid var(--dota-border);
+    box-shadow: none;
+    margin-left: auto;
+}
+
+.theme-toggle:hover {
+    background: var(--dota-hover-glow);
+    border-color: var(--dota-gold);
+    box-shadow: none;
+    transform: none;
+}
+
+/* ── 4. Герой дашборда — teal-баннер в духе welcome-страницы STRATZ ─────── */
+
+.dashboard-hero {
+    min-height: 330px;
+    border: none;
+    border-radius: 10px;
+    box-shadow: none;
+    background:
+        linear-gradient(118deg, rgba(10, 12, 14, 0) 0 55%, rgba(10, 12, 14, .93) 55.4% 100%),
+        linear-gradient(135deg, #34b5c6 0%, #1d8f9f 55%, #14616c 100%);
+    overflow: hidden;
+}
+
+.dashboard-hero::before {
+    inset: 12px;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 6px;
+}
+
+.dashboard-hero::after {
+    width: 3px;
+    background: linear-gradient(transparent, rgba(255, 255, 255, .85) 25%, rgba(255, 255, 255, .85) 72%, transparent);
+    box-shadow: none;
+}
+
+.dashboard-hero h1 {
+    color: #fff;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, .18);
+}
+
+.dashboard-hero h1 em {
+    color: #0c2a30;
+    text-shadow: none;
+}
+
+.dashboard-hero-copy p {
+    color: rgba(255, 255, 255, .9);
+}
+
+.eyebrow {
+    color: var(--dota-gold);
+}
+
+.dashboard-hero .eyebrow {
+    color: #eafcff;
+}
+
+.dashboard-hero-caption {
+    color: rgba(255, 255, 255, .6);
+}
+
+.dashboard-hero-mark {
+    border-color: rgba(255, 255, 255, .28);
+    box-shadow: inset 0 0 55px rgba(255, 255, 255, .06);
+}
+
+.dashboard-hero-mark::before,
+.dashboard-hero-mark::after {
+    border-color: rgba(255, 255, 255, .32);
+}
+
+.dashboard-hero-mark span {
+    color: rgba(255, 255, 255, .65);
+    text-shadow: 0 0 40px rgba(255, 255, 255, .35);
+}
+
+.dashboard-hero .btn-primary {
+    background: #ffffff !important;
+    border-color: #ffffff !important;
+    color: #10353b !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+}
+
+.dashboard-hero .btn-primary:hover {
+    background: #eefcfe !important;
+    color: #10353b !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .24);
+}
+
+.dashboard-hero .btn-ghost {
+    color: #fff;
+    background: rgba(255, 255, 255, .14);
+    border-color: rgba(255, 255, 255, .45);
+}
+
+.dashboard-hero .btn-ghost:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, .24);
+    border-color: #fff;
+}
+
+.dashboard-section-heading h2 {
+    color: var(--dota-text);
+}
+
+.text-link {
+    color: var(--dota-gold);
+}
+
+.text-link:hover {
+    color: var(--dota-cyan);
+}
+
+/* ── 5. Заголовки страниц и секций ──────────────────────────────────────── */
+
+.page-title {
+    color: var(--dota-text) !important;
+    text-shadow: none !important;
+    letter-spacing: .01em;
+}
+
+.page-title::before {
+    background: linear-gradient(180deg, var(--dota-gold), rgba(47, 179, 196, 0)) !important;
+}
+
+.back-btn {
+    color: var(--dota-text-muted);
+    border: 1px solid transparent;
+    background: transparent;
+}
+
+.back-btn:hover {
+    color: var(--dota-gold);
+    border-color: var(--dota-border);
+    background: var(--dota-hover-glow);
+}
+
+.dota-section-title {
+    color: var(--dota-text) !important;
+    text-transform: none !important;
+    letter-spacing: .01em !important;
+    font-size: .98rem !important;
+    font-weight: 700;
+    border-bottom: 1px solid var(--dota-border);
+}
+
+.dota-section-title::after {
+    background: linear-gradient(90deg, rgba(47, 179, 196, .3), transparent) !important;
+}
+
+/* ── 6. Панели, карточки статистики, карточки героев ────────────────────── */
+
+.dota-section,
+.stat-card,
+.hero-card,
+.endpoint,
+.match-preview,
+.code-block,
+.match-draft {
+    clip-path: none !important;
+    border-radius: 7px;
+}
+
+.dota-section {
+    background: var(--modern-panel-bg) !important;
+    border: 1px solid var(--modern-panel-border) !important;
+    box-shadow: var(--dota-shadow) !important;
+    filter: none !important;
+    padding: clamp(1rem, 2.2vw, 1.5rem);
+}
+
+.stat-card {
+    background: var(--modern-panel-bg) !important;
+    border: 1px solid var(--modern-panel-border) !important;
+    box-shadow: none !important;
+    filter: none !important;
+    border-radius: 7px;
+    padding: 1.2rem 1.15rem;
+}
+
+.stat-card::before {
+    display: none;
+}
+
+.stat-card .stat-label {
+    color: var(--dota-text-muted);
+    letter-spacing: .1em;
+}
+
+.stat-card .stat-value {
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    text-shadow: none;
+}
+
+[data-theme="light"] .stat-card .stat-value {
+    color: #1b1d1f;
+}
+
+.stat-card.win-card .stat-value,
+.stat-card.green .stat-value,
+.stat-card.win .stat-value {
+    color: var(--dota-green);
+}
+
+.stat-card.loss-card .stat-value,
+.stat-card.red .stat-value,
+.stat-card.loss .stat-value {
+    color: var(--dota-red);
+}
+
+.stat-card.kda-card .stat-value {
+    color: var(--dota-cyan);
+}
+
+.stat-card .stat-sub {
+    color: var(--dota-text-muted);
+}
+
+.stats-row,
+.stats-grid {
+    gap: .9rem;
+}
+
+.hero-card {
+    background: var(--modern-panel-bg) !important;
+    border: 1px solid var(--modern-panel-border) !important;
+    border-radius: 7px;
+    box-shadow: none !important;
+    filter: none !important;
+    overflow: hidden;
+    transition: border-color .2s ease, transform .2s ease, background-color .2s ease;
+}
+
+.hero-card:hover {
+    background: var(--dota-bg-card-hover) !important;
+    border-color: rgba(47, 179, 196, .55) !important;
+    transform: translateY(-3px);
+    filter: none !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .3) !important;
+}
+
+.hero-card-top {
+    background: #101113;
+    border-bottom: 1px solid var(--dota-border);
+    padding: 0;
+    height: 140px;
+}
+
+.hero-card-top::after {
+    background: linear-gradient(0deg, rgba(14, 15, 17, .85) 0%, transparent 55%);
+}
+
+.hero-portrait {
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    object-fit: cover;
+    background: #101113;
+}
+
+.hero-card:hover .hero-portrait {
+    border: none;
+    box-shadow: none;
+}
+
+.hero-card-name {
+    color: var(--dota-text);
+    font-weight: 600;
+}
+
+.hero-card-games {
+    color: var(--dota-text-muted);
+}
+
+.hero-card-wr {
+    border-radius: 4px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.hero-card-wr.win {
+    background: rgba(99, 199, 106, .14);
+    color: var(--dota-green);
+}
+
+.hero-card-wr.loss {
+    background: rgba(224, 82, 74, .14);
+    color: var(--dota-red);
+}
+
+.hero-card-wr.neutral {
+    background: rgba(135, 141, 150, .16);
+    color: var(--dota-text-muted);
+}
+
+.hero-large {
+    background: var(--modern-panel-bg) !important;
+    border: 1px solid var(--modern-panel-border) !important;
+    border-left: 3px solid var(--dota-gold) !important;
+    border-radius: 7px;
+    box-shadow: none !important;
+    filter: none !important;
+}
+
+.hero-portrait-large {
+    border-radius: 7px;
+    border: 1px solid var(--dota-border);
+    box-shadow: none;
+    background: #101113;
+}
+
+.hero-info h1 {
+    color: var(--dota-text);
+}
+
+/* ── 7. Таблицы ─────────────────────────────────────────────────────────── */
+
+.dota-table,
+.factor-table {
+    font-size: .82rem;
+}
+
+.dota-table th,
+.factor-table th {
+    background: #1a1b1e !important;
+    color: #9aa0a6 !important;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    font-size: .68rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--dota-border) !important;
+    padding: .65rem .75rem;
+}
+
+[data-theme="light"] .dota-table th,
+[data-theme="light"] .factor-table th {
+    background: #f7f8f9 !important;
+    color: #5f6469 !important;
+    border-bottom: 1px solid var(--dota-border) !important;
+}
+
+.dota-table td,
+.factor-table td {
+    border-bottom: 1px solid rgba(255, 255, 255, .05);
+}
+
+[data-theme="light"] .dota-table td,
+[data-theme="light"] .factor-table td {
+    border-bottom: 1px solid #eceeef;
+}
+
+.dota-table tbody tr:nth-child(even),
+.factor-table tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, .015);
+}
+
+[data-theme="light"] .dota-table tbody tr:nth-child(even),
+[data-theme="light"] .factor-table tbody tr:nth-child(even) {
+    background: #fafbfb;
+}
+
+.dota-table tr:hover td,
+.factor-table tr:hover td {
+    background: rgba(47, 179, 196, .06) !important;
+}
+
+.dota-table .num {
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+}
+
+.dota-table .hero-thumb {
+    border-radius: 4px;
+    border: 1px solid var(--dota-border);
+    background: #101113;
+}
+
+.match-row-clickable:hover td {
+    background: rgba(47, 179, 196, .07) !important;
+}
+
+.match-row-clickable:focus-visible {
+    outline: 2px solid var(--dota-gold);
+    outline-offset: -2px;
+}
+
+.result-win {
+    color: var(--dota-green);
+}
+
+.result-loss {
+    color: var(--dota-red);
+}
+
+/* ── 8. Кнопки, бейджи, подсказки, пагинация ────────────────────────────── */
+
+.btn {
+    background: #1d1f23 !important;
+    border: 1px solid #2f3237 !important;
+    color: var(--dota-text) !important;
+    border-radius: 5px;
+    font-weight: 600;
+    box-shadow: none;
+}
+
+.btn:hover {
+    background: rgba(47, 179, 196, .1) !important;
+    border-color: var(--dota-gold) !important;
+    color: var(--dota-gold) !important;
+    box-shadow: none;
+}
+
+.btn-primary {
+    background: #1fa8b8 !important;
+    border-color: #1fa8b8 !important;
+    color: #ffffff !important;
+    box-shadow: none;
+}
+
+.btn-primary:hover {
+    background: #2fb3c4 !important;
+    border-color: #2fb3c4 !important;
+    color: #ffffff !important;
+    filter: none;
+    box-shadow: 0 4px 14px rgba(47, 179, 196, .25);
+    transform: translateY(-1px);
+}
+
+[data-theme="light"] .btn {
+    background: #ffffff !important;
+    border-color: #d5d8dc !important;
+    color: #1b1d1f !important;
+}
+
+[data-theme="light"] .btn:hover {
+    background: rgba(14, 142, 160, .08) !important;
+    border-color: #0e8ea0 !important;
+    color: #0e8ea0 !important;
+}
+
+[data-theme="light"] .btn-primary {
+    background: #0e8ea0 !important;
+    border-color: #0e8ea0 !important;
+    color: #ffffff !important;
+}
+
+[data-theme="light"] .btn-primary:hover {
+    background: #0c7d8e !important;
+    border-color: #0c7d8e !important;
+    color: #ffffff !important;
+}
+
+.tip-box {
+    background: rgba(47, 179, 196, .07) !important;
+    border-left: 3px solid var(--dota-gold) !important;
+    border-radius: 0 6px 6px 0;
+    color: var(--dota-text);
+}
+
+.tip-box strong {
+    color: var(--dota-gold);
+}
+
+.tip-box.ok {
+    border-left-color: var(--dota-green) !important;
+    background: rgba(99, 199, 106, .08) !important;
+}
+
+.tip-box.warn {
+    border-left-color: #e8a33d !important;
+    background: rgba(232, 163, 61, .08) !important;
+}
+
+.tip-box.bad {
+    border-left-color: var(--dota-red) !important;
+    background: rgba(224, 82, 74, .08) !important;
+}
+
+.badge {
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+.error-pill {
+    background: rgba(224, 82, 74, .12);
+    color: var(--dota-red);
+    border: 1px solid rgba(224, 82, 74, .35);
+    border-radius: 4px;
+}
+
+.pagination {
+    gap: .35rem;
+}
+
+.pagination button {
+    background: #1d1f23 !important;
+    border: 1px solid var(--dota-border) !important;
+    color: var(--dota-text) !important;
+    border-radius: 5px;
+}
+
+.pagination button:hover:not(:disabled) {
+    background: rgba(47, 179, 196, .1) !important;
+    border-color: var(--dota-gold) !important;
+    color: var(--dota-gold) !important;
+}
+
+.pagination button.active {
+    background: var(--dota-gold) !important;
+    border-color: var(--dota-gold) !important;
+    color: #08181c !important;
+    font-weight: 700;
+}
+
+[data-theme="light"] .pagination button {
+    background: #fff !important;
+    color: #1b1d1f !important;
+}
+
+[data-theme="light"] .pagination button.active {
+    background: #0e8ea0 !important;
+    color: #fff !important;
+}
+
+/* ── 9. Строки матчей, футер, пустые состояния ──────────────────────────── */
+
+.match-preview {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid var(--dota-border) !important;
+    border-radius: 0 !important;
+    padding: .7rem .35rem;
+    box-shadow: none !important;
+    clip-path: none !important;
+}
+
+.match-preview:last-of-type {
+    border-bottom: none !important;
+}
+
+.match-preview-link:hover .match-preview {
+    background: rgba(47, 179, 196, .05) !important;
+    border-color: transparent !important;
+    border-bottom-color: var(--dota-border) !important;
+    transform: none;
+}
+
+.match-preview-portrait {
+    border-radius: 5px;
+    border: 1px solid var(--dota-border);
+    background: #101113;
+}
+
+.match-preview-hero {
+    color: var(--dota-text);
+}
+
+.match-preview-result {
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+
+.match-preview-result.win {
+    background: rgba(99, 199, 106, .15);
+    color: var(--dota-green);
+}
+
+.match-preview-result.loss {
+    background: rgba(224, 82, 74, .15);
+    color: var(--dota-red);
+}
+
+.match-preview-kda {
+    font-family: inherit;
+    color: var(--dota-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.match-preview-meta {
+    color: var(--dota-text-muted);
+}
+
+.dota-footer {
+    border-top: 1px solid var(--dota-border);
+    color: var(--dota-text-muted);
+}
+
+.dota-footer a {
+    color: var(--dota-gold);
+}
+
+.dota-footer a:hover {
+    color: var(--dota-cyan);
+}
+
+.empty-state {
+    color: var(--dota-text-muted);
+}
+
+/* ── 10. Код, эндпоинты, отчёты, ошибки ─────────────────────────────────── */
+
+.code-block {
+    background: #131416 !important;
+    border: 1px solid var(--dota-border) !important;
+    border-radius: 6px;
+}
+
+.code-block .cmd {
+    color: var(--dota-gold);
+}
+
+.endpoint {
+    background: var(--modern-panel-bg) !important;
+    border: 1px solid var(--modern-panel-border) !important;
+    border-left: 3px solid var(--dota-gold) !important;
+    border-radius: 0 7px 7px 0;
+}
+
+.endpoint-example {
+    background: #131416;
+    border: 1px solid var(--dota-border);
+    color: var(--dota-text-muted);
+}
+
+.endpoint-example .key {
+    color: var(--dota-gold);
+}
+
+.error-card {
+    background: rgba(224, 82, 74, .05);
+    border: 1px solid rgba(224, 82, 74, .3);
+    border-left: 4px solid var(--dota-red);
+    border-radius: 6px;
+}
+
+.error-card-title {
+    color: var(--dota-red);
+}
+
+.error-fix {
+    color: var(--dota-gold);
+}
+
+.report-text {
+    background: rgba(127, 127, 127, .06);
+    border: 1px solid var(--dota-border);
+    border-radius: 6px;
+}
+
+.error-item {
+    background: rgba(127, 127, 127, .06);
+    border: 1px solid var(--dota-border);
+    border-left: 3px solid var(--dota-red);
+    border-radius: 5px;
+}
+
+.error-count {
+    color: var(--dota-text-muted);
+}
+
+.note-box {
+    background: rgba(127, 127, 127, .06);
+    border: 1px solid var(--dota-border);
+    border-radius: 6px;
+    color: var(--dota-text-muted);
+}
+
+inline-code,
+code {
+    background: #101113;
+    color: var(--dota-gold);
+    border: 1px solid var(--dota-border);
+    border-radius: 4px;
+}
+
+[data-theme="light"] code,
+[data-theme="light"] inline-code {
+    background: #f1f3f4;
+}
+
+/* ── 11. Источник данных, бейджи источников ─────────────────────────────── */
+
+.source-toggle {
+    border: 1px solid var(--dota-input-border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--dota-input-bg);
+}
+
+.source-toggle .source-btn {
+    background: transparent;
+    color: var(--dota-text-muted);
+    padding: .45rem .95rem;
+    font-size: .82rem;
+    font-weight: 600;
+    border-radius: 0;
+}
+
+.source-toggle .source-btn + .source-btn {
+    border-left: 1px solid var(--dota-input-border);
+}
+
+.source-toggle .source-btn:hover:not(:disabled) {
+    background: var(--dota-hover-glow);
+    color: var(--dota-text);
+}
+
+.source-toggle .source-btn.active {
+    background: var(--dota-gold);
+    color: #08181c;
+    font-weight: 700;
+}
+
+.badge-src-stratz {
+    background: rgba(76, 155, 232, .14);
+    color: #6cb6f7;
+    border: 1px solid rgba(76, 155, 232, .4);
+}
+
+.badge-src-opendota {
+    background: rgba(47, 179, 196, .12);
+    color: var(--dota-gold);
+    border: 1px solid rgba(47, 179, 196, .4);
+}
+
+/* ── 12. Матч: счётная шапка в стиле STRATZ ─────────────────────────────── */
+
+.match-score-header {
+    background: var(--modern-panel-bg);
+    border: 1px solid var(--modern-panel-border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--dota-shadow);
+}
+
+.score-teams {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.35rem;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .025), transparent);
+}
+
+.score-team {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    min-width: 0;
+}
+
+.score-team.dire {
+    align-items: flex-end;
+    text-align: right;
+}
+
+.score-team-name {
+    font-size: clamp(1.15rem, 2.6vw, 1.7rem);
+    font-weight: 800;
+    letter-spacing: .02em;
+    color: var(--dota-text);
+    line-height: 1.1;
+}
+
+.score-team-tag {
+    align-self: flex-start;
+    font-size: .66rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: .22rem .6rem;
+    border-radius: 4px;
+    border: 1px solid transparent;
+}
+
+.score-team.dire .score-team-tag {
+    align-self: flex-end;
+}
+
+.score-team-tag.won.radiant-tag {
+    background: rgba(99, 199, 106, .15);
+    color: #7ed98a;
+    border-color: rgba(99, 199, 106, .45);
+}
+
+.score-team-tag.won.dire-tag {
+    background: rgba(224, 82, 74, .15);
+    color: #ff8078;
+    border-color: rgba(224, 82, 74, .45);
+}
+
+.score-team-tag.lost {
+    background: rgba(135, 141, 150, .12);
+    color: var(--dota-text-muted);
+    border-color: var(--dota-border);
+}
+
+.score-center {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+}
+
+.score-box {
+    min-width: 58px;
+    padding: .4rem .65rem;
+    background: rgba(0, 0, 0, .35);
+    border: 1px solid var(--dota-border);
+    border-radius: 7px;
+    font-size: clamp(1.35rem, 3vw, 1.75rem);
+    font-weight: 800;
+    color: var(--dota-text);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+}
+
+[data-theme="light"] .score-box {
+    background: #f1f3f4;
+}
+
+.score-box.winner {
+    border-color: rgba(255, 255, 255, .22);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05);
+}
+
+[data-theme="light"] .score-box.winner {
+    border-color: #9aa0a6;
+    box-shadow: none;
+}
+
+.score-clock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .1rem;
+    font-size: .78rem;
+    color: var(--dota-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.score-clock .score-date {
+    font-size: .62rem;
+    letter-spacing: .04em;
+    opacity: .8;
+}
+
+.score-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem .85rem;
+    padding: .7rem 1.35rem;
+    background: rgba(127, 127, 127, .05);
+    border-top: 1px solid var(--dota-border);
+}
+
+.score-hero-img {
+    width: 44px;
+    height: 44px;
+    border-radius: 5px;
+    object-fit: cover;
+    border: 1px solid var(--dota-border);
+    background: #101113;
+    flex-shrink: 0;
+}
+
+.score-hero-name {
+    font-weight: 700;
+    font-size: .98rem;
+    color: var(--dota-text);
+}
+
+.score-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .74rem;
+    color: var(--dota-text-muted);
+    background: rgba(127, 127, 127, .08);
+    border: 1px solid var(--dota-border);
+    border-radius: 5px;
+    padding: .26rem .6rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.score-chip a {
+    color: var(--dota-gold);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.score-chip a:hover {
+    text-decoration: underline;
+}
+
+.match-kda-highlight {
+    margin-top: 0;
+    background: transparent;
+    border-color: var(--dota-border);
+    padding: .3rem .6rem;
+}
+
+.match-kda-highlight strong {
+    color: var(--dota-gold);
+    font-size: 1rem;
+}
+
+@media (max-width: 640px) {
+    .score-teams {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+        gap: .7rem;
+        padding: .95rem 1rem;
+    }
+
+    .score-team,
+    .score-team.dire {
+        align-items: center;
+        text-align: center;
+    }
+
+    .score-team-tag,
+    .score-team.dire .score-team-tag {
+        align-self: center;
+    }
+
+    .score-sub {
+        padding: .65rem 1rem;
+        justify-content: center;
+        text-align: center;
+    }
+}
+
+/* ── 13. Драфт: плоские Radiant/Dire плашки ─────────────────────────────── */
+
+.match-draft {
+    background: var(--modern-panel-bg) !important;
+    border: 1px solid var(--modern-panel-border) !important;
+    border-left: 3px solid var(--dota-gold) !important;
+    border-radius: 7px;
+    box-shadow: none !important;
+    clip-path: none !important;
+}
+
+.draft-header {
+    background: rgba(127, 127, 127, .06);
+    border-bottom: 1px solid var(--dota-border);
+}
+
+.draft-label.radiant {
+    background: rgba(99, 199, 106, .13);
+    border: 1px solid rgba(99, 199, 106, .45);
+    color: #7ed98a;
+}
+
+.draft-label.dire {
+    background: rgba(224, 82, 74, .13);
+    border: 1px solid rgba(224, 82, 74, .45);
+    color: #ff8078;
+}
+
+.draft-label.radiant .draft-label-score {
+    color: #7ed98a;
+}
+
+.draft-label.dire .draft-label-score {
+    color: #ff8078;
+}
+
+.draft-team {
+    background: transparent;
+}
+
+.draft-team.radiant {
+    background: linear-gradient(180deg, rgba(99, 199, 106, .05), rgba(99, 199, 106, .015));
+    border-right: 1px solid var(--dota-border);
+}
+
+.draft-team.dire {
+    background: linear-gradient(180deg, rgba(224, 82, 74, .05), rgba(224, 82, 74, .015));
+}
+
+.draft-hero-img {
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    background: rgba(0, 0, 0, .35);
+}
+
+.draft-hero.yours .draft-hero-img {
+    border-color: var(--dota-gold);
+    box-shadow: 0 0 0 2px rgba(47, 179, 196, .35);
+}
+
+.you-badge {
+    background: var(--dota-gold);
+    color: #06181c;
+    font-weight: 800;
+    border-radius: 3px;
+}
+
+.hero-position {
+    border-color: var(--dota-border);
+    background: #101113;
+}
+
+/* Цвета позиций (1–5) — как у STRATZ/Dota */
+.hero-position.pos-1 { background: linear-gradient(135deg, #ef7d33, #d96a22); }
+.hero-position.pos-2 { background: linear-gradient(135deg, #b060d0, #9445b4); }
+.hero-position.pos-3 { background: linear-gradient(135deg, #3fa9e0, #2b8dc4); }
+.hero-position.pos-4 { background: linear-gradient(135deg, #62c462, #48a848); }
+.hero-position.pos-5 { background: linear-gradient(135deg, #e8c14c, #cfa52e); color: #1b1d1f; }
+
+.draft-hero .hero-level {
+    color: var(--dota-gold);
+}
+
+.draft-item-img {
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    background: rgba(0, 0, 0, .4);
+}
+
+.draft-item-img:hover {
+    border-color: var(--dota-gold);
+}
+
+.hero-kda {
+    color: var(--dota-text-muted);
+}
+
+.hero-kda b {
+    color: var(--dota-gold);
+}
+
+/* ── 14. Билды, тултипы, MVP, контрпик ──────────────────────────────────── */
+
+.skill-badge,
+.item-badge {
+    background: rgba(47, 179, 196, .12);
+    border: 1px solid rgba(47, 179, 196, .32);
+    border-radius: 5px;
+}
+
+.ability-tooltip {
+    background: var(--dota-bg-card);
+    border: 1px solid var(--dota-border);
+    border-radius: 7px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .45);
+}
+
+.ability-tooltip::after {
+    border-color: var(--dota-border) transparent transparent transparent;
+}
+
+.ability-tooltip-name {
+    color: var(--dota-gold);
+}
+
+.item-tooltip::after {
+    border-color: var(--dota-gold-dim);
+    background: rgba(14, 15, 16, .97);
+    color: #eef1f3;
+    border-radius: 5px;
+}
+
+.mvp-card {
+    background: rgba(47, 179, 196, .07);
+    border: 1px solid rgba(47, 179, 196, .3);
+    border-radius: 7px;
+}
+
+.mvp-name {
+    color: var(--dota-gold);
+}
+
+.mvp-hero,
+.mvp-stats {
+    color: var(--dota-text-muted);
+}
+
+.counter-hero {
+    background: rgba(47, 179, 196, .07);
+    border: 1px solid rgba(47, 179, 196, .28);
+    border-radius: 6px;
+}
+
+.counter-hero span {
+    color: var(--dota-text);
+}
+
+.counter-matchup {
+    background: var(--modern-panel-bg);
+    border: 1px solid var(--modern-panel-border);
+    border-radius: 7px;
+}
+
+.counter-matchup-arrow {
+    color: var(--dota-gold);
+}
+
+.advice-list li {
+    background: rgba(127, 127, 127, .05);
+    border-left: 3px solid var(--dota-gold);
+    border-radius: 0 6px 6px 0;
+}
+
+.advice-list li.advice-win {
+    border-left-color: var(--dota-green);
+}
+
+.advice-list li.advice-loss {
+    border-left-color: var(--dota-red);
+}
+
+/* ── 15. Страница героев: сетка как на STRATZ ───────────────────────────── */
+
+.attr-group {
+    margin-bottom: 1.6rem;
+}
+
+.attr-group-title {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    font-size: .78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--dota-text-muted);
+    margin-bottom: .9rem;
+    padding-bottom: .55rem;
+    border-bottom: 1px solid var(--dota-border);
+}
+
+.attr-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.stratz-grid {
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: .85rem;
+}
+
+.stratz-grid .hero-card-body {
+    padding: .65rem .7rem .75rem;
+}
+
+.stratz-grid .hero-card-name {
+    font-size: .86rem;
+    margin-bottom: .35rem;
+}
+
+.stratz-grid .hero-card-stats {
+    gap: .3rem;
+}
+
+/* ── 16. Утилиты ────────────────────────────────────────────────────────── */
+
+.mb-sm { margin-bottom: .5rem; }
+.mb-md { margin-bottom: 1rem; }
+.mb-lg { margin-bottom: 1.75rem; }
+
+.gold { color: var(--dota-gold); }
+.cyan { color: var(--dota-cyan); }
+
+/* ── 17. Адаптив ────────────────────────────────────────────────────────── */
+
+@media (max-width: 960px) {
+    .dota-header {
+        gap: .6rem 1rem;
+        padding: .55rem 1rem;
+    }
+
+    .theme-toggle {
+        margin-left: auto;
+    }
+
+    .dashboard-hero {
+        min-height: 360px;
+    }
+}
+
+@media (max-width: 680px) {
+    .dashboard-hero {
+        background:
+            linear-gradient(160deg, rgba(10, 12, 14, .25) 0 42%, rgba(10, 12, 14, .93) 42.4% 100%),
+            linear-gradient(135deg, #34b5c6 0%, #1d8f9f 55%, #14616c 100%);
+        align-items: flex-start;
+        padding: 2rem 1.4rem 3.2rem;
+    }
+
+    .dashboard-hero h1 {
+        font-size: clamp(2.1rem, 10vw, 3.2rem);
+    }
+
+    .dashboard-hero-mark {
+        opacity: .35;
+    }
+
+    .stratz-grid {
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    }
+
+    .hero-card-top {
+        height: 120px;
+    }
+}
+
+/* ── 18. Светлая тема: белая кнопка на teal-герое ───────────────────────── */
+
+[data-theme="light"] .dashboard-hero .btn-primary {
+    background: #ffffff !important;
+    border-color: #ffffff !important;
+    color: #10353b !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+}
+
+[data-theme="light"] .dashboard-hero .btn-primary:hover {
+    background: #eefcfe !important;
+    color: #10353b !important;
+}
+
+@media print {
+    body {
+        background: #fff !important;
+        background-image: none !important;
+    }
+}
