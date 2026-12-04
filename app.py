@@ -582,9 +582,22 @@ def api_auto_update_stop():
 def api_fetch_source():
     """GET — текущий источник и доступность Stratz; POST — сохранить выбор."""
     if request.method == "POST":
-        src = request.form.get("source") or request.args.get("source") or ""
+        # Поддерживаем и JSON, и form-data
+        if request.is_json:
+            data = request.get_json(silent=True) or {}
+            src = data.get("source", "")
+        else:
+            src = request.form.get("source") or request.args.get("source") or ""
+        
+        force = False
+        if request.is_json:
+            data = request.get_json(silent=True) or {}
+            force = data.get("force", False)
+        else:
+            force = request.form.get("force", "").lower() == "true"
+        
         src = set_fetch_source(src)
-        return jsonify({"status": "success", "source": src})
+        return jsonify({"status": "success", "source": src, "force": force})
     return jsonify({
         "status": "success",
         "source": get_fetch_source(),
