@@ -9,6 +9,13 @@ import sys
 import os
 import io
 
+# ── Load .env file ────────────────────────────────────────────────────────
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass  # python-dotenv не установлен, env vars должны быть заданы вручную
+
 # ── Fix 0: принудительный UTF-8 для stdout/stderr ─────────────────────────
 # Windows по умолчанию использует ANSI-кодировку консоли (cp1251), поэтому:
 #   * при `python app.py > server.log` печать «—» или «◄» падает с

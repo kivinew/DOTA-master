@@ -6,3 +6,4 @@ Flask>=3.0
 PyYAML>=6.0  # опционально, для будущего config.yaml
 pytest>=8.0  # только для запуска тестов (python -m pytest tests/ -q)
 markdown>=3.5  # для рендеринга Markdown в отчётах
+python-dotenv>=1.0  # для загрузки .env файла

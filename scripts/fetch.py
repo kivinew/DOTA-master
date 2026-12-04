@@ -25,6 +25,13 @@ PROJECT_ROOT = os.path.normpath(
 sys.path.insert(0, PROJECT_ROOT)
 os.chdir(PROJECT_ROOT)
 
+# ── Load .env file ────────────────────────────────────────────────────────
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass  # python-dotenv не установлен, env vars должны быть заданы вручную
+
 from analysis.console_utf8 import enable_utf8_console  # noqa: E402
 
 enable_utf8_console()

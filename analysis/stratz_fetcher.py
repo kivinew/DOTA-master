@@ -36,8 +36,8 @@ def _has_token() -> bool:
 
 # ── GraphQL-запрос ───────────────────────────────────────────────────────────
 
-# gameMode/lobbyType запрашиваем как числа (@enum(as: NUMBER)), чтобы они
-# совпадали с числовыми константами OpenDota и корректно отображались через
+# gameMode/lobbyType запрашиваем как строки и приводим к int в normalize,
+# чтобы совпадали с числовыми константами OpenDota и корректно отображались через
 # template_utils.game_mode_name().
 _PLAYER_MATCHES_QUERY = """
 query PlayerMatches($accountId: Long!, $take: Int!) {
@@ -46,9 +46,9 @@ query PlayerMatches($accountId: Long!, $take: Int!) {
       id
       startDateTime
       durationSeconds
-      gameMode @enum(as: NUMBER)
-      lobbyType @enum(as: NUMBER)
-      radiantWin
+      gameMode
+      lobbyType
+      didRadiantWin
       players {
         playerSlot
         heroId
@@ -133,18 +133,22 @@ def normalize_stratz_match(match: dict, account_id: int) -> Optional[dict]:
         if not match_id:
             return None
 
-        # Дата: Stratz отдаёт startDateTime в UTC (ISO 8601). Переводим в
-        # локальное время игрока (UTC+7), как остальные фетчеры.
+        # Дата: Stratz отдаёт startDateTime в UTC (ISO 8601 или unix timestamp).
+        # Переводим в локальное время игрока (UTC+7), как остальные фетчеры.
         date_iso = ""
         date_full = ""
         start_raw = match.get("startDateTime")
         if start_raw:
-            # 'Z' -> '+00:00' для совместимости с fromisoformat (Python < 3.11)
-            iso = start_raw.replace("Z", "+00:00")
-            try:
-                dt_utc = datetime.fromisoformat(iso)
-            except ValueError:
-                dt_utc = None
+            # Поддержка обоих форматов: ISO строка или unix timestamp
+            if isinstance(start_raw, (int, float)):
+                dt_utc = datetime.fromtimestamp(float(start_raw), tz=timezone.utc)
+            else:
+                # 'Z' -> '+00:00' для совместимости с fromisoformat (Python < 3.11)
+                iso = str(start_raw).replace("Z", "+00:00")
+                try:
+                    dt_utc = datetime.fromisoformat(iso)
+                except ValueError:
+                    dt_utc = None
             if dt_utc is not None:
                 dt_local = dt_utc.astimezone(LOCAL_TZ)
                 date_iso = dt_local.date().isoformat()
@@ -289,11 +293,15 @@ def save_matches(games: list[dict]) -> int:
 
 # ── Свежие (live) матчи для секции «Свежие матчи» на сайте ────────────────────
 
-def _parse_start_ts(start_raw: str) -> Optional[float]:
-    """ISO-строку startDateTime (UTC) -> unix timestamp."""
+def _parse_start_ts(start_raw) -> Optional[float]:
+    """ISO-строку startDateTime (UTC) или unix timestamp -> unix timestamp."""
     if not start_raw:
         return None
-    iso = start_raw.replace("Z", "+00:00")
+    # Если уже число (unix timestamp)
+    if isinstance(start_raw, (int, float)):
+        return float(start_raw)
+    # Иначе строка ISO 8601
+    iso = str(start_raw).replace("Z", "+00:00")
     try:
         return datetime.fromisoformat(iso).timestamp()
     except ValueError:

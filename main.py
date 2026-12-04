@@ -10,6 +10,13 @@ from datetime import datetime
 # Ensure we can import from parent package even when run as script
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+# ── Load .env file ────────────────────────────────────────────────────────
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass  # python-dotenv не установлен, env vars должны быть заданы вручную
+
 # UTF-8 для консоли (кириллица в выводе CLI) — до первого print/лога
 from analysis.console_utf8 import enable_utf8_console  # noqa: E402
 
