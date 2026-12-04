@@ -219,8 +219,33 @@
     <div class="dota-section-title">⚡ Прокачка</div>
     <div class="skill-build">
         {% for skill in match.skill_build['build'] %}
-        <span class="skill-badge">
+        {% set ability_desc = get_ability_description(skill.id | int) %}
+        <span class="skill-badge" data-ability-id="{{ skill.id | int }}">
             <img src="{{ ability_img_url(skill.id | int) }}" alt="{{ skill.name }}" title="{{ skill.name }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';">
+            {% if ability_desc %}
+            <div class="ability-tooltip">
+                <div class="ability-tooltip-name">{{ ability_desc.dname or skill.name }}</div>
+                {% if ability_desc.desc %}
+                <div class="ability-tooltip-desc">{{ ability_desc.desc }}</div>
+                {% endif %}
+                {% if ability_desc.behavior %}
+                <div class="ability-tooltip-behavior">Поведение: {{ ability_desc.behavior | join(', ') }}</div>
+                {% endif %}
+                {% if ability_desc.dmg_type %}
+                <div class="ability-tooltip-dmg">Тип урона: {{ ability_desc.dmg_type }}</div>
+                {% endif %}
+                {% if ability_desc.bkbpierce %}
+                <div class="ability-tooltip-bkb">Пробивает BKB: {{ ability_desc.bkbpierce }}</div>
+                {% endif %}
+                {% if ability_desc.attrib %}
+                <div class="ability-tooltip-attribs">
+                    {% for attr in ability_desc.attrib %}
+                    <div class="ability-tooltip-attr">{{ attr.header or '' }}{{ attr.value or '' }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
         </span>
         {% endfor %}
     </div>

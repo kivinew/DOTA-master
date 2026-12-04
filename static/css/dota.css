@@ -2184,6 +2184,90 @@ a.dota-logo:hover .dota-logo-text {
     }
 }
 
+
+
+/* ── Ability Tooltip (detailed) ───────────────────────────────────────────── */
+.skill-badge {
+    position: relative;
+}
+.skill-badge .ability-tooltip {
+    display: none;
+    position: absolute;
+    bottom: 120%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 320px;
+    max-width: 90vw;
+    background: var(--dota-bg-card, #1a1a24);
+    border: 1px solid var(--dota-border, #2a2a3a);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--dota-text, #d0d0d8);
+    z-index: 1000;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+}
+.skill-badge .ability-tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 6px;
+    border-style: solid;
+    border-color: var(--dota-border, #2a2a3a) transparent transparent transparent;
+}
+.skill-badge:hover .ability-tooltip,
+.skill-badge:focus-within .ability-tooltip {
+    display: block;
+}
+.ability-tooltip-name {
+    font-weight: 700;
+    color: var(--dota-gold, #c9a84c);
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+}
+.ability-tooltip-desc {
+    margin-bottom: 8px;
+    color: var(--dota-text-muted, #a0a0b0);
+}
+.ability-tooltip-behavior,
+.ability-tooltip-dmg,
+.ability-tooltip-bkb {
+    font-size: 0.75rem;
+    color: var(--dota-text-muted, #a0a0b0);
+    margin: 3px 0;
+}
+.ability-tooltip-behavior strong,
+.ability-tooltip-dmg strong,
+.ability-tooltip-bkb strong {
+    color: var(--dota-text, #d0d0d8);
+}
+.ability-tooltip-attribs {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--dota-border, #2a2a3a);
+}
+.ability-tooltip-attr {
+    font-size: 0.75rem;
+    color: var(--dota-text-muted, #a0a0b0);
+    margin: 2px 0;
+}
+.ability-tooltip-attr strong {
+    color: var(--dota-text, #d0d0d8);
+}
+
+/* Touch support for mobile */
+@media (hover: none) and (pointer: coarse) {
+    .skill-badge .ability-tooltip {
+        display: none;
+    }
+    .skill-badge.active .ability-tooltip {
+        display: block;
+    }
+}
+
 /* Print styles - always dark for printing */
 @media print {
     [data-theme="light"] {

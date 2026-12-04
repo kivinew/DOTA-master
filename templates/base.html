@@ -118,5 +118,36 @@
             initTheme();
         })();
     </script>
+    <script>
+        // Touch support for ability tooltips on mobile
+        (function() {
+            'use strict';
+            document.addEventListener('DOMContentLoaded', function() {
+                const skillBadges = document.querySelectorAll('.skill-badge');
+                skillBadges.forEach(function(badge) {
+                    badge.addEventListener('click', function(e) {
+                        // Toggle active class for touch devices
+                        if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            badge.classList.toggle('active');
+                            // Close other open tooltips
+                            skillBadges.forEach(function(other) {
+                                if (other !== badge) other.classList.remove('active');
+                            });
+                        }
+                    });
+                });
+                // Close tooltip when clicking elsewhere
+                document.addEventListener('click', function(e) {
+                    if (!e.target.closest('.skill-badge')) {
+                        document.querySelectorAll('.skill-badge.active').forEach(function(b) {
+                            b.classList.remove('active');
+                        });
+                    }
+                });
+            })();
+        })();
+    </script>
 </body>
 </html>

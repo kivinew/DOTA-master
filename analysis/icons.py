@@ -68,8 +68,44 @@ def _load_item_display_cache() -> dict[int, str]:
 
 _ITEM_DISPLAY_CACHE = _load_item_display_cache()
 
+# ── Загрузка кэша описаний способностей ──────────────────────────────────────
 
-# ── Загрузка кэша скиллов героев ────────────────────────────────────────────────
+_ABILITY_DESC_CACHE: dict[int, dict] = {}
+
+
+def _load_ability_desc_cache() -> dict[str, dict]:
+    """Загрузить описания способностей из data/ability_descriptions.json."""
+    cache_path = os.path.join(PROJECT_ROOT, "data", "ability_descriptions.json")
+    if not os.path.exists(cache_path):
+        return {}
+    try:
+        with open(cache_path, "r", encoding="utf-8") as f:
+            raw = _json.load(f)
+        result = {}
+        for k, v in raw.items():
+            # Ключи в ability_descriptions.json — это slug'ы (строки), оставляем как есть
+            result[str(k)] = v
+        return result
+    except Exception:
+        return {}
+
+
+_ABILITY_DESC_CACHE = _load_ability_desc_cache()
+
+
+def get_ability_description(ability_id: int) -> dict:
+    """Получить полное описание способности по ID.
+
+    Returns dict with keys: dname, desc, behavior, dmg_type, bkbpierce, attrib, cd, img, etc.
+    Returns empty dict if not found.
+    """
+    slug = ABILITY_SLUG_CACHE.get(ability_id)
+    if slug:
+        return _ABILITY_DESC_CACHE.get(slug, {})
+    return {}
+
+
+# ── Загрузка кэша скиллов героев ──────────────────────────────────────────────
 
 def _load_ability_cache() -> dict:
     """Загрузить маппинг ability_id -> slug из data/ability_id_to_slug.json."""
@@ -92,7 +128,6 @@ def _load_ability_cache() -> dict:
 
 
 ABILITY_SLUG_CACHE = _load_ability_cache()
-
 
 # ── Функции получения URL ──────────────────────────────────────────────────────
 
