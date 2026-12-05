@@ -25,7 +25,8 @@
     </h2>
     <div class="hero-grid stratz-grid">
         {% for h in group %}
-        <a href="/hero/{{ h.hero }}" class="hero-card">
+        {% set hero_desc = get_hero_description(h.hero) %}
+        <a href="/hero/{{ h.hero }}" class="hero-card" {% if hero_desc %}data-tooltip="{{ hero_desc.dname }}: {{ hero_desc.desc[:200] }}..."{% endif %}>
             <div class="hero-card-top">
                 <img class="hero-portrait"
                      src="{{ hero_img_url(h.hero) }}"

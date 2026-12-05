@@ -5,12 +5,14 @@
 {% block content %}
 <a href="/" class="back-btn">← Дашборд</a>
 
+{% set hero_desc = get_hero_description(hero) %}
 <!-- Герой с портретом -->
 {% set slug = hero_slug(hero) %}
 <div class="hero-large">
     <img class="hero-portrait-large"
          src="{{ hero_img_url(hero) }}"
          alt="{{ hero }}"
+         {% if hero_desc %}data-tooltip="{{ hero_desc.dname }}: {{ hero_desc.desc[:200] }}..."{% endif %}
          onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2280%22>👾</text></svg>'">
     <div class="hero-info">
         <h1>{{ hero }}</h1>
