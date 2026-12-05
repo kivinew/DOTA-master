@@ -59,7 +59,7 @@
                     {% endif %}
                 </td>
                 <td class="num">{{ e.kills }}</td>
-                <td class="num">{{ e.deaths }}</td>
+                <td class="num {{ metric_class('deaths', e.deaths) }}">{{ e.deaths }}</td>
                 <td class="num">{{ e.assists }}</td>
                 <td>
                     {% for err in e.errors %}
