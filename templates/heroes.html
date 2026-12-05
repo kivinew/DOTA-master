@@ -81,13 +81,13 @@
                     </div>
                 </td>
                 <td class="num">{{ h.games }}</td>
-                <td class="num {% if h.win_rate >= 50 %}result-win{% else %}result-loss{% endif %}">{{ h.win_rate }}%</td>
-                <td class="num">{{ h.avg_kd }}</td>
-                <td class="num">{{ h.avg_gpm }}</td>
-                <td class="num">{{ h.avg_xpm }}</td>
-                <td class="num">{{ h.avg_lh }}</td>
-                <td class="num">{{ h.avg_dpm }}</td>
-                <td class="num">{{ h.avg_tower_damage }}</td>
+                <td class="num {{ metric_class('win_rate', h.win_rate) }}">{{ h.win_rate }}%</td>
+                                <td class="num {{ metric_class('kda', h.avg_kd) }}">{{ h.avg_kd }}</td>
+                                <td class="num {{ metric_class('gpm', h.avg_gpm) }}">{{ h.avg_gpm }}</td>
+                                <td class="num {{ metric_class('xpm', h.avg_xpm) }}">{{ h.avg_xpm }}</td>
+                                <td class="num {{ metric_class('lhpm', h.avg_lh) }}">{{ h.avg_lh }}</td>
+                                <td class="num {{ metric_class('dpm', h.avg_dpm) }}">{{ h.avg_dpm }}</td>
+                                <td class="num {{ metric_class('tower_damage', h.avg_tower_damage) }}">{{ h.avg_tower_damage }}</td>
             </tr>
         {% endfor %}
         </tbody>

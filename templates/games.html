@@ -140,12 +140,12 @@
                     {% endif %}
                 </td>
                 <td class="num">{{ m.K }}</td>
-                <td class="num">{{ m.D }}</td>
+                <td class="num {{ metric_class('deaths', m.D) }}">{{ m.D }}</td>
                 <td class="num">{{ m.A }}</td>
-                <td class="num">
-                    {% set _kda = (m.K + m.A) / (m.D if m.D > 0 else 1) %}
-                    {{ "%.1f"|format(_kda) }}
-                </td>
+                {% set _kda = (m.K + m.A) / (m.D if m.D > 0 else 1) %}
+                                <td class="num {{ metric_class('kda', _kda) }}">
+                                    {{ "%.1f"|format(_kda) }}
+                                </td>
                 <td class="mono fs-sm">{{ m.duration }}</td>
                 <td class="center fs-sm">{{ m.side }}</td>
                 <td class="muted fs-sm">{{ game_mode_name(m.game_mode) }}</td>
@@ -214,12 +214,12 @@
                     {% endif %}
                 </td>
                 <td class="num">{{ g.kills }}</td>
-                <td class="num">{{ g.deaths }}</td>
+                <td class="num {{ metric_class('deaths', g.deaths) }}">{{ g.deaths }}</td>
                 <td class="num">{{ g.assists }}</td>
-                <td class="num">
-                    {% set _kda = (g.kills + g.assists) / (g.deaths if g.deaths > 0 else 1) %}
-                    {{ "%.1f"|format(_kda) }}
-                </td>
+                {% set _kda = (g.kills + g.assists) / (g.deaths if g.deaths > 0 else 1) %}
+                                <td class="num {{ metric_class('kda', _kda) }}">
+                                    {{ "%.1f"|format(_kda) }}
+                                </td>
                 <td class="muted fs-sm">
                     {{ game_mode_name(g.game_mode) or '—' }}
                 </td>

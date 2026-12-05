@@ -208,8 +208,86 @@ def game_mode_name(gm) -> str:
         return str(gm)
 
 
+_METRIC_GOOD = {
+    'win_rate': 55.0, 'kda': 3.5, 'gpm': 600.0, 'xpm': 700.0,
+    'lhpm': 70.0, 'dpm': 500.0, 'tower_damage': 3000.0, 'level': 25.0,
+    'kill_part': 30.0, 'damage_part': 30.0, 'last_hits_total': 250.0,
+}
+_METRIC_NEUTRAL = {
+    'win_rate': 45.0, 'kda': 2.0, 'gpm': 450.0, 'xpm': 550.0,
+    'lhpm': 50.0, 'dpm': 350.0, 'tower_damage': 1500.0, 'level': 20.0,
+    'kill_part': 20.0, 'damage_part': 20.0, 'last_hits_total': 150.0,
+}
+_METRIC_INVERSE = {'deaths', 'deaths_per_min'}
+_METRIC_COUNTS = {
+    'games', 'wins', 'losses', 'total_games', 'kills', 'assists',
+    'g', 'k', 'a', 'd',
+}
+
+
+def _normalise_metric(metric):
+    if metric is None:
+        return ''
+    key = str(metric).strip().lower()
+    aliases = {
+        'wr': 'win_rate',
+        'winrate': 'win_rate',
+        'win_rate_pct': 'win_rate',
+        'avg_kd': 'kda',
+        'kda_avg': 'kda',
+        'kd': 'kda',
+        'avg_gpm': 'gpm',
+        'avg_xpm': 'xpm',
+        'avg_lh': 'lhpm',
+        'avg_last_hits': 'last_hits_total',
+        'last_hits': 'last_hits_total',
+        'avg_dpm': 'dpm',
+        'avg_tower_damage': 'tower_damage',
+        'towers': 'tower_damage',
+        'avg_deaths': 'deaths',
+    }
+    return aliases.get(key, key)
+
+
+def metric_class(metric, value):
+    """Return a CSS status class for a metric value.
+
+    Returns ``stat-good`` / ``stat-neutral`` / ``stat-bad`` for known metrics,
+    and an empty string for missing/unknown values or counts. The thresholds
+    are stored in one place so all pages use the same scale.
+    """
+    if value is None:
+        return ''
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return ''
+    except Exception:
+        # Jinja Undefined for missing fields must not break the page.
+        return ''
+    key = _normalise_metric(metric)
+    if key in _METRIC_INVERSE:
+        if value <= 3:
+            return 'stat-good'
+        if value <= 6:
+            return 'stat-neutral'
+        return 'stat-bad'
+    if key in _METRIC_COUNTS:
+        return ''
+    good = _METRIC_GOOD.get(key)
+    if good is None:
+        return ''
+    neutral = _METRIC_NEUTRAL.get(key)
+    if value >= good:
+        return 'stat-good'
+    if value >= neutral:
+        return 'stat-neutral'
+    return 'stat-bad'
+
+
 def register_jinja_globals(app) -> None:
     """Register all Jinja2 globals and filters with Flask app."""
+    app.jinja_env.globals['metric_class'] = metric_class
     app.jinja_env.globals['hero_slug'] = hero_slug
     app.jinja_env.globals['hero_img_url'] = hero_img_url
     app.jinja_env.globals['item_img_url'] = item_img_url

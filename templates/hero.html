@@ -35,36 +35,36 @@
         <div class="stat-sub">{{ stats.losses }} поражений</div>
     </div>
     <div class="stat-card">
-        <div class="stat-label">Win Rate</div>
-        <div class="stat-value">{{ "%.1f"|format(stats.win_rate) }}%</div>
-        <div class="stat-sub">{{ stats.games }} игр</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-label">Средний KDA</div>
-        <div class="stat-value">{{ "%.1f"|format(stats.avg_kd) }}</div>
-        <div class="stat-sub">K+A / D</div>
-    </div>
-    {% if stats.avg_gpm > 0 %}
-    <div class="stat-card">
-        <div class="stat-label">GPM</div>
-        <div class="stat-value">{{ "%.0f"|format(stats.avg_gpm) }}</div>
-        <div class="stat-sub">звёзд в минуту</div>
-    </div>
-    {% endif %}
-    {% if stats.avg_xpm > 0 %}
-    <div class="stat-card">
-        <div class="stat-label">XPM</div>
-        <div class="stat-value">{{ "%.0f"|format(stats.avg_xpm) }}</div>
-        <div class="stat-sub">опыт в минуту</div>
-    </div>
-    {% endif %}
-    {% if stats.avg_last_hits > 0 %}
-    <div class="stat-card">
-        <div class="stat-label">Last Hits</div>
-        <div class="stat-value">{{ "%.0f"|format(stats.avg_last_hits) }}</div>
-        <div class="stat-sub">в среднем</div>
-    </div>
-    {% endif %}
+            <div class="stat-label">Win Rate</div>
+            <div class="stat-value {{ metric_class('win_rate', stats.win_rate) }}">{{ "%.1f"|format(stats.win_rate) }}%</div>
+            <div class="stat-sub">{{ stats.games }} игр</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Средний KDA</div>
+            <div class="stat-value {{ metric_class('kda', stats.avg_kd) }}">{{ "%.1f"|format(stats.avg_kd) }}</div>
+            <div class="stat-sub">K+A / D</div>
+        </div>
+        {% if stats.avg_gpm > 0 %}
+        <div class="stat-card">
+            <div class="stat-label">GPM</div>
+            <div class="stat-value {{ metric_class('gpm', stats.avg_gpm) }}">{{ "%.0f"|format(stats.avg_gpm) }}</div>
+            <div class="stat-sub">звёзд в минуту</div>
+        </div>
+        {% endif %}
+        {% if stats.avg_xpm > 0 %}
+        <div class="stat-card">
+            <div class="stat-label">XPM</div>
+            <div class="stat-value {{ metric_class('xpm', stats.avg_xpm) }}">{{ "%.0f"|format(stats.avg_xpm) }}</div>
+            <div class="stat-sub">опыт в минуту</div>
+        </div>
+        {% endif %}
+        {% if stats.avg_last_hits > 0 %}
+        <div class="stat-card">
+            <div class="stat-label">Last Hits</div>
+            <div class="stat-value {{ metric_class('last_hits_total', stats.avg_last_hits) }}">{{ "%.0f"|format(stats.avg_last_hits) }}</div>
+            <div class="stat-sub">в среднем</div>
+        </div>
+        {% endif %}
 </div>
 {% else %}
 <div class="dota-section">
@@ -224,12 +224,12 @@
                     {% endif %}
                 </td>
                 <td class="num">{{ g.kills }}</td>
-                <td class="num">{{ g.deaths }}</td>
+                <td class="num {{ metric_class('deaths', g.deaths) }}">{{ g.deaths }}</td>
                 <td class="num">{{ g.assists }}</td>
-                <td class="num">
-                    {% set _kda = (g.kills + g.assists) / (g.deaths if g.deaths > 0 else 1) %}
-                    {{ "%.1f"|format(_kda) }}
-                </td>
+                {% set _kda = (g.kills + g.assists) / (g.deaths if g.deaths > 0 else 1) %}
+                                <td class="num {{ metric_class('kda', _kda) }}">
+                                    {{ "%.1f"|format(_kda) }}
+                                </td>
                 <td class="fs-sm muted">
                     {{ game_mode_name(g.game_mode) or '—' }}
                 </td>

@@ -134,7 +134,7 @@
     <div class="stat-card win-card">
         <div class="stat-label">Побед</div>
         <div class="stat-value">{{ stats.total_wins }}</div>
-        <div class="stat-sub">{{ stats.win_rate }}% Win Rate</div>
+        <div class="stat-sub"><span class="{{ metric_class('win_rate', stats.win_rate) }}">{{ "%.1f"|format(stats.win_rate) }}</span>% Win Rate</div>
     </div>
     <div class="stat-card loss-card">
         <div class="stat-label">Поражений</div>
@@ -143,7 +143,7 @@
     </div>
     <div class="stat-card kda-card">
         <div class="stat-label">Средний KDA</div>
-        <div class="stat-value">{{ "%.1f"|format(stats.avg_kd) }}</div>
+        <div class="stat-value {{ metric_class('kda', stats.avg_kd) }}">{{ "%.1f"|format(stats.avg_kd) }}</div>
         <div class="stat-sub">K+A / D</div>
     </div>
     <div class="stat-card">
@@ -227,14 +227,14 @@
     {% set wr = stats.win_rate %}
     {% set top_hero = stats.by_hero[0] if stats.by_hero else None %}
     <div class="tip-box">
-        <strong>Win Rate:</strong> {{ "%.1f"|format(wr) }}% ({{ stats.total_wins }}W / {{ stats.total_losses }}L)<br>
-        {% if top_hero and top_hero.games >= 3 %}
-        <strong>Основной герой:</strong> {{ top_hero.hero }} — {{ top_hero.games }} игр, WR {{ "%.1f"|format(top_hero.win_rate) }}%<br>
-        {% endif %}
-        <strong>Средний KDA:</strong> {{ "%.1f"|format(stats.avg_kd) }}<br>
-        {% if stats.avg_gpm > 0 %}
-        <strong>Средний GPM:</strong> {{ "%.1f"|format(stats.avg_gpm) }} | <strong>XPM:</strong> {{ "%.1f"|format(stats.avg_xpm) }}<br>
-        {% endif %}
+        <strong>Win Rate:</strong> <span class="{{ metric_class('win_rate', wr) }}">{{ "%.1f"|format(wr) }}</span>% ({{ stats.total_wins }}W / {{ stats.total_losses }}L)<br>
+                {% if top_hero and top_hero.games >= 3 %}
+                <strong>Основной герой:</strong> {{ top_hero.hero }} — {{ top_hero.games }} игр, WR <span class="{{ metric_class('win_rate', top_hero.win_rate) }}">{{ "%.1f"|format(top_hero.win_rate) }}</span>%<br>
+                {% endif %}
+                <strong>Средний KDA:</strong> <span class="{{ metric_class('kda', stats.avg_kd) }}">{{ "%.1f"|format(stats.avg_kd) }}</span><br>
+                {% if stats.avg_gpm > 0 %}
+                <strong>Средний GPM:</strong> <span class="{{ metric_class('gpm', stats.avg_gpm) }}">{{ "%.1f"|format(stats.avg_gpm) }}</span> | <strong>XPM:</strong> <span class="{{ metric_class('xpm', stats.avg_xpm) }}">{{ "%.1f"|format(stats.avg_xpm) }}</span><br>
+                {% endif %}
     </div>
     <p class="muted fs-sm mt-sm">
         * Данные из {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }} API. GPM/XPM/last_hits могут отсутствовать.

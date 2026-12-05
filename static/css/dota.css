@@ -339,6 +339,31 @@ body {
     color: var(--dota-orange);
 }
 
+/* Metric status in table cells and other values (not only stat cards) */
+.stat-good,
+.dota-table .stat-good {
+    color: var(--dota-green);
+    font-weight: 700;
+}
+
+.stat-bad,
+.dota-table .stat-bad {
+    color: var(--dota-red);
+    font-weight: 700;
+}
+
+.stat-neutral,
+.dota-table .stat-neutral {
+    color: var(--dota-cyan);
+    font-weight: 600;
+}
+
+.stat-warn,
+.dota-table .stat-warn {
+    color: var(--dota-orange);
+    font-weight: 600;
+}
+
 .stat-card .stat-sub {
     font-size: 0.75rem;
     color: var(--dota-text-muted);

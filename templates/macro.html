@@ -41,35 +41,35 @@
     <div class="dota-section-title">Сводка ({{ analysis.matches_analyzed }} матчей)</div>
     <div class="stats-grid">
         <div class="stat-card">
-            <div class="stat-label">Винрейт</div>
-            <div class="stat-value {% if analysis.win_rate >= 50 %}result-win{% else %}result-loss{% endif %}">{{ analysis.win_rate }}%</div>
-            <div class="stat-sub">за последние игры</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Средний GPM</div>
-            <div class="stat-value">{{ analysis.avg_gpm }}</div>
-            <div class="stat-sub">цель: 600+</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Средний XPM</div>
-            <div class="stat-value">{{ analysis.avg_xpm }}</div>
-            <div class="stat-sub">цель: 700+</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Средний KDA</div>
-            <div class="stat-value">{{ analysis.avg_kda }}</div>
-            <div class="stat-sub">цель: 3.5+</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Смертей за игру</div>
-            <div class="stat-value {% if analysis.avg_deaths > 7 %}result-loss{% endif %}">{{ analysis.avg_deaths }}</div>
-            <div class="stat-sub">цель: ≤4</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Урон по башням</div>
-            <div class="stat-value">{{ analysis.avg_tower_damage|int }}</div>
-            <div class="stat-sub">цель: 3000+</div>
-        </div>
+                    <div class="stat-label">Винрейт</div>
+                    <div class="stat-value {{ metric_class('win_rate', analysis.win_rate) }}">{{ analysis.win_rate }}%</div>
+                    <div class="stat-sub">за последние игры</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Средний GPM</div>
+                    <div class="stat-value {{ metric_class('gpm', analysis.avg_gpm) }}">{{ analysis.avg_gpm }}</div>
+                    <div class="stat-sub">цель: 600+</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Средний XPM</div>
+                    <div class="stat-value {{ metric_class('xpm', analysis.avg_xpm) }}">{{ analysis.avg_xpm }}</div>
+                    <div class="stat-sub">цель: 700+</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Средний KDA</div>
+                    <div class="stat-value {{ metric_class('kda', analysis.avg_kda) }}">{{ analysis.avg_kda }}</div>
+                    <div class="stat-sub">цель: 3.5+</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Смертей за игру</div>
+                    <div class="stat-value {{ metric_class('deaths', analysis.avg_deaths) }}">{{ analysis.avg_deaths }}</div>
+                    <div class="stat-sub">цель: ≤4</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Урон по башням</div>
+                    <div class="stat-value {{ metric_class('tower_damage', analysis.avg_tower_damage) }}">{{ analysis.avg_tower_damage|int }}</div>
+                    <div class="stat-sub">цель: 3000+</div>
+                </div>
     </div>
 </div>
 
@@ -182,11 +182,11 @@
                     <span class="result-loss">X</span>
                     {% endif %}
                 </td>
-                <td class="num {% if m.kda >= 3.5 %}result-win{% elif m.kda < 2 %}result-loss{% endif %}">{{ m.kda }}</td>
-                <td class="num">{{ m.gpm }}</td>
-                <td class="num {% if m.lhpm < 4 %}result-loss{% endif %}">{{ m.lhpm }}</td>
-                <td class="num">{{ m.dpm }}</td>
-                <td class="num {% if m.tower_damage < 1000 %}result-loss{% endif %}">{{ m.tower_damage }}</td>
+                <td class="num {{ metric_class('kda', m.kda) }}">{{ m.kda }}</td>
+                                <td class="num {{ metric_class('gpm', m.gpm) }}">{{ m.gpm }}</td>
+                                <td class="num {{ metric_class('lhpm', m.lhpm) }}">{{ m.lhpm }}</td>
+                                <td class="num {{ metric_class('dpm', m.dpm) }}">{{ m.dpm }}</td>
+                                <td class="num {{ metric_class('tower_damage', m.tower_damage) }}">{{ m.tower_damage }}</td>
                 <td class="fs-xs">
                 {% for key, val in m.scores.items() %}
                     {% if val in ('low','bad','warn') %}
@@ -218,7 +218,7 @@
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-label">Лучший KDA</div>
-            <div class="stat-value result-win">{{ analysis.best_kda.kda }}</div>
+            <div class="stat-value {{ metric_class('kda', analysis.best_kda.kda) }}">{{ analysis.best_kda.kda }}</div>
             <div class="stat-sub">
                 {{ analysis.best_kda.hero }}
                 {% if analysis.best_kda.match_id %}(<a href="/match/{{ analysis.best_kda.match_id }}" class="gold">#{{ analysis.best_kda.match_id }}</a>){% endif %}
@@ -226,7 +226,7 @@
         </div>
         <div class="stat-card">
             <div class="stat-label">Худший KDA</div>
-            <div class="stat-value result-loss">{{ analysis.worst_kda.kda }}</div>
+            <div class="stat-value {{ metric_class('kda', analysis.worst_kda.kda) }}">{{ analysis.worst_kda.kda }}</div>
             <div class="stat-sub">
                 {{ analysis.worst_kda.hero }}
                 {% if analysis.worst_kda.match_id %}(<a href="/match/{{ analysis.worst_kda.match_id }}" class="gold">#{{ analysis.worst_kda.match_id }}</a>){% endif %}

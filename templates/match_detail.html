@@ -409,41 +409,41 @@
             <tr><td>Игрок</td><td class="num">Ты</td><td class="num">{{ mvp.name }}</td><td>—</td></tr>
             <tr><td>Герой</td><td class="num">{{ match.hero_name }}</td><td class="num">{{ mvp.hero_name }}</td><td>—</td></tr>
             <tr>
-                <td>KDA</td>
-                <td class="num">{{ match.kda }}</td>
-                <td class="num">{{ mvp.kda }}</td>
-                <td class="num {% if match.kda >= mvp.kda %}result-win{% else %}result-loss{% endif %}">{{ (match.kda - mvp.kda) | round(2) }}</td>
-            </tr>
-            <tr>
-                <td>Убийства</td>
-                <td class="num">{{ match.kills }}</td>
-                <td class="num">{{ mvp.kills }}</td>
-                <td class="num {% if match.kills >= mvp.kills %}result-win{% else %}result-loss{% endif %}">{{ match.kills - mvp.kills }}</td>
-            </tr>
-            <tr>
-                <td>Смерти</td>
-                <td class="num">{{ match.deaths }}</td>
-                <td class="num">{{ mvp.deaths }}</td>
-                <td class="num {% if match.deaths <= mvp.deaths %}result-win{% else %}result-loss{% endif %}">{{ mvp.deaths - match.deaths }}</td>
-            </tr>
-            <tr>
-                <td>Помощи</td>
-                <td class="num">{{ match.assists }}</td>
-                <td class="num">{{ mvp.assists }}</td>
-                <td class="num {% if match.assists >= mvp.assists %}result-win{% else %}result-loss{% endif %}">{{ match.assists - mvp.assists }}</td>
-            </tr>
-            <tr>
-                <td>GPM</td>
-                <td class="num">{{ match.gpm }}</td>
-                <td class="num">{{ mvp.gpm }}</td>
-                <td class="num {% if match.gpm >= mvp.gpm %}result-win{% else %}result-loss{% endif %}">{{ match.gpm - mvp.gpm }}</td>
-            </tr>
-            <tr>
-                <td>XPM</td>
-                <td class="num">{{ match.xpm }}</td>
-                <td class="num">{{ mvp.xpm }}</td>
-                <td class="num {% if match.xpm >= mvp.xpm %}result-win{% else %}result-loss{% endif %}">{{ match.xpm - mvp.xpm }}</td>
-            </tr>
+                            <td>KDA</td>
+                            <td class="num {{ metric_class('kda', match.kda) }}">{{ match.kda }}</td>
+                            <td class="num">{{ mvp.kda }}</td>
+                            <td class="num {% if match.kda >= mvp.kda %}result-win{% else %}result-loss{% endif %}">{{ (match.kda - mvp.kda) | round(2) }}</td>
+                        </tr>
+                        <tr>
+                            <td>Убийства</td>
+                            <td class="num">{{ match.kills }}</td>
+                            <td class="num">{{ mvp.kills }}</td>
+                            <td class="num {% if match.kills >= mvp.kills %}result-win{% else %}result-loss{% endif %}">{{ match.kills - mvp.kills }}</td>
+                        </tr>
+                        <tr>
+                            <td>Смерти</td>
+                            <td class="num {{ metric_class('deaths', match.deaths) }}">{{ match.deaths }}</td>
+                            <td class="num">{{ mvp.deaths }}</td>
+                            <td class="num {% if match.deaths <= mvp.deaths %}result-win{% else %}result-loss{% endif %}">{{ mvp.deaths - match.deaths }}</td>
+                        </tr>
+                        <tr>
+                            <td>Помощи</td>
+                            <td class="num">{{ match.assists }}</td>
+                            <td class="num">{{ mvp.assists }}</td>
+                            <td class="num {% if match.assists >= mvp.assists %}result-win{% else %}result-loss{% endif %}">{{ match.assists - mvp.assists }}</td>
+                        </tr>
+                        <tr>
+                            <td>GPM</td>
+                            <td class="num {{ metric_class('gpm', match.gpm) }}">{{ match.gpm }}</td>
+                            <td class="num">{{ mvp.gpm }}</td>
+                            <td class="num {% if match.gpm >= mvp.gpm %}result-win{% else %}result-loss{% endif %}">{{ match.gpm - mvp.gpm }}</td>
+                        </tr>
+                        <tr>
+                            <td>XPM</td>
+                            <td class="num {{ metric_class('xpm', match.xpm) }}">{{ match.xpm }}</td>
+                            <td class="num">{{ mvp.xpm }}</td>
+                            <td class="num {% if match.xpm >= mvp.xpm %}result-win{% else %}result-loss{% endif %}">{{ match.xpm - mvp.xpm }}</td>
+                        </tr>
             <tr>
                 <td>Вклад в убийства</td>
                 <td class="num">{{ match.kill_part }}%</td>
@@ -501,23 +501,23 @@
         </thead>
         <tbody>
             <tr>
-                <td>GPM</td>
-                <td class="num">{{ match.gpm }}</td>
-                <td class="num">{{ match.team_avg.gpm }}</td>
-                <td class="num {% if match.gpm < match.team_avg.gpm %}result-loss{% else %}result-win{% endif %}">{{ match.gpm - match.team_avg.gpm }}</td>
-            </tr>
-            <tr>
-                <td>XPM</td>
-                <td class="num">{{ match.xpm }}</td>
-                <td class="num">{{ match.team_avg.xpm }}</td>
-                <td class="num {% if match.xpm < match.team_avg.xpm %}result-loss{% else %}result-win{% endif %}">{{ match.xpm - match.team_avg.xpm }}</td>
-            </tr>
-            <tr>
-                <td>Смертей</td>
-                <td class="num">{{ match.deaths }}</td>
-                <td class="num">{{ match.team_avg.deaths }}</td>
-                <td class="num {% if match.deaths > match.team_avg.deaths %}result-loss{% else %}result-win{% endif %}">{{ match.deaths - match.team_avg.deaths }}</td>
-            </tr>
+                            <td>GPM</td>
+                            <td class="num {{ metric_class('gpm', match.gpm) }}">{{ match.gpm }}</td>
+                            <td class="num">{{ match.team_avg.gpm }}</td>
+                            <td class="num {% if match.gpm < match.team_avg.gpm %}result-loss{% else %}result-win{% endif %}">{{ match.gpm - match.team_avg.gpm }}</td>
+                        </tr>
+                        <tr>
+                            <td>XPM</td>
+                            <td class="num {{ metric_class('xpm', match.xpm) }}">{{ match.xpm }}</td>
+                            <td class="num">{{ match.team_avg.xpm }}</td>
+                            <td class="num {% if match.xpm < match.team_avg.xpm %}result-loss{% else %}result-win{% endif %}">{{ match.xpm - match.team_avg.xpm }}</td>
+                        </tr>
+                        <tr>
+                            <td>Смертей</td>
+                            <td class="num {{ metric_class('deaths', match.deaths) }}">{{ match.deaths }}</td>
+                            <td class="num">{{ match.team_avg.deaths }}</td>
+                            <td class="num {% if match.deaths > match.team_avg.deaths %}result-loss{% else %}result-win{% endif %}">{{ match.deaths - match.team_avg.deaths }}</td>
+                        </tr>
         </tbody>
     </table>
 </div>
