@@ -392,97 +392,94 @@
     </div>
 </div>
 
-<!-- Вклад в игру (проценты) -->
+<!-- Сравнение с MVP -->
 <div class="dota-section">
-    <div class="dota-section-title">Вклад в игру (%)</div>
+    <div class="dota-section-title">Сравнение с MVP</div>
+    {% if mvp %}
+    <p class="muted fs-sm">MVP матча — <strong>{{ mvp.name }}</strong> ({{ mvp.hero_name }}). Δ — преимущество: зелёный — ты лучше, красный — хуже. Для смертей Δ = MVP − Ты, то есть плюс означает меньше смертей.</p>
     <table class="dota-table">
         <thead>
             <tr>
                 <th>Показатель</th>
                 <th class="num">Ты</th>
                 <th class="num">MVP</th>
-                <th class="num">Разница</th>
+                <th class="num">Δ</th>
             </tr>
         </thead>
         <tbody>
-            {% if mvp %}
-            <tr><td>Игрок</td><td class="num">Ты</td><td class="num">{{ mvp.name }}</td><td>—</td></tr>
-            <tr><td>Герой</td><td class="num">{{ match.hero_name }}</td><td class="num">{{ mvp.hero_name }}</td><td>—</td></tr>
-            <tr>
-                            <td>KDA</td>
-                            <td class="num {{ metric_class('kda', match.kda) }}">{{ match.kda }}</td>
-                            <td class="num">{{ mvp.kda }}</td>
-                            <td class="num {% if match.kda >= mvp.kda %}result-win{% else %}result-loss{% endif %}">{{ (match.kda - mvp.kda) | round(2) }}</td>
-                        </tr>
-                        <tr>
-                            <td>Убийства</td>
-                            <td class="num">{{ match.kills }}</td>
-                            <td class="num">{{ mvp.kills }}</td>
-                            <td class="num {% if match.kills >= mvp.kills %}result-win{% else %}result-loss{% endif %}">{{ match.kills - mvp.kills }}</td>
-                        </tr>
-                        <tr>
-                            <td>Смерти</td>
-                            <td class="num {{ metric_class('deaths', match.deaths) }}">{{ match.deaths }}</td>
-                            <td class="num">{{ mvp.deaths }}</td>
-                            <td class="num {% if match.deaths <= mvp.deaths %}result-win{% else %}result-loss{% endif %}">{{ mvp.deaths - match.deaths }}</td>
-                        </tr>
-                        <tr>
-                            <td>Помощи</td>
-                            <td class="num">{{ match.assists }}</td>
-                            <td class="num">{{ mvp.assists }}</td>
-                            <td class="num {% if match.assists >= mvp.assists %}result-win{% else %}result-loss{% endif %}">{{ match.assists - mvp.assists }}</td>
-                        </tr>
-                        <tr>
-                            <td>GPM</td>
-                            <td class="num {{ metric_class('gpm', match.gpm) }}">{{ match.gpm }}</td>
-                            <td class="num">{{ mvp.gpm }}</td>
-                            <td class="num {% if match.gpm >= mvp.gpm %}result-win{% else %}result-loss{% endif %}">{{ match.gpm - mvp.gpm }}</td>
-                        </tr>
-                        <tr>
-                            <td>XPM</td>
-                            <td class="num {{ metric_class('xpm', match.xpm) }}">{{ match.xpm }}</td>
-                            <td class="num">{{ mvp.xpm }}</td>
-                            <td class="num {% if match.xpm >= mvp.xpm %}result-win{% else %}result-loss{% endif %}">{{ match.xpm - mvp.xpm }}</td>
-                        </tr>
-            <tr>
-                <td>Вклад в убийства</td>
-                <td class="num">{{ match.kill_part }}%</td>
-                <td class="num">—</td>
-                <td class="num">—</td>
-            </tr>
-            <tr>
-                <td>Вклад в урон</td>
-                <td class="num">{{ match.damage_part }}%</td>
-                <td class="num">—</td>
-                <td class="num">—</td>
-            </tr>
-            <tr>
-                <td>Вклад в башни</td>
-                <td class="num">{{ match.tower_part }}%</td>
-                <td class="num">—</td>
-                <td class="num">—</td>
-            </tr>
-            <tr>
-                <td>Вклад в ластхиты</td>
-                <td class="num">{{ match.lh_part }}%</td>
-                <td class="num">—</td>
-                <td class="num">—</td>
-            </tr>
-            <tr>
-                <td>Вклад в GPM</td>
-                <td class="num">{{ match.gpm_part }}%</td>
-                <td class="num">—</td>
-                <td class="num">—</td>
-            </tr>
-            <tr>
-                <td>Вклад в XPM</td>
-                <td class="num">{{ match.xpm_part }}%</td>
-                <td class="num">—</td>
-                <td class="num">—</td>
-            </tr>
+            {% set rows = [
+                ('KDA', match.kda, mvp.kda, 'kda', false),
+                ('Убийства', match.kills, mvp.kills, 'kills', false),
+                ('Смерти', match.deaths, mvp.deaths, 'deaths', true),
+                ('Помощи', match.assists, mvp.assists, 'assists', false),
+                ('GPM', match.gpm, mvp.gpm, 'gpm', false),
+                ('XPM', match.xpm, mvp.xpm, 'xpm', false),
+            ] %}
+            {% for label, you, mvp_val, key, inverse in rows %}
+            {% set row_max = [you, mvp_val, 1]|max %}
+            {% if inverse %}
+                {% set better = you <= mvp_val %}
             {% else %}
-            <tr><td colspan="4">MVP не удалось определить</td></tr>
+                {% set better = you >= mvp_val %}
             {% endif %}
+            <tr>
+                <td>{{ label }}{% if inverse %} <span class="muted fs-xs">меньше — лучше</span>{% endif %}</td>
+                <td class="num">
+                    <div class="compare-cell">
+                        <span class="{{ metric_class(key, you) }}">{{ you }}</span>
+                        <progress class="mvp-bar you" value="{{ you }}" max="{{ row_max }}">{{ you }}</progress>
+                    </div>
+                </td>
+                <td class="num">
+                    <div class="compare-cell">
+                        <span>{{ mvp_val }}</span>
+                        <progress class="mvp-bar mvp" value="{{ mvp_val }}" max="{{ row_max }}">{{ mvp_val }}</progress>
+                    </div>
+                </td>
+                <td class="num {% if better %}result-win{% else %}result-loss{% endif %}">
+                    {% set diff = (mvp_val - you) if inverse else (you - mvp_val) %}
+                    {{ diff|round(2) if key == 'kda' else diff|int }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="tip-box warn">MVP не удалось определить — сравнение недоступно.</div>
+    {% endif %}
+</div>
+
+<!-- Твой вклад в команду -->
+<div class="dota-section">
+    <div class="dota-section-title">Твой вклад в команду</div>
+    <p class="muted fs-sm">Доля твоих действий в общих показателях команды. 30%+ — хорошо, 20–30% — средне, ниже 20% — мало.</p>
+    <table class="dota-table contrib-table">
+        <thead>
+            <tr>
+                <th>Показатель</th>
+                <th>Доля</th>
+                <th class="num">%</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% set parts = [
+                ('Убийства', match.kill_part),
+                ('Урон по героям', match.damage_part),
+                ('Урон по башням', match.tower_part),
+                ('Ластхиты', match.lh_part),
+                ('GPM', match.gpm_part),
+                ('XPM', match.xpm_part),
+            ] %}
+            {% for label, value in parts %}
+            {% set pct = value or 0 %}
+            <tr>
+                <td>{{ label }}</td>
+                <td class="contrib-bar-cell">
+                    <progress class="contrib-progress {{ metric_class('kill_part', pct) }}" value="{{ pct }}" max="100">{{ pct }}%</progress>
+                </td>
+                <td class="num {{ metric_class('kill_part', pct) }}">{{ pct }}%</td>
+            </tr>
+            {% endfor %}
         </tbody>
     </table>
 </div>

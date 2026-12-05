@@ -124,3 +124,102 @@
     background: rgba(44, 38, 27, .97);
     color: #fffaf0;
 }
+
+/* ── Сравнение с MVP и вклад в команду ─────────────────────────────── */
+.compare-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .25rem;
+    min-width: 110px;
+}
+
+.mvp-bar {
+    width: 100%;
+    height: 5px;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    border: 0;
+    border-radius: 3px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, .08);
+}
+
+.mvp-bar::-webkit-progress-bar {
+    background: rgba(255, 255, 255, .08);
+    border-radius: 3px;
+}
+
+.mvp-bar::-webkit-progress-value {
+    background: var(--dota-gold);
+    border-radius: 3px;
+}
+
+.mvp-bar.mvp::-webkit-progress-value {
+    background: var(--dota-cyan);
+}
+
+.mvp-bar::-moz-progress-bar {
+    background: var(--dota-gold);
+    border-radius: 3px;
+}
+
+.mvp-bar.mvp::-moz-progress-bar {
+    background: var(--dota-cyan);
+}
+
+.contrib-table .contrib-bar-cell {
+    width: 55%;
+}
+
+.contrib-progress {
+    width: 100%;
+    height: 9px;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    border: 0;
+    border-radius: 4px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, .08);
+}
+
+.contrib-progress::-webkit-progress-bar {
+    background: rgba(255, 255, 255, .08);
+    border-radius: 4px;
+}
+
+.contrib-progress::-webkit-progress-value {
+    background: var(--dota-gold);
+    border-radius: 4px;
+}
+
+.contrib-progress.stat-good::-webkit-progress-value {
+    background: var(--dota-green);
+}
+
+.contrib-progress.stat-neutral::-webkit-progress-value {
+    background: var(--dota-cyan);
+}
+
+.contrib-progress.stat-bad::-webkit-progress-value {
+    background: var(--dota-red);
+}
+
+.contrib-progress::-moz-progress-bar {
+    background: var(--dota-gold);
+    border-radius: 4px;
+}
+
+.contrib-progress.stat-good::-moz-progress-bar {
+    background: var(--dota-green);
+}
+
+.contrib-progress.stat-neutral::-moz-progress-bar {
+    background: var(--dota-cyan);
+}
+
+.contrib-progress.stat-bad::-moz-progress-bar {
+    background: var(--dota-red);
+}
