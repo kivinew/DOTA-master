@@ -255,3 +255,28 @@
     .talent-row { grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr); min-height: 2.8rem; }
     .talent-choice { font-size: .72rem; }
 }
+
+/* Detailed Stratz match: lineup, inventory, draft and skill builds. */
+.stratz-hero-name { max-width: 90px; color: var(--dota-text); font-size: .7rem; line-height: 1.2; text-align: center; }
+.stratz-player-name { max-width: 90px; color: var(--dota-text-muted); font-size: .65rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stratz-inventory { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; max-width: 92px; }
+.stratz-inventory .item-tooltip, .stratz-item-empty { width: 28px; height: 28px; }
+.stratz-item-empty { display: inline-block; border: 1px solid var(--dota-border); border-radius: 4px; background: rgba(0,0,0,.2); }
+.stratz-neutral { margin-top: 2px; }
+.stratz-draft-events { display: flex; flex-wrap: wrap; gap: .55rem; }
+.stratz-draft-event { display: flex; flex-direction: column; align-items: center; width: 82px; gap: .2rem; font-size: .65rem; color: var(--dota-text-muted); text-align: center; }
+.stratz-draft-event img { width: 48px; height: 48px; border-radius: 4px; object-fit: cover; }
+.stratz-draft-event strong { color: var(--dota-text); font-weight: 500; line-height: 1.2; }
+.stratz-draft-event.is-ban img { filter: grayscale(1); opacity: .6; }
+.stratz-table-scroll { width: 100%; overflow-x: auto; }
+.stratz-scoreboard { min-width: 1050px; }
+.stratz-scoreboard td { vertical-align: middle; white-space: nowrap; }
+.stratz-scoreboard .stratz-inventory { max-width: 210px; flex-wrap: nowrap; justify-content: flex-start; }
+.stratz-scoreboard-you { background: rgba(47, 179, 196, .1); }
+.stratz-build-team h3 { color: var(--dota-text-muted); font-size: .8rem; margin: .8rem 0 .35rem; }
+.stratz-build-row { display: flex; align-items: center; gap: .65rem; padding: .35rem 0; border-bottom: 1px solid var(--dota-border); }
+.stratz-build-hero { display: flex; align-items: center; gap: .5rem; width: 145px; flex-shrink: 0; font-size: .75rem; }
+.stratz-build-hero img { width: 35px; height: 35px; border-radius: 4px; object-fit: cover; }
+.stratz-build-skills { display: flex; flex-wrap: wrap; gap: 3px; }
+.stratz-build-skills img { width: 30px; height: 30px; border-radius: 3px; }
+@media (max-width: 500px) { .stratz-build-row { align-items: flex-start; flex-direction: column; } .stratz-build-hero { width: auto; } }

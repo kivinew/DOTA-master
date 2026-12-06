@@ -389,6 +389,11 @@ query MatchDetails($matchId: Long!) {
   }
 }
 """
+# Draft and public player names are optional: older schemas may reject them.
+_MATCH_DETAILS_WITH_DRAFT_QUERY = _MATCH_DETAILS_QUERY.replace(
+    "    players {\n", "    pickBans { isPick heroId bannedHeroId order isRadiant wasBannedSuccessfully }\n    players {\n", 1
+).replace("      abilities { abilityId }\n", "      abilities { abilityId }\n      steamAccount { name }\n      heroHealing imp\n", 1)
+
 # If ability history is unavailable in the schema, retain the other details.
 _MATCH_DETAILS_WITHOUT_ABILITIES_QUERY = _MATCH_DETAILS_QUERY.replace(
     "      abilities { abilityId }\n", "")
@@ -425,7 +430,9 @@ def get_match_details(match_id: int) -> Optional[dict]:
     if not _has_token():
         return None
     variables = {"matchId": int(match_id)}
-    data = _graphql(_MATCH_DETAILS_QUERY, variables)
+    data = _graphql(_MATCH_DETAILS_WITH_DRAFT_QUERY, variables)
+    if data is None:
+        data = _graphql(_MATCH_DETAILS_QUERY, variables)
     if data is None:
         data = _graphql(_MATCH_DETAILS_WITHOUT_ABILITIES_QUERY, variables)
     if data is None:
@@ -439,7 +446,8 @@ def get_match_details(match_id: int) -> Optional[dict]:
         "deaths": "deaths", "assists": "assists", "numLastHits": "last_hits",
         "numDenies": "denies", "goldPerMinute": "gold_per_min",
         "experiencePerMinute": "xp_per_min", "level": "level", "networth": "net_worth",
-        "heroDamage": "hero_damage", "towerDamage": "tower_damage", "neutral0Id": "item_neutral",
+        "heroDamage": "hero_damage", "towerDamage": "tower_damage", "heroHealing": "hero_healing",
+        "imp": "imp", "neutral0Id": "item_neutral",
     }
     fields.update({f"item{i}Id": f"item_{i}" for i in range(6)})
     for p in raw.get("players") or []:
@@ -449,6 +457,10 @@ def get_match_details(match_id: int) -> Optional[dict]:
         if slot is None:
             continue
         player = {target: p[source] for source, target in fields.items() if p.get(source) is not None}
+        player["items_available"] = any(p.get(f"item{i}Id") is not None for i in range(6))
+        account = p.get("steamAccount")
+        if isinstance(account, dict) and account.get("name"):
+            player["personaname"] = str(account["name"])
         if isinstance(p.get("abilities"), list):
             player["ability_upgrades_arr"] = [a.get("abilityId") for a in p["abilities"]
                                               if isinstance(a, dict) and a.get("abilityId") is not None]
@@ -456,9 +468,22 @@ def get_match_details(match_id: int) -> Optional[dict]:
         if p.get("isVictory") is not None:
             player["win"] = int(p["isVictory"])
         players.append(player)
+    picks_bans = []
+    for pick in raw.get("pickBans") or []:
+        if not isinstance(pick, dict) or pick.get("isPick") not in (True, False):
+            continue
+        hero_id = (pick.get("heroId") if pick["isPick"] else
+                   pick.get("bannedHeroId") or pick.get("heroId"))
+        if not hero_id:
+            continue
+        picks_bans.append({"hero_id": hero_id, "is_pick": pick["isPick"],
+                           "is_radiant": pick.get("isRadiant"),
+                           "order": pick.get("order"),
+                           "successful": pick.get("wasBannedSuccessfully")})
+    picks_bans.sort(key=lambda p: (p["order"] is None, p["order"] if isinstance(p["order"], int) else 0))
     return {
         "match_id": int(match_id), "duration": raw.get("durationSeconds") or 0,
         "radiant_win": raw.get("didRadiantWin"), "game_mode": raw.get("gameMode"),
-        "lobby_type": raw.get("lobbyType"), "players": players, "picks_bans": [],
+        "lobby_type": raw.get("lobbyType"), "players": players, "picks_bans": picks_bans,
         "source": "stratz", "start_time": _parse_start_ts(raw.get("startDateTime")),
     }

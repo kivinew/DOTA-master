@@ -503,7 +503,8 @@ def test_stratz_selected_match_uses_stratz_details_without_opendota(monkeypatch)
     assert response.status_code == 200
     assert 'Данные Stratz' in html and 'Победа' in html and '20:00' in html
     assert 'Pugna' in html and 'Axe' in html and 'Dire' in html
-    assert '12000' in html and '7 / 2 / 14' in html and 'Урон по башням' not in html
+    assert '12000' in html and '7 / 2 / 14' in html
+    assert '<div class="stat-label">Урон по башням</div>' not in html
     assert 'Полные детали матча' not in html
 
 
@@ -565,3 +566,55 @@ def test_opendota_match_separates_talents_from_skills(monkeypatch):
     assert 'data-ability-id="5260"' in html
     assert 'data-ability-id="523"' not in html
     assert 'data-ability-id="5992"' not in html
+
+
+def test_stratz_full_lineups_items_draft_builds_and_comparison(monkeypatch):
+    from analysis import stratz_fetcher as sf
+    monkeypatch.setattr(webapp, 'get_fetch_source', lambda: 'stratz')
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
+    monkeypatch.setattr(sf, 'STRATZ_API_KEY', 'test-token')
+    ids = [1, 2, 3, 4, 5, 45, 7, 8, 9, 10]
+    players = []
+    for i, hero_id in enumerate(ids):
+        players.append({'steamAccountId': webapp.ACCOUNT_ID if i == 5 else i + 200,
+            'steamAccount': {'name': f'Player {i}'}, 'playerSlot': i,
+            'isRadiant': i < 5, 'heroId': hero_id, 'isVictory': i >= 5,
+            'kills': i, 'deaths': 2, 'assists': 3, 'goldPerMinute': 400 + i,
+            'experiencePerMinute': 500 + i, 'item0Id': 119, 'item1Id': None,
+            'neutral0Id': 389, 'abilities': [{'abilityId': 5186}], 'level': 20})
+    payload = {'match': {'id': 123456, 'durationSeconds': 1200, 'didRadiantWin': False,
+        'gameMode': 'TURBO', 'players': players, 'pickBans': [
+            {'isPick': False, 'bannedHeroId': 1, 'isRadiant': False, 'order': 1},
+            {'isPick': True, 'heroId': 45, 'isRadiant': False, 'order': 2}]}}
+    monkeypatch.setattr(sf, '_graphql', lambda *args: payload)
+    response = _client().get('/match/123456')
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    lineup = html.split('aria-label="Пики и составы команд"', 1)[1].split('</section>', 1)[0]
+    assert lineup.count('class="draft-hero') >= 10
+    assert 'Player 0' in lineup and 'Player 9' in lineup and 'Pugna' in lineup
+    assert lineup.count('Нейтральный предмет:') == 10
+    assert 'Пик · Dire' in html and 'Бан · Dire' in html
+    assert html.index('Бан · Dire') < html.index('Пик · Dire')
+    assert 'Таблица игроков' in html and 'Прокачка способностей' in html
+    assert 'Сравнение с командой' in html and 'Дерево талантов героя' in html
+    assert 'Твой вклад в команду' in html
+    assert 'TURBO' in html
+
+
+def test_stratz_incomplete_fields_are_not_zero_or_reported_as_empty_items(monkeypatch):
+    from analysis import stratz_fetcher as sf
+    monkeypatch.setattr(webapp, 'get_fetch_source', lambda: 'stratz')
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
+    monkeypatch.setattr(sf, 'STRATZ_API_KEY', 'test-token')
+    monkeypatch.setattr(sf, '_graphql', lambda *args: {'match': {'id': 123456,
+        'players': [{'steamAccountId': webapp.ACCOUNT_ID, 'playerSlot': 0,
+                     'isRadiant': True, 'heroId': 45, 'item0Id': None}]}})
+    response = _client().get('/match/123456')
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert 'Предметы недоступны' in html and 'Пустой слот' not in html
+    assert 'Порядок пиков и баны недоступны' in html
+    assert 'Данные о выборе талантов' in html and 'KDA 0' not in html
+    assert 'Сравнение с командой' not in html
+    assert 'score-team-tag' not in html
