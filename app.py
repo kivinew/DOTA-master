@@ -845,6 +845,7 @@ def _stratz_match_page(match_id, local_match):
     from analysis.stratz_fetcher import get_match_details
     from analysis.macro_analyzer import _hero_name
     from analysis.talents import build_talent_tree
+    from analysis.match_view import prepare_stratz_view
     from datetime import datetime, timedelta, timezone
 
     details = get_match_details(match_id)
@@ -868,6 +869,7 @@ def _stratz_match_page(match_id, local_match):
         match_date = datetime.fromtimestamp(details["start_time"], timezone(timedelta(hours=7))).strftime("%Y-%m-%d %H:%M")
     return render_template("match_stratz.html", match=details, player=player,
                            hero_name=_hero_name, match_date=match_date,
+                           view=prepare_stratz_view(details, player, _hero_name),
                            talent_tree=build_talent_tree(player.get("hero_id"), player.get("ability_upgrades_arr")))
 
 
