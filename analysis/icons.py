@@ -230,7 +230,7 @@ def get_ability_description(ability_id: int) -> dict:
 
     Returns dict with keys: dname, desc, behavior, dmg_type, bkbpierce, attrib, cd, img, etc.
     Returns empty dict if not found.
-    Сначала пытается взять русский перевод, затем английский.
+    Название — английское, описание и подписи параметров — русские, если доступны.
     """
     slug = ABILITY_SLUG_CACHE.get(ability_id)
     if not slug:
@@ -243,7 +243,7 @@ def get_ability_description(ability_id: int) -> dict:
     if ru_data:
         # Мержим: русский текст + английские атрибуты/метаданные
         merged = dict(en_data)
-        merged["dname"] = ru_data.get("dname", en_data.get("dname", f"Ability_{ability_id}"))
+        merged["dname"] = en_data.get("dname") or f"Ability_{ability_id}"
         if "desc" in ru_data:
             merged["desc"] = ru_data["desc"]
         if "attrib" in ru_data:
@@ -412,7 +412,7 @@ def get_item_description(item_slug: str) -> dict:
     ru = _ITEM_RU_CACHE.get(key) or {}
     meta = _ITEM_TEMPLATE_CACHE.get(key) or {}
 
-    dname = _clean_text(ru.get("dname") or meta.get("dname") or key.replace("_", " ").title())
+    dname = _clean_text(meta.get("dname") or key.replace("_", " ").title())
     desc = _clean_text(ru.get("desc") or meta.get("desc"))
     return {
         "dname": dname or "Предмет",
@@ -426,6 +426,13 @@ def get_item_description(item_slug: str) -> dict:
 def item_tooltip(item_title: str) -> str:
     """Текст тултипа предмета: название, цена и описание (если есть)."""
     slug = _item_slug(item_title)
+    # Отображаемые названия не всегда совпадают со slug (Blink Dagger → blink).
+    # Сопоставляем по английскому имени, не используя русское название как заголовок.
+    title_key = _clean_text(item_title).casefold()
+    for item_id, name in _ITEM_DISPLAY_CACHE.items():
+        if name.casefold() == title_key and item_id in _ITEM_CACHE:
+            slug = _ITEM_CACHE[item_id]
+            break
     if not _ITEM_RU_CACHE.get(slug) and not _ITEM_TEMPLATE_CACHE.get(slug):
         # Нет ни перевода, ни шаблона — не выдумываем название, берём как есть.
         return _clean_text(item_title) or "Предмет"
@@ -581,10 +588,13 @@ def hero_item_name(item) -> str:
     Форматы: int (item_id), ("neutral", id) / ["neutral", id], {"id": .., "name": ..}
     """
     if isinstance(item, dict):
-        name = item.get("name")
-        if name:
-            return str(name)
-        return item_name(item.get("id") or 0)
+        item_id = _item_id(item.get("id"))
+        if item_id in _ITEM_DISPLAY_CACHE or item_id in _ITEM_CACHE or item_id in NEUTRAL_ITEMS:
+            return item_name(item_id)
+        name = str(item.get("name") or "").strip()
+        if name and not re.search(r"[А-Яа-яЁё]", name):
+            return name
+        return f"Item_{item_id}" if item_id else "Unknown item"
     if isinstance(item, (list, tuple)):
         if item and str(item[0]).lower() == "neutral":
             return neutral_item_name(item[1] or 0)

@@ -22,3 +22,9 @@ def test_no_fabricated_zeroes_for_missing_stats_and_item_fields():
     assert row["is_ours"] and row["kda"] is None
     assert not row["items_available"]
     assert view["comparison"] == [] and view["contribution"] == [] and view["tips"] == []
+
+
+def test_stratz_ability_name_in_build_is_english():
+    player = {'player_slot': 0, 'hero_id': 56, 'ability_upgrades_arr': [5260]}
+    view = prepare_stratz_view({'players': [player]}, player, str)
+    assert view['teams'][0][0]['abilities'][0]['name'] == 'Searing Arrows'

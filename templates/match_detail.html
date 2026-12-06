@@ -311,7 +311,7 @@
     <div class="item-list">
         {% for item in match.item_build['items'] %}
         {% if item.id | int > 0 %}
-        {% set item_title = item.name or item_name(item.id | int) %}
+        {% set item_title = hero_item_name(item) %}
         <span class="item-badge item-tooltip" data-tooltip="{{ item_tooltip(item_title) }}" tabindex="0" role="img" aria-label="{{ item_title }}">
             <img src="{{ item_img_url(item.id) }}" alt="{{ item_title }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';">
         </span>

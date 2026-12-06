@@ -60,3 +60,25 @@ def test_talent_panel_renders_separately_with_selected_and_missing_states():
     assert html.count('is-selected') == 2 and ' — выбран' in html
     assert 'Данные о выборе талантов' not in html
     assert 'Данные о выборе талантов' in missing and 'is-selected' not in missing
+
+
+def test_ability_tooltip_and_items_keep_english_names_with_russian_descriptions(monkeypatch):
+    from analysis import icons
+    monkeypatch.setitem(icons._ITEM_RU_CACHE, 'blink', {'dname': 'Кинжал скачка', 'desc': 'Перемещает героя.'})
+    match = {
+        'match_id': 10, 'hero_name': 'Clinkz', 'hero_id': 56,
+        'result': 'win', 'radiant_win': True, 'duration': 1000,
+        'kills': 4, 'deaths': 2, 'assists': 3, 'kda': 3.5, 'gpm': 500, 'xpm': 500,
+        'dpm': 100, 'lhpm': 5, 'tower_damage': 1000, 'tower_part': 10,
+        'kill_part': 20, 'damage_part': 20, 'gpm_part': 20, 'xpm_part': 20, 'lh_part': 20,
+        'team_avg': {'gpm': 500, 'xpm': 500, 'deaths': 3},
+        'mvp_radiant': None, 'mvp_dire': None, 'tips': [],
+        'skill_build': {'build': [{'id': 5260, 'name': 'Searing Arrows'}], 'notes': []},
+        'item_build': {'items': [{'id': 1, 'name': 'Кинжал скачка'}], 'notes': []},
+    }
+    with app.test_request_context('/match/10'):
+        html = render_template('match_detail.html', match=match, picks_bans=[], counter_list=[], primary=None)
+    assert 'ability-tooltip-name">Searing Arrows' in html
+    assert 'Клинкза' in html
+    assert 'Blink Dagger' in html and 'Перемещает героя.' in html
+    assert 'Кинжал скачка' not in html and 'ability-tooltip-name">Опаляющие стрелы' not in html
