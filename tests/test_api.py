@@ -48,8 +48,9 @@ def test_match_page_fetches_details_only_once(monkeypatch):
     calls = []
     monkeypatch.setattr(stats_engine, "get_games", lambda: [])
     monkeypatch.setattr(macro_analyzer, "get_match_details", lambda match_id: calls.append(match_id) or None)
+    monkeypatch.setattr(webapp, "load_fresh_matches", lambda: {"fresh_matches": []})
     response = _client().get("/match/9098079575")
-    assert response.status_code == 404
+    assert response.status_code == 503
     assert calls == [9098079575]
 
 
@@ -423,3 +424,60 @@ def test_navigation_has_no_separate_fresh_entry():
     nav = html.split('<nav class="nav-bar">', 1)[1].split("</nav>", 1)[0]
     assert "/fresh" not in nav
     assert 'href="/games' in nav
+
+
+def test_match_page_uses_local_record_when_details_unavailable(monkeypatch):
+    from analysis import macro_analyzer
+
+    saved = {"match_id": "123456", "hero": "Pugna", "result": "win",
+             "kills": 4, "deaths": 2, "assists": 9, "gpm": 400, "source": "stratz"}
+    monkeypatch.setattr(stats_engine, "get_game_by_match_id", lambda mid: saved if mid == 123456 else None)
+    monkeypatch.setattr(macro_analyzer, "get_match_details", lambda mid: None)
+    response = _client().get("/match/123456")
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert "Показаны только имеющиеся сведения" in html
+    assert "Pugna" in html and "4 / 2 / 9" in html and "Победа" in html
+    assert "stratz.com/matches/123456" in html
+    assert "Сравнение с командой" not in html
+
+
+def test_match_page_uses_fresh_stratz_record_when_not_imported(monkeypatch):
+    from analysis import macro_analyzer
+    monkeypatch.setattr(stats_engine, "get_game_by_match_id", lambda mid: None)
+    monkeypatch.setattr(macro_analyzer, "get_match_details", lambda mid: None)
+    monkeypatch.setattr(webapp, "load_fresh_matches", lambda: {
+        "fresh_source": "stratz", "fresh_matches": [{"match_id": "123456", "hero": "Axe",
+            "K": 1, "D": 3, "A": 8, "result": "loss"}]})
+    response = _client().get("/match/123456")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert "Axe" in html and "1 / 3 / 8" in html and "Поражение" in html
+    assert "stratz.com/matches/123456" in html
+
+
+def test_match_page_identifies_anonymous_player_from_legacy_hero_name(monkeypatch):
+    from analysis import macro_analyzer
+    monkeypatch.setattr(stats_engine, "get_game_by_match_id", lambda mid: {
+        "match_id": str(mid), "hero": "Pugna", "result": "win"})
+    monkeypatch.setattr(macro_analyzer, "get_match_details", lambda mid: {
+        "duration": 1200, "radiant_win": True, "players": [
+            {"account_id": None, "player_slot": 0, "hero_id": 45, "kills": 4, "deaths": 2, "assists": 8},
+            {"account_id": None, "player_slot": 1, "hero_id": 2, "kills": 2},
+        ]})
+    monkeypatch.setattr(macro_analyzer, "get_player_slots", lambda **kw: pytest.fail("unnecessary lookup"))
+    response = _client().get("/match/123456")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert "20:00" in html and "Pugna" in html and "4 / 2 / 8" in html
+
+
+def test_match_page_unknown_player_is_not_reported_as_missing(monkeypatch):
+    from analysis import macro_analyzer
+    monkeypatch.setattr(stats_engine, "get_game_by_match_id", lambda mid: None)
+    monkeypatch.setattr(macro_analyzer, "get_match_details", lambda mid: {"players": []})
+    monkeypatch.setattr(macro_analyzer, "get_player_slots", lambda **kw: {})
+    monkeypatch.setattr(webapp, "load_fresh_matches", lambda: {"fresh_matches": []})
+    response = _client().get("/match/123456")
+    assert response.status_code == 422
+    assert "данные игрока не найдены" in response.get_data(as_text=True)

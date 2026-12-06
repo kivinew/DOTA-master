@@ -843,19 +843,17 @@ def api_macro():
 @app.route("/match/<int:match_id>")
 def match_detail_page(match_id):
     from analysis.macro_analyzer import analyze_match, get_match_details, get_player_slots, _hero_name
-    from analysis.stats_engine import get_games
-    
-    # Найти матч в локальной БД
-    local_match = None
-    for g in get_games():
-        if g.get("match_id") == match_id:
-            local_match = g
-            break
+    from analysis.stats_engine import get_game_by_match_id
+
+    # Индекс учитывает как строковые, так и числовые ID в старых записях.
+    local_match = get_game_by_match_id(match_id)
     
     # Детали загружаем один раз и используем повторно в анализаторе.
     # Ранее route сначала запрашивал список недавних матчей, затем детали,
     # а analyze_match ещё раз скачивал те же детали.
     d = get_match_details(match_id)
+    if not isinstance(d, dict):
+        d = None
     # OpenDota присылает picks_bans/players как null (обычные режимы) —
     # без нормализации итерация ниже роняет страницу матча (500).
     if isinstance(d, dict):
@@ -882,16 +880,26 @@ def match_detail_page(match_id):
                 player_slot = pl.get("player_slot")
                 break
         if player_slot is None and local_match:
-            hero_id = local_match.get("hero_id")
-            if hero_id:
-                for pl in d.get("players", []):
-                    if pl.get("hero_id") == hero_id:
-                        player_slot = pl.get("player_slot")
-                        break
+            # Сохранённый слот надёжнее имени героя, особенно в нестандартных режимах.
+            slot = local_match.get("player_slot")
+            try:
+                slot = int(slot) if slot is not None else None
+            except (TypeError, ValueError):
+                slot = None
+            if slot is not None and any(pl.get("player_slot") == slot for pl in d["players"]):
+                player_slot = slot
+            else:
+                hero_id = local_match.get("hero_id")
+                hero_name = str(local_match.get("hero") or "").strip().casefold()
+                candidates = [pl for pl in d["players"] if
+                              (hero_id and str(pl.get("hero_id")) == str(hero_id)) or
+                              (not hero_id and hero_name and pl.get("hero_id") and
+                               _hero_name(pl["hero_id"]).casefold() == hero_name)]
+                if len(candidates) == 1:
+                    player_slot = candidates[0].get("player_slot")
 
-    # Редкий fallback для матчей, где OpenDota скрыл account_id, а локальная
-    # запись не содержит hero_id. Не выполняем запрос списка матчей в обычном случае.
-    if d and player_slot is None and not (local_match and local_match.get("hero_id")):
+    # Последний резерв — список недавних матчей, если игрок ещё не найден.
+    if d and player_slot is None:
         try:
             player_slot = get_player_slots(limit=100).get(match_id)
         except Exception:
@@ -899,7 +907,20 @@ def match_detail_page(match_id):
     
     analysis = analyze_match(match_id, player_slot=player_slot, match_data=d)
     if not analysis:
-        return "Матч не найден", 404
+        # Live-матчи не обязательно уже импортированы в games.json (в том числе
+        # при выборе Stratz). Не выдаём отсутствие деталей API за отсутствие матча.
+        saved = local_match
+        if not saved:
+            fresh = load_fresh_matches()
+            saved = next((m for m in fresh.get("fresh_matches", [])
+                          if str(m.get("match_id")) == str(match_id)), None)
+            if saved:
+                saved = dict(saved, source=fresh.get("fresh_source"))
+        if saved:
+            return render_template("match_partial.html", match=saved, match_id=match_id)
+        if not d:
+            return "Не удалось загрузить детали матча из OpenDota. Попробуйте позже.", 503
+        return "Матч получен, но данные игрока не найдены. Проверьте DOTA_ACCOUNT_ID.", 422
 
     # Определить сторону игрока (0=Radiant, 1=Dire).
     our_team = None
