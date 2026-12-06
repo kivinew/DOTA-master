@@ -1,23 +1,25 @@
 <section class="dota-section" aria-label="Твой вклад в команду">
     <div class="dota-section-title">Твой вклад в команду</div>
-    <p class="muted fs-sm">Ориентир — 20%: равная доля показателя между пятью игроками. Это отправная точка, а не обязательная цель для каждого: вклад зависит от роли, героя и хода матча. Убийства не включают помощи; полезные действия поддержки здесь отражены не полностью.</p>
+    <p class="contrib-intro">Сравни свою долю с равной долей одного из пяти игроков.</p>
     {% if contribution_rows %}
-    <div class="contrib-table-scroll">
-    <table class="dota-table contrib-table">
-        <thead><tr><th>Показатель</th><th>Доля</th><th class="num">Твой вклад</th><th class="num">Ориентир</th></tr></thead>
-        <tbody>
+    <div class="contrib-grid">
         {% for row in contribution_rows %}
-        <tr>
-            <td>{{ row.label }}</td>
-            <td class="contrib-bar-cell"><progress class="contrib-progress" value="{{ row.percent }}" max="100" aria-label="{{ row.label }}: {{ row.percent }}%">{{ row.percent }}%</progress></td>
-            <td class="num">{{ row.percent }}%</td>
-            <td class="num">{{ row.baseline }}%</td>
-        </tr>
+        <article class="contrib-card">
+            <div class="contrib-card-header">
+                <h3 class="contrib-label">{{ row.label }}</h3>
+                <div class="contrib-value"><span>Твой вклад</span><strong>{{ row.percent }}<small>%</small></strong></div>
+            </div>
+            <div class="contrib-scale">
+                <progress class="contrib-progress" value="{{ row.percent }}" max="100" aria-label="{{ row.label }}: твой вклад {{ row.percent }} процентов">{{ row.percent }}%</progress>
+                <progress class="contrib-reference-marker" value="{{ row.baseline }}" max="100" aria-hidden="true" tabindex="-1"></progress>
+            </div>
+            <div class="contrib-scale-labels" aria-hidden="true"><span>0%</span><span>100%</span></div>
+            <div class="contrib-reference"><span class="contrib-reference-symbol" aria-hidden="true"></span><span>Ориентир <strong>{{ row.baseline }}%</strong></span></div>
+        </article>
         {% endfor %}
-        </tbody>
-    </table>
     </div>
-    <p class="muted fs-xs">Показаны только показатели с данными для всех пяти игроков и ненулевой суммой команды.</p>
+    <p class="contrib-note">Ориентир — равная доля показателя, а не обязательная цель для каждого: вклад зависит от роли, героя и хода матча. Убийства не включают помощи; полезные действия поддержки здесь отражены не полностью.</p>
+    <p class="contrib-note">Показаны только показатели с данными для всех пяти игроков и ненулевой суммой команды.</p>
     {% else %}
     <p class="muted">Вклад недоступен: недостаточно данных о полном составе или показатели команды равны нулю.</p>
     {% endif %}
