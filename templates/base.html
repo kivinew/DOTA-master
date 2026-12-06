@@ -9,7 +9,7 @@
         <!-- One shared layout stylesheet; themes change color tokens only. -->
         <link rel="stylesheet" href="{{ url_for('static', filename='css/dota.css', v='23') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/dota-modern.css', v='2') }}">
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/match-detail.css', v='12') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/match-detail.css', v='13') }}">
         <!-- STRATZ-style visual layer: loads last and overrides the palette. -->
         <link rel="stylesheet" href="{{ url_for('static', filename='css/stratz.css', v='2') }}">
         {% block extra_css %}{% endblock %}
@@ -38,7 +38,7 @@
         </button>
     </header>
 
-    <main class="container">
+    <main class="container{% block container_class %}{% endblock %}">
 {% block content %}{% endblock %}
         <div class="dota-footer">
             DOTA_MASTER v1.0 · Данные из

@@ -590,6 +590,8 @@ def test_stratz_full_lineups_items_draft_builds_and_comparison(monkeypatch):
     response = _client().get('/match/123456')
     html = response.get_data(as_text=True)
     assert response.status_code == 200
+    assert '<main class="container container--match-wide">' in html
+    assert 'role="region" aria-label="Прокрутка таблицы составов и статистики" tabindex="0"' in html
     lineup = html.split('aria-label="Составы и статистика игроков"', 1)[1].split('</section>', 1)[0]
     assert lineup.count('class="hero-cell"') == 10
     assert lineup.count('class="stratz-inventory"') == 10
@@ -697,3 +699,9 @@ def test_opendota_contribution_shows_reference_and_respects_missing_data(monkeyp
     players.pop()
     section = client.get('/match/123456').get_data(as_text=True).split('aria-label="Твой вклад в команду"', 1)[1].split('</section>', 1)[0]
     assert 'Вклад недоступен' in section and '<progress' not in section
+
+
+def test_wide_match_container_does_not_change_other_pages():
+    html = _client().get('/heroes').get_data(as_text=True)
+    assert '<main class="container">' in html
+    assert 'container--match-wide' not in html
