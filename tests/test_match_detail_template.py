@@ -109,3 +109,21 @@ def test_item_inventory_is_not_duplicated_but_notes_and_partial_data_survive():
     assert 'Уникальная рекомендация' in complete
     assert '/static/items/blink.png' in partial and 'Уникальная рекомендация' in partial
     assert '/static/items/blink.png' in different
+
+
+def test_contribution_cards_use_actual_and_reference_on_the_same_scale():
+    rows = [
+        {'label': 'Убийства', 'percent': 0, 'baseline': 20},
+        {'label': 'GPM', 'percent': 47.5, 'baseline': 20},
+        {'label': 'XPM', 'percent': 20, 'baseline': 20},
+    ]
+    with app.test_request_context('/'):
+        html = render_template('_contribution.html', contribution_rows=rows)
+        unavailable = render_template('_contribution.html', contribution_rows=[])
+    assert html.count('class="contrib-card"') == 3
+    assert html.count('class="contrib-progress"') == 3
+    assert html.count('class="contrib-reference-marker" value="20" max="100"') == 3
+    assert 'value="0" max="100"' in html and 'value="47.5" max="100"' in html
+    assert html.count('Ориентир <strong>20%</strong>') == 3
+    assert 'не обязательная цель' in html and 'не включают помощи' in html
+    assert 'Вклад недоступен' in unavailable and '<progress' not in unavailable

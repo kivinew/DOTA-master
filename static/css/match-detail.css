@@ -169,60 +169,37 @@
     background: var(--dota-cyan);
 }
 
-.contrib-table .contrib-bar-cell {
-    width: 55%;
+/* Contribution: the pale marker shows the equal-share reference on the same 0–100 scale. */
+.contrib-intro { margin: 0 0 1rem; color: var(--dota-text-muted); font-size: .83rem; }
+.contrib-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: .75rem; }
+.contrib-card {
+    min-width: 0; padding: 1rem; border: 1px solid var(--dota-border-light); border-radius: 7px;
+    background: var(--dota-bg); box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
 }
-
-.contrib-progress {
-    width: 100%;
-    height: 9px;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    border: 0;
-    border-radius: 4px;
-    overflow: hidden;
-    background: rgba(255, 255, 255, .08);
+.contrib-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; min-height: 3.5rem; }
+.contrib-label { margin: 0; color: var(--dota-text); font-size: .86rem; font-weight: 600; line-height: 1.35; }
+.contrib-value { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; line-height: 1; }
+.contrib-value span { margin-bottom: .35rem; color: var(--dota-text-muted); font-size: .65rem; }
+.contrib-value strong { color: var(--dota-cyan); font-size: 1.55rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.contrib-value small { margin-left: 1px; font-size: .8rem; }
+.contrib-scale { position: relative; height: 10px; margin: .65rem 0 .35rem; }
+.contrib-progress, .contrib-reference-marker {
+    display: block; width: 100%; -webkit-appearance: none; -moz-appearance: none; appearance: none;
+    border: 0; padding: 0; background: transparent;
 }
-
-.contrib-progress::-webkit-progress-bar {
-    background: rgba(255, 255, 255, .08);
-    border-radius: 4px;
-}
-
-.contrib-progress::-webkit-progress-value {
-    background: var(--dota-gold);
-    border-radius: 4px;
-}
-
-.contrib-progress.stat-good::-webkit-progress-value {
-    background: var(--dota-green);
-}
-
-.contrib-progress.stat-neutral::-webkit-progress-value {
-    background: var(--dota-cyan);
-}
-
-.contrib-progress.stat-bad::-webkit-progress-value {
-    background: var(--dota-red);
-}
-
-.contrib-progress::-moz-progress-bar {
-    background: var(--dota-gold);
-    border-radius: 4px;
-}
-
-.contrib-progress.stat-good::-moz-progress-bar {
-    background: var(--dota-green);
-}
-
-.contrib-progress.stat-neutral::-moz-progress-bar {
-    background: var(--dota-cyan);
-}
-
-.contrib-progress.stat-bad::-moz-progress-bar {
-    background: var(--dota-red);
-}
+.contrib-progress { height: 10px; border-radius: 5px; overflow: hidden; background: var(--dota-border-light); }
+.contrib-progress::-webkit-progress-bar { background: var(--dota-border-light); border-radius: 5px; }
+.contrib-progress::-webkit-progress-value { background: var(--dota-cyan); border-radius: 5px; }
+.contrib-progress::-moz-progress-bar { background: var(--dota-cyan); border-radius: 5px; }
+.contrib-reference-marker { position: absolute; inset: -4px 0 auto; height: 18px; pointer-events: none; }
+.contrib-reference-marker::-webkit-progress-bar { background: transparent; }
+.contrib-reference-marker::-webkit-progress-value { background: transparent; border-right: 2px solid var(--dota-text); box-sizing: border-box; }
+.contrib-reference-marker::-moz-progress-bar { background: transparent; border-right: 2px solid var(--dota-text); box-sizing: border-box; }
+.contrib-scale-labels { display: flex; justify-content: space-between; color: var(--dota-text-muted); font-size: .62rem; font-variant-numeric: tabular-nums; }
+.contrib-reference { display: flex; align-items: center; gap: .4rem; margin-top: .7rem; color: var(--dota-text-muted); font-size: .74rem; }
+.contrib-reference strong { color: var(--dota-text); font-variant-numeric: tabular-nums; }
+.contrib-reference-symbol { width: 2px; height: 14px; background: var(--dota-text); border-radius: 1px; }
+.contrib-note { margin: .75rem 0 0; color: var(--dota-text-muted); font-size: .73rem; line-height: 1.5; }
 
 /* Talent choices are kept separate from the ability progression. */
 .talent-tree {
@@ -285,7 +262,3 @@
 .stratz-scoreboard { min-width: 1250px; }
 .stratz-scoreboard .hero-cell { min-width: 165px; }
 .stratz-team-heading th { color: var(--dota-gold); background: var(--dota-bg-card); text-align: left; }
-
-.contrib-table-scroll { width: 100%; overflow-x: auto; }
-.contrib-table { min-width: 540px; }
-.contrib-table .contrib-bar-cell { width: 40%; }
