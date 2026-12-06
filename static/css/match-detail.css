@@ -223,3 +223,35 @@
 .contrib-progress.stat-bad::-moz-progress-bar {
     background: var(--dota-red);
 }
+
+/* Talent choices are kept separate from the ability progression. */
+.talent-tree {
+    max-width: 680px;
+    padding: .8rem 1rem;
+    border: 1px solid #302a29;
+    border-radius: 5px;
+    background: radial-gradient(ellipse at center, #33241f 0%, #191818 58%, #161616 100%);
+}
+.talent-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+    align-items: center;
+    min-height: 2.3rem;
+}
+.talent-choice { color: #858382; font-size: .8rem; line-height: 1.3; overflow-wrap: anywhere; }
+.talent-choice.is-selected { color: #f5eee8; font-weight: 600; }
+.talent-left { text-align: right; }
+.talent-right { text-align: left; }
+.talent-tier {
+    justify-self: center; display: grid; place-items: center;
+    width: 27px; height: 27px; border: 1px solid #a95c32; border-radius: 50%;
+    background: #29201d; color: #e39a5e; font-size: .65rem; font-weight: 700;
+}
+.talent-attributes { text-align: center; color: #eee1d6; font-size: .75rem; margin-top: .55rem; }
+.talent-caption { margin: .5rem 0 0; color: var(--dota-text-muted); font-size: .73rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (max-width: 500px) {
+    .talent-tree { padding: .65rem .55rem; }
+    .talent-row { grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr); min-height: 2.8rem; }
+    .talent-choice { font-size: .72rem; }
+}

@@ -176,10 +176,11 @@ def test_match_details_retries_basic_query_on_graphql_failure(monkeypatch):
     calls = []
     def query(q, variables):
         calls.append(q)
-        return None if len(calls) == 1 else {'match': _match()}
+        return None if len(calls) < 3 else {'match': _match()}
     monkeypatch.setattr(sf, '_graphql', query)
     assert sf.get_match_details(7000000001)['players'][0]['hero_id'] == 45
-    assert len(calls) == 2 and 'heroDamage' not in calls[1]
+    assert len(calls) == 3 and 'abilities { abilityId }' not in calls[1]
+    assert 'heroDamage' in calls[1] and 'heroDamage' not in calls[2]
 
 
 def test_match_details_no_token_or_wrong_match(monkeypatch):
@@ -201,3 +202,12 @@ def test_graphql_uses_stratz_user_agent(monkeypatch):
     sf._graphql('query { x }', {})
     assert captured['User-Agent'] == 'STRATZ_API'
     assert captured['Authorization'] == 'Bearer test-token'
+
+
+def test_match_details_preserves_ability_history(monkeypatch):
+    monkeypatch.setattr(sf, 'STRATZ_API_KEY', 'test-token')
+    monkeypatch.setattr(sf, '_graphql', lambda q, variables: {'match': _match(players=[{
+        'playerSlot': 0, 'heroId': 56, 'isRadiant': True,
+        'abilities': [{'abilityId': 523}, {'abilityId': 5992}, None]}])})
+    player = sf.get_match_details(7000000001)['players'][0]
+    assert player['ability_upgrades_arr'] == [523, 5992]

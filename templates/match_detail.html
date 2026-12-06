@@ -255,28 +255,18 @@
 </div>
 {% endif %}
 
+{% set talent_tree = match.get('talent_tree') %}
+{% include "_talent_tree.html" %}
+
 <!-- Билд скиллов -->
 {% if match.skill_build.build %}
 <div class="dota-section">
     <div class="dota-section-title">Прокачка</div>
     <div class="skill-build">
-        {% set talent_levels = [10, 15, 20, 25, 30] %}
-        {% set ns = namespace(talent_idx=0) %}
         {% for skill in match.skill_build['build'] %}
         {% set ability_desc = get_ability_description(skill.id | int) %}
-        {% set slug = ABILITY_SLUG_CACHE.get(skill.id | int) %}
-        {% set is_talent = slug and slug.startswith('special_bonus_') %}
-        {% if is_talent %}
-            {% set talent_level = talent_levels[ns.talent_idx] if ns.talent_idx < talent_levels|length else talent_levels[-1] %}
-            {% set ns.talent_idx = ns.talent_idx + 1 %}
-        {% else %}
-            {% set talent_level = loop.index %}
-        {% endif %}
         <span class="skill-badge" data-ability-id="{{ skill.id | int }}">
             <img src="{{ ability_img_url(skill.id | int) }}" alt="{{ skill.name }}" title="{{ skill.name }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';">
-            {% if is_talent %}
-            <span class="talent-level">{{ talent_level }}</span>
-            {% endif %}
         </span>
         <div class="ability-tooltip" data-for="{{ skill.id | int }}">
             <div class="ability-tooltip-name">{{ ability_desc.dname or skill.name }}</div>

@@ -844,6 +844,7 @@ def _stratz_match_page(match_id, local_match):
     """Render Stratz data without presenting absent OpenDota fields as zeroes."""
     from analysis.stratz_fetcher import get_match_details
     from analysis.macro_analyzer import _hero_name
+    from analysis.talents import build_talent_tree
     from datetime import datetime, timedelta, timezone
 
     details = get_match_details(match_id)
@@ -866,7 +867,8 @@ def _stratz_match_page(match_id, local_match):
     if details.get("start_time"):
         match_date = datetime.fromtimestamp(details["start_time"], timezone(timedelta(hours=7))).strftime("%Y-%m-%d %H:%M")
     return render_template("match_stratz.html", match=details, player=player,
-                           hero_name=_hero_name, match_date=match_date)
+                           hero_name=_hero_name, match_date=match_date,
+                           talent_tree=build_talent_tree(player.get("hero_id"), player.get("ability_upgrades_arr")))
 
 
 @app.route("/match/<int:match_id>")
@@ -955,7 +957,16 @@ def match_detail_page(match_id):
             if saved:
                 saved = dict(saved, source=fresh.get("fresh_source"))
         if saved:
-            return render_template("match_partial.html", match=saved, match_id=match_id, source=source)
+            from analysis.fetcher import load_heroes_cache
+            from analysis.talents import build_talent_tree
+            hero_id = saved.get("hero_id")
+            if not hero_id and saved.get("hero"):
+                matches = [key for key, name in load_heroes_cache().items()
+                           if name.casefold() == str(saved["hero"]).strip().casefold()]
+                hero_id = matches[0] if len(matches) == 1 else None
+            return render_template("match_partial.html", match=saved, match_id=match_id,
+                                   source=source, talent_tree=build_talent_tree(
+                                       hero_id, saved.get("ability_upgrades_arr")))
         if not d:
             return "Не удалось загрузить детали матча из доступных источников. Попробуйте позже.", 503
         return "Матч получен, но данные игрока не найдены. Проверьте DOTA_ACCOUNT_ID.", 422

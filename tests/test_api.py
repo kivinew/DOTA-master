@@ -530,3 +530,38 @@ def test_opendota_failure_can_fallback_to_stratz(monkeypatch):
         'players': [{'account_id': None, 'hero_id': 45, 'player_slot': 128, 'kills': 4}]})
     response = _client().get('/match/123456')
     assert response.status_code == 200 and 'Данные Stratz' in response.get_data(as_text=True)
+
+
+def test_stratz_match_renders_selected_talents(monkeypatch):
+    from analysis import stratz_fetcher as sf
+    monkeypatch.setattr(webapp, 'get_fetch_source', lambda: 'stratz')
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
+    monkeypatch.setattr(sf, 'STRATZ_API_KEY', 'test-token')
+    monkeypatch.setattr(sf, '_graphql', lambda query, variables: {'match': {
+        'id': variables['matchId'], 'durationSeconds': 1200, 'players': [{
+            'steamAccountId': webapp.ACCOUNT_ID, 'playerSlot': 0, 'isRadiant': True,
+            'heroId': 56, 'abilities': [{'abilityId': 523}, {'abilityId': 5992}]}]}})
+    response = _client().get('/match/123456')
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert 'Данные Stratz' in html and 'Дерево талантов героя' in html
+    assert html.count('is-selected') == 2
+    assert 'Данные о выборе талантов в этом матче недоступны' not in html
+
+
+def test_opendota_match_separates_talents_from_skills(monkeypatch):
+    from analysis import macro_analyzer
+    monkeypatch.setattr(webapp, 'get_fetch_source', lambda: 'opendota')
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
+    monkeypatch.setattr(macro_analyzer, 'get_match_details', lambda mid: {
+        'duration': 1200, 'radiant_win': True, 'players': [{
+            'account_id': webapp.ACCOUNT_ID, 'player_slot': 0, 'hero_id': 56,
+            'kills': 4, 'deaths': 2, 'assists': 8,
+            'ability_upgrades_arr': [5260, 523, 5992]}]})
+    response = _client().get('/match/123456')
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert html.count('is-selected') == 2
+    assert 'data-ability-id="5260"' in html
+    assert 'data-ability-id="523"' not in html
+    assert 'data-ability-id="5992"' not in html
