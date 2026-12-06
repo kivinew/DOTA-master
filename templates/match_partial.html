@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}DOTA_MASTER — Матч {{ match_id }}{% endblock %}
+{% block content %}
+<a href="/games" class="back-btn">← Матчи</a>
+<h1 class="page-title">Матч {{ match_id }}</h1>
+<div class="tip-box warn">Полные детали матча или данные игрока в OpenDota недоступны. Показаны только имеющиеся сведения; попробуйте открыть матч позже.</div>
+<div class="dota-section">
+    <div class="dota-section-title">{{ match.hero or 'Герой неизвестен' }}</div>
+    <table class="dota-table">
+        <tbody>
+        {% if match.date %}<tr><td>Дата</td><td>{{ match.date }}</td></tr>{% endif %}
+        {% if match.result %}<tr><td>Результат</td><td>{{ 'Победа' if match.result == 'win' else 'Поражение' if match.result == 'loss' else match.result }}</td></tr>{% endif %}
+        {% set kills = match.get('kills', match.get('K')) %}
+        {% set deaths = match.get('deaths', match.get('D')) %}
+        {% set assists = match.get('assists', match.get('A')) %}
+        {% if kills is not none and deaths is not none and assists is not none %}<tr><td>K / D / A</td><td>{{ kills }} / {{ deaths }} / {{ assists }}</td></tr>{% endif %}
+        {% for label, key in [('GPM', 'gpm'), ('XPM', 'xpm'), ('Ластхиты', 'last_hits')] %}
+        {% if match.get(key) is not none %}<tr><td>{{ label }}</td><td>{{ match.get(key) }}</td></tr>{% endif %}
+        {% endfor %}
+        {% if match.get('duration') is not none %}
+        <tr><td>Длительность</td><td>{% if match.duration is number %}{{ (match.duration // 60)|int }}:{{ '%02d'|format((match.duration % 60)|int) }}{% else %}{{ match.duration }}{% endif %}</td></tr>
+        {% endif %}
+        </tbody>
+    </table>
+    <p><a href="https://www.opendota.com/matches/{{ match_id }}" target="_blank" rel="noopener noreferrer">OpenDota ↗</a>{% if match.source == 'stratz' %} · <a href="https://stratz.com/matches/{{ match_id }}" target="_blank" rel="noopener noreferrer">Stratz ↗</a>{% endif %}</p>
+</div>
+{% endblock %}

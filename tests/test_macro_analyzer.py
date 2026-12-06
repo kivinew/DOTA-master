@@ -50,3 +50,19 @@ def test_skill_build_default_hero_not_pugna():
     res = analyze_skill_build([])
     assert res["build"] == []
     assert "Нет данных" in res["notes"][0]
+
+
+def test_anonymous_player_uses_match_duration_and_is_excluded_from_team():
+    from analysis.macro_analyzer import analyze_match
+
+    data = {"duration": 1200, "radiant_win": True, "players": [
+        {"account_id": None, "player_slot": 0, "hero_id": 45,
+         "kills": 4, "deaths": 2, "assists": 8, "gold_per_min": 600},
+        {"account_id": None, "player_slot": 1, "hero_id": 2,
+         "kills": 2, "gold_per_min": 300},
+    ]}
+    result = analyze_match(123, player_slot=0, match_data=data)
+    assert result["duration"] == 1200
+    assert result["result"] == "win"
+    assert result["team_avg"]["gpm"] == 300
+    assert result["kill_part"] == 66.7

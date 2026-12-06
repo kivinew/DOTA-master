@@ -291,6 +291,8 @@ def normalize_open_dota_match(raw: dict, enriched: Optional[dict] = None) -> Opt
         return {
             "date": date_iso,
             "hero": hero_display,
+            "hero_id": hero_id,
+            "player_slot": player_slot,
             "role": "",                       # not provided by OpenDota
             "result": result,
             "kills": kills,

@@ -374,7 +374,7 @@ def analyze_match(
     if p is None:
         return None
 
-    duration = p.get("duration", 1)
+    duration = p.get("duration") or d.get("duration") or 0
     dur_min = duration / 60.0
 
     # Итоговый счет
@@ -429,7 +429,7 @@ def analyze_match(
     our_slot = p.get("player_slot", 0)
     is_radiant = 0 <= our_slot <= 4
     for pl in d.get("players", []):
-        if pl.get("account_id") == ACCOUNT_ID:
+        if pl is p:
             continue
         pl_slot = pl.get("player_slot", 0)
         if is_radiant:
@@ -523,7 +523,8 @@ def analyze_match(
         "match_id": match_id,
         "hero_id": p.get("hero_id"),
         "hero_name": _hero_name(p.get("hero_id", 0)),
-        "result": "win" if p.get("win") else "loss",
+        "result": "win" if (p.get("win") if p.get("win") is not None else
+                            (is_radiant == radiant_win)) else "loss",
         "radiant_win": radiant_win,
         "duration": duration,
         "radiant_score": radiant_score,

@@ -36,6 +36,7 @@ def test_normalize_fields():
     assert (g["hero"], g["kills"], g["deaths"], g["assists"]) == ("Pugna", 5, 3, 10)
     assert (g["gpm"], g["xpm"], g["last_hits"]) == (600, 700, 150)
     assert g["source"] == "opendota"
+    assert (g["hero_id"], g["player_slot"]) == (45, 0)
 
 
 def test_normalize_prefers_enriched_player():
