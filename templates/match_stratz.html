@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}DOTA_MASTER — Матч {{ match.match_id }}{% endblock %}
+{% block content %}
+<a href="/games" class="back-btn">← Матчи</a>
+<h1 class="page-title">Матч {{ match.match_id }} — {{ hero_name(player.get('hero_id', 0)) }}</h1>
+<div class="dota-section">
+    <div class="dota-section-title">Данные Stratz</div>
+    <p>
+        {% if player.get('win') is not none %}<strong>{{ 'Победа' if player.win else 'Поражение' }}</strong> · {% endif %}
+        {% if match.duration %}{{ (match.duration // 60)|int }}:{{ '%02d'|format((match.duration % 60)|int) }} · {% endif %}
+        {% if match_date %}{{ match_date }} · {% endif %}
+        <a href="https://stratz.com/matches/{{ match.match_id }}" target="_blank" rel="noopener noreferrer">Stratz ↗</a>
+    </p>
+    <div class="stats-grid">
+        {% for label, key in [('Убийства', 'kills'), ('Смерти', 'deaths'), ('Помощи', 'assists'), ('GPM', 'gold_per_min'), ('XPM', 'xp_per_min'), ('Ластхиты', 'last_hits'), ('Денаи', 'denies'), ('Урон по героям', 'hero_damage'), ('Урон по башням', 'tower_damage'), ('Уровень', 'level'), ('Ценность', 'net_worth')] %}
+        {% if player.get(key) is not none %}
+        <div class="stat-card"><div class="stat-label">{{ label }}</div><div class="stat-value">{{ player.get(key) }}</div></div>
+        {% endif %}
+        {% endfor %}
+    </div>
+    <div class="dota-section-title">Предметы</div>
+    <div class="item-list">
+    {% for i in range(6) %}{% set item = player.get('item_' ~ i) %}
+        {% if item %}{% set name = item_name(item | int) %}<span class="item-badge item-tooltip" data-tooltip="{{ item_tooltip(name) }}"><img src="{{ item_img_url(item) }}" alt="{{ name }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';"></span>{% endif %}
+    {% endfor %}
+    </div>
+    {% if player.get("item_neutral") %}
+        {% set item = player.item_neutral %}{% set name = item_name(item | int) %}<span class="item-badge item-tooltip" data-tooltip="{{ item_tooltip(name) }}"><img src="{{ item_img_url(item) }}" alt="{{ name }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';"></span>
+    {% endif %}
+    <p class="muted">Отображаются только данные, предоставленные Stratz; прокачка способностей может быть недоступна.</p>
+</div>
+<div class="dota-section">
+    <div class="dota-section-title">Составы</div>
+    <table class="dota-table"><thead><tr><th>Команда</th><th>Герой</th><th>K / D / A</th><th>GPM</th><th>XPM</th></tr></thead><tbody>
+    {% for p in match.players %}
+    <tr><td>{{ 'Radiant' if p.player_slot < 128 else 'Dire' }}</td><td>{{ hero_name(p.get('hero_id', 0)) }}{% if p is sameas player %} (вы){% endif %}</td><td>{{ p.get('kills', '—') }} / {{ p.get('deaths', '—') }} / {{ p.get('assists', '—') }}</td><td>{{ p.get('gold_per_min', '—') }}</td><td>{{ p.get('xp_per_min', '—') }}</td></tr>
+    {% endfor %}
+    </tbody></table>
+</div>
+{% endblock %}

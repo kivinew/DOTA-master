@@ -840,6 +840,35 @@ def api_macro():
     return jsonify({"status": "success", **analysis})
 
 
+def _stratz_match_page(match_id, local_match):
+    """Render Stratz data without presenting absent OpenDota fields as zeroes."""
+    from analysis.stratz_fetcher import get_match_details
+    from analysis.macro_analyzer import _hero_name
+    from datetime import datetime, timedelta, timezone
+
+    details = get_match_details(match_id)
+    if not details:
+        return None
+    players = details.get("players") or []
+    player = next((p for p in players if p.get("account_id") == ACCOUNT_ID), None)
+    if player is None and local_match:
+        hero_id = local_match.get("hero_id")
+        hero_name = str(local_match.get("hero") or "").strip().casefold()
+        candidates = [p for p in players if p.get("account_id") in (None, ACCOUNT_ID) and
+                      ((hero_id and str(p.get("hero_id")) == str(hero_id)) or
+                       (not hero_id and hero_name and p.get("hero_id") and
+                        _hero_name(p["hero_id"]).casefold() == hero_name))]
+        if len(candidates) == 1:
+            player = candidates[0]
+    if player is None:
+        return None
+    match_date = ""
+    if details.get("start_time"):
+        match_date = datetime.fromtimestamp(details["start_time"], timezone(timedelta(hours=7))).strftime("%Y-%m-%d %H:%M")
+    return render_template("match_stratz.html", match=details, player=player,
+                           hero_name=_hero_name, match_date=match_date)
+
+
 @app.route("/match/<int:match_id>")
 def match_detail_page(match_id):
     from analysis.macro_analyzer import analyze_match, get_match_details, get_player_slots, _hero_name
@@ -847,6 +876,11 @@ def match_detail_page(match_id):
 
     # Индекс учитывает как строковые, так и числовые ID в старых записях.
     local_match = get_game_by_match_id(match_id)
+    source = get_fetch_source()
+    if source == "stratz":
+        stratz_page = _stratz_match_page(match_id, local_match)
+        if stratz_page is not None:
+            return stratz_page
     
     # Детали загружаем один раз и используем повторно в анализаторе.
     # Ранее route сначала запрашивал список недавних матчей, затем детали,
@@ -907,6 +941,10 @@ def match_detail_page(match_id):
     
     analysis = analyze_match(match_id, player_slot=player_slot, match_data=d)
     if not analysis:
+        if source != "stratz":
+            stratz_page = _stratz_match_page(match_id, local_match)
+            if stratz_page is not None:
+                return stratz_page
         # Live-матчи не обязательно уже импортированы в games.json (в том числе
         # при выборе Stratz). Не выдаём отсутствие деталей API за отсутствие матча.
         saved = local_match
@@ -917,9 +955,9 @@ def match_detail_page(match_id):
             if saved:
                 saved = dict(saved, source=fresh.get("fresh_source"))
         if saved:
-            return render_template("match_partial.html", match=saved, match_id=match_id)
+            return render_template("match_partial.html", match=saved, match_id=match_id, source=source)
         if not d:
-            return "Не удалось загрузить детали матча из OpenDota. Попробуйте позже.", 503
+            return "Не удалось загрузить детали матча из доступных источников. Попробуйте позже.", 503
         return "Матч получен, но данные игрока не найдены. Проверьте DOTA_ACCOUNT_ID.", 422
 
     # Определить сторону игрока (0=Radiant, 1=Dire).

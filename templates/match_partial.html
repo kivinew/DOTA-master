@@ -3,7 +3,7 @@
 {% block content %}
 <a href="/games" class="back-btn">← Матчи</a>
 <h1 class="page-title">Матч {{ match_id }}</h1>
-<div class="tip-box warn">Полные детали матча или данные игрока в OpenDota недоступны. Показаны только имеющиеся сведения; попробуйте открыть матч позже.</div>
+<div class="tip-box warn">Полные детали матча или данные игрока недоступны в {{ 'Stratz и OpenDota' if source == 'stratz' else 'OpenDota и Stratz' }}. Показаны только имеющиеся сведения; попробуйте открыть матч позже.</div>
 <div class="dota-section">
     <div class="dota-section-title">{{ match.hero or 'Герой неизвестен' }}</div>
     <table class="dota-table">
