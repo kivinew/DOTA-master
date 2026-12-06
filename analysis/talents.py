@@ -9,7 +9,7 @@ import json
 import re
 from pathlib import Path
 
-from .icons import ABILITY_SLUG_CACHE, _ABILITY_DESC_CACHE, get_ability_description
+from .icons import ABILITY_SLUG_CACHE, _ABILITY_DESC_CACHE
 
 _DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "hero_ability_names.json"
 try:
@@ -29,12 +29,9 @@ def is_talent(ability_id) -> bool:
 
 def _name(ability_id: int, fallback: str) -> str:
     slug = ABILITY_SLUG_CACHE.get(ability_id, "")
-    localized = get_ability_description(ability_id).get("dname") or ""
-    english = _ABILITY_DESC_CACHE.get(slug, {}).get("dname") or fallback
-    # В части старых переводов остались шаблонные параметры; не показываем
-    # ложные значения и предпочитаем готовый английский текст.
-    name = localized if localized and "{" not in localized else english
-    return re.sub(r"\{[^}]+\}", "…", name) or f"Талант {ability_id}"
+    name = _ABILITY_DESC_CACHE.get(slug, {}).get("dname") or fallback
+    # Значения могут отсутствовать в локальном справочнике; не выдумываем их.
+    return re.sub(r"\{[^}]+\}", "…", name) or f"Talent {ability_id}"
 
 
 def build_talent_tree(hero_id, ability_upgrades) -> dict:
@@ -63,6 +60,6 @@ def build_talent_tree(hero_id, ability_upgrades) -> dict:
     for i in reversed(range(4)):
         rows.append({"level": 10 + i * 5, "left": option(entries[i * 2 + 1]),
                      "right": option(entries[i * 2])})
-    other = [{"id": aid, "name": _name(aid, f"Талант {aid}")} for aid in sorted(selected - known)]
+    other = [{"id": aid, "name": _name(aid, f"Talent {aid}")} for aid in sorted(selected - known)]
     return {"rows": rows, "available": bool(ability_upgrades), "other": other,
             "attributes": attributes}

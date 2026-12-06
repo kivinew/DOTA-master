@@ -31,3 +31,10 @@ def test_previous_patch_talents_not_misrepresented():
     tree = build_talent_tree(56, [6448])
     assert tree['other'] and tree['other'][0]['id'] == 6448
     assert not any(row[side]['selected'] for row in tree['rows'] for side in ('left', 'right'))
+
+
+def test_talent_text_uses_english_ability_names():
+    tree = build_talent_tree(56, [523, 6104])
+    row = next(row for row in tree['rows'] if row['level'] == 10)
+    assert row['left']['name'] == '-4s Skeleton Walk Cooldown'
+    assert row['right']['name'] == '+1.0s Strafe Duration'

@@ -53,3 +53,37 @@ def test_hero_description_falls_back_to_meta_for_unknown_ru_key():
     assert info["dname"] == "Huskar"
     assert info["roles"]
     assert info["legs"] == 2
+
+
+def test_ability_title_is_english_but_description_stays_russian():
+    from analysis.icons import get_ability_description
+    info = get_ability_description(5260)
+    assert info['dname'] == 'Searing Arrows'
+    assert 'Клинкза' in info['desc']
+    assert any('УРОН' in attr['header'] for attr in info['attrib'])
+
+
+def test_ability_without_english_title_never_uses_translated_name(monkeypatch):
+    from analysis import icons
+    monkeypatch.setitem(icons.ABILITY_SLUG_CACHE, 999999, 'fake_ability')
+    monkeypatch.setitem(icons._ABILITY_RU_CACHE, 'fake_ability', {'dname': 'Русское имя', 'desc': 'Описание'})
+    info = icons.get_ability_description(999999)
+    assert info['dname'] == 'Ability_999999'
+    assert info['desc'] == 'Описание'
+
+
+def test_item_title_is_english_and_translated_description_preserved(monkeypatch):
+    from analysis import icons
+    monkeypatch.setitem(icons._ITEM_RU_CACHE, 'blink', {'dname': 'Кинжал скачка', 'desc': 'Перемещает героя.'})
+    info = icons.get_item_description('blink')
+    assert info['dname'] == 'Blink Dagger'
+    assert info['desc'] == 'Перемещает героя.'
+    tooltip = icons.item_tooltip('Blink Dagger')
+    assert tooltip.startswith('Blink Dagger — 2250 зм')
+    assert 'Перемещает героя.' in tooltip and 'Кинжал скачка' not in tooltip
+
+
+def test_hero_item_prefers_english_id_to_translated_external_name():
+    assert hero_item_name({'id': 1, 'name': 'Кинжал скачка'}) == 'Blink Dagger'
+    assert hero_item_name({'id': 999999, 'name': 'Неизвестный предмет'}) == 'Item_999999'
+    assert hero_item_name({'id': 999999, 'name': 'Unlisted Relic'}) == 'Unlisted Relic'

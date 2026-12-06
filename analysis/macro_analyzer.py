@@ -300,43 +300,16 @@ KEY_ITEM_CHECKS: dict[int, list[tuple[int, int, str]]] = {
 
 def analyze_items(items: list[int], neutral: int = 0, hero_id: int = 0) -> dict:
     """Анализ финальных айтемов (без таймингов, только наличие).
-    Имена берутся из data/items_cache.json (501 предмет), неизвестные — Item_{id}.
+    Названия берутся из общего английского справочника, неизвестные — Item_{id}.
     Предметы с id=0 (пустой слот) исключаются.
     Рекомендации по ключевым айтемам выдаются только для hero_id из KEY_ITEM_CHECKS.
     """
-    from analysis.icons import _ITEM_CACHE
+    from analysis.icons import item_name, neutral_item_name
 
-    NEUTRAL_ITEMS = {
-        1864: "Pupil's Gift",
-        1592: "Trusty Shovel",
-        389: "Nemesis Cloak",
-        1583: "Mind Breaker",
-        1640: "Rattler Charm",
-        1637: "Doubloon",
-        1638: "Galactic Finch",
-        1158: "Whisper of the Dread",
-        1593: "Pig Pole",
-        1595: "Wand of the Brine",
-    }
-
-    found = []
-    for item_id in items:
-        if not item_id:
-            continue  # пустой слот
-        name = _ITEM_CACHE.get(item_id)
-        if name:
-            found.append({"id": item_id, "name": name.replace("_", " ").title()})
-        elif item_id in NEUTRAL_ITEMS:
-            found.append({"id": item_id, "name": NEUTRAL_ITEMS[item_id]})
-        else:
-            found.append({"id": item_id, "name": f"Item_{item_id}"})
-
+    found = [{"id": item_id, "name": item_name(item_id)}
+             for item_id in items if item_id]
     if neutral:
-        neutral_name = NEUTRAL_ITEMS.get(neutral) or _ITEM_CACHE.get(neutral)
-        if neutral_name:
-            found.append({"id": neutral, "name": neutral_name.replace("_", " ").title() if neutral_name.islower() else neutral_name})
-        elif neutral:
-            found.append({"id": neutral, "name": f"Neutral_{neutral}"})
+        found.append({"id": neutral, "name": neutral_item_name(neutral)})
 
     # Рекомендации только по айтемам конкретного героя (KEY_ITEM_CHECKS)
     notes = []
