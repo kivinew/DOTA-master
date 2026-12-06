@@ -1,0 +1,24 @@
+<section class="dota-section" aria-label="Твой вклад в команду">
+    <div class="dota-section-title">Твой вклад в команду</div>
+    <p class="muted fs-sm">Ориентир — 20%: равная доля показателя между пятью игроками. Это отправная точка, а не обязательная цель для каждого: вклад зависит от роли, героя и хода матча. Убийства не включают помощи; полезные действия поддержки здесь отражены не полностью.</p>
+    {% if contribution_rows %}
+    <div class="contrib-table-scroll">
+    <table class="dota-table contrib-table">
+        <thead><tr><th>Показатель</th><th>Доля</th><th class="num">Твой вклад</th><th class="num">Ориентир</th></tr></thead>
+        <tbody>
+        {% for row in contribution_rows %}
+        <tr>
+            <td>{{ row.label }}</td>
+            <td class="contrib-bar-cell"><progress class="contrib-progress" value="{{ row.percent }}" max="100" aria-label="{{ row.label }}: {{ row.percent }}%">{{ row.percent }}%</progress></td>
+            <td class="num">{{ row.percent }}%</td>
+            <td class="num">{{ row.baseline }}%</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <p class="muted fs-xs">Показаны только показатели с данными для всех пяти игроков и ненулевой суммой команды.</p>
+    {% else %}
+    <p class="muted">Вклад недоступен: недостаточно данных о полном составе или показатели команды равны нулю.</p>
+    {% endif %}
+</section>

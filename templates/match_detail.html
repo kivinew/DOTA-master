@@ -432,40 +432,8 @@
     {% endif %}
 </div>
 
-<!-- Твой вклад в команду -->
-<div class="dota-section">
-    <div class="dota-section-title">Твой вклад в команду</div>
-    <p class="muted fs-sm">Доля твоих действий в общих показателях команды. 30%+ — хорошо, 20–30% — средне, ниже 20% — мало.</p>
-    <table class="dota-table contrib-table">
-        <thead>
-            <tr>
-                <th>Показатель</th>
-                <th>Доля</th>
-                <th class="num">%</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% set parts = [
-                ('Убийства', match.kill_part),
-                ('Урон по героям', match.damage_part),
-                ('Урон по башням', match.tower_part),
-                ('Ластхиты', match.lh_part),
-                ('GPM', match.gpm_part),
-                ('XPM', match.xpm_part),
-            ] %}
-            {% for label, value in parts %}
-            {% set pct = value or 0 %}
-            <tr>
-                <td>{{ label }}</td>
-                <td class="contrib-bar-cell">
-                    <progress class="contrib-progress {{ metric_class('kill_part', pct) }}" value="{{ pct }}" max="100">{{ pct }}%</progress>
-                </td>
-                <td class="num {{ metric_class('kill_part', pct) }}">{{ pct }}%</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+{% set contribution_rows = contribution|default([]) %}
+{% include "_contribution.html" %}
 
 <!-- Сравнение с командой -->
 <div class="dota-section">

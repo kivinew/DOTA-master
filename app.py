@@ -1137,9 +1137,15 @@ def match_detail_page(match_id):
     if local_match:
         game_mode = local_match.get("game_mode")
         match_date = str(local_match.get("date") or "")
+    from analysis.match_view import calculate_contribution
+    contribution_player = next((p for p in match_players if p.get("account_id") == ACCOUNT_ID), None)
+    if contribution_player is None and player_slot is not None:
+        contribution_player = next((p for p in match_players if p.get("player_slot") == player_slot), None)
+    contribution = calculate_contribution(match_players, contribution_player)
     return render_template(
         "match_detail.html",
         match=analysis,
+        contribution=contribution,
         picks_bans=picks_bans,
         our_team=our_team,
         counter_list=_enemy_counters,
