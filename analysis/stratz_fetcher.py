@@ -384,10 +384,15 @@ query MatchDetails($matchId: Long!) {
       kills deaths assists numLastHits numDenies goldPerMinute
       experiencePerMinute level networth
       heroDamage towerDamage item0Id item1Id item2Id item3Id item4Id item5Id neutral0Id
+      abilities { abilityId }
     }
   }
 }
 """
+# If ability history is unavailable in the schema, retain the other details.
+_MATCH_DETAILS_WITHOUT_ABILITIES_QUERY = _MATCH_DETAILS_QUERY.replace(
+    "      abilities { abilityId }\n", "")
+
 # A smaller query remains useful if an older schema rejects extended fields.
 _MATCH_DETAILS_BASIC_QUERY = """
 query MatchDetails($matchId: Long!) {
@@ -422,6 +427,8 @@ def get_match_details(match_id: int) -> Optional[dict]:
     variables = {"matchId": int(match_id)}
     data = _graphql(_MATCH_DETAILS_QUERY, variables)
     if data is None:
+        data = _graphql(_MATCH_DETAILS_WITHOUT_ABILITIES_QUERY, variables)
+    if data is None:
         data = _graphql(_MATCH_DETAILS_BASIC_QUERY, variables)
     raw = data.get("match") if isinstance(data, dict) else None
     if not isinstance(raw, dict) or str(raw.get("id")) != str(match_id):
@@ -442,6 +449,9 @@ def get_match_details(match_id: int) -> Optional[dict]:
         if slot is None:
             continue
         player = {target: p[source] for source, target in fields.items() if p.get(source) is not None}
+        if isinstance(p.get("abilities"), list):
+            player["ability_upgrades_arr"] = [a.get("abilityId") for a in p["abilities"]
+                                              if isinstance(a, dict) and a.get("abilityId") is not None]
         player["player_slot"] = slot
         if p.get("isVictory") is not None:
             player["win"] = int(p["isVictory"])

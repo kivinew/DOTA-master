@@ -48,3 +48,15 @@ def test_match_detail_score_lives_in_team_header():
     # Тултип предмета без ru-описания рендерится и в драфте, и в билде.
     assert html.count('data-tooltip="Sabatons of Mordiggian') >= 2
     assert "5950" in html
+
+
+def test_talent_panel_renders_separately_with_selected_and_missing_states():
+    from analysis.talents import build_talent_tree
+    tree = build_talent_tree(56, [523, 5992])
+    with app.test_request_context('/'):
+        html = render_template('_talent_tree.html', talent_tree=tree)
+        missing = render_template('_talent_tree.html', talent_tree=build_talent_tree(56, None))
+    assert 'Таланты' in html and html.count('talent-row') == 4
+    assert html.count('is-selected') == 2 and ' — выбран' in html
+    assert 'Данные о выборе талантов' not in html
+    assert 'Данные о выборе талантов' in missing and 'is-selected' not in missing

@@ -1,0 +1,26 @@
+<section class="dota-section talent-section" aria-labelledby="talent-heading">
+    <div id="talent-heading" class="dota-section-title">Таланты</div>
+    {% if talent_tree and talent_tree.rows %}
+    <div class="talent-tree" role="table" aria-label="Дерево талантов героя">
+        {% for row in talent_tree.rows %}
+        <div class="talent-row" role="row">
+            <div class="talent-choice talent-left{% if row.left.selected %} is-selected{% endif %}" role="cell">
+                {{ row.left.name }}{% if row.left.selected %}<span class="sr-only"> — выбран</span>{% endif %}
+            </div>
+            <div class="talent-tier" role="rowheader" aria-label="Уровень {{ row.level }}">{{ row.level }}</div>
+            <div class="talent-choice talent-right{% if row.right.selected %} is-selected{% endif %}" role="cell">
+                {{ row.right.name }}{% if row.right.selected %}<span class="sr-only"> — выбран</span>{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        {% if talent_tree.attributes %}<div class="talent-attributes">Атрибуты: {{ talent_tree.attributes }}</div>{% endif %}
+    </div>
+    {% if not talent_tree.available %}<p class="talent-caption">Данные о выборе талантов в этом матче недоступны.</p>{% endif %}
+    {% if talent_tree.other %}
+    <p class="talent-caption">Другие выбранные таланты (отсутствуют в текущем дереве): {% for talent in talent_tree.other %}{{ talent.name }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+    {% endif %}
+    <p class="talent-caption">Варианты из локального справочника; для старых матчей дерево могло измениться.</p>
+    {% else %}
+    <p class="talent-caption">Дерево талантов этого героя недоступно в локальном справочнике.</p>
+    {% endif %}
+</section>
