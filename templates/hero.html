@@ -16,13 +16,7 @@
          onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2280%22>👾</text></svg>'">
     <div class="hero-info">
         <h1>{{ hero }}</h1>
-        <div class="hero-meta">
-            {% if stats.games > 0 %}
-            {{ stats.games }} игр · {{ stats.wins }}W / {{ stats.losses }}L · WR {{ "%.1f"|format(stats.win_rate) }}%
-            {% else %}
-            Недостаточно данных
-            {% endif %}
-        </div>
+        {% if not stats.games %}<div class="hero-meta">Недостаточно данных</div>{% endif %}
     </div>
 </div>
 
@@ -70,7 +64,7 @@
 <div class="dota-section">
     <div class="empty-state empty-state-sm">
         <div class="icon">📊</div>
-        <p>Недостаточно данных для {{ hero }} (нуно минимум 3 игры).</p>
+        <p>Нет сохранённых игр для {{ hero }}.</p>
         <p class="fs-sm mt-sm">
             Добавьте игры через CLI или импортируйте свежие матчи.
         </p>
@@ -92,9 +86,6 @@
         </thead>
         <tbody>
             {% for line in report.split('\n') %}
-            {% if line.startswith('| kills |') %}
-            <tr class="hidden">{{ line }}</tr>
-            {% endif %}
             {% if line.startswith('| kills |') %}
             <tr>
                 <td><strong>Kills</strong></td>
@@ -183,11 +174,7 @@
         {% endif %}
         {% endfor %}
     </ul>
-    {% if not report.split('\n')|reject('equalto', '')|list|length < 2 %}
-    <div class="note-box">
-        Нет чётких различий между победных и проигрышных играх. Нужно больше данных или фокус на таких факторах, как team fight и поддержка.
-    </div>
-    {% endif %}
+
 </div>
 {% endif %}
 

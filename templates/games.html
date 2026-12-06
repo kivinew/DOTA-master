@@ -81,6 +81,9 @@
 <div class="dota-section" id="live">
     <div class="dota-section-title">Свежие матчи из {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }} ({{ fresh_matches|length }})</div>
 
+    <details>
+    <summary>Показать свежие матчи и состояние источника</summary>
+    <p class="muted fs-sm">Это отдельный ответ API: он может включать матчи из истории и не зависит от фильтров ниже.</p>
     {% if not fresh_matches %}
     <div class="tip-box warn">
         <strong>{% if source_note == 'error' %}⚠️ {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }} не отвечает{% else %}📭 Данные ещё не загружены{% endif %}</strong><br>
@@ -94,7 +97,7 @@
     </div>
     {% else %}
     <p class="muted fs-sm mb-md">
-        {% if live %}Живой ответ OpenDota{% else %}Данные из кэша — обновляются в фоне{% endif %}
+        {% if live %}Живой ответ {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }}{% else %}Данные из кэша — обновляются в фоне{% endif %}
         · Account ID <span class="mono">{{ account_id or '—' }}</span>
         {% if fresh_latest %} · последний матч: {{ fresh_latest }}{% endif %}
     </p>
@@ -159,6 +162,7 @@
     {% endif %}
     {% endif %}
 
+    </details>
     <div class="mt-sm">
         <a href="/games?refresh=1#live" class="btn btn-primary">Обновить из {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }}</a>
     </div>

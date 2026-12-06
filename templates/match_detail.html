@@ -304,11 +304,24 @@
 </div>
 {% endif %}
 
-<!-- Айтемы -->
-{% if match.item_build.items %}
+<!-- Показываем отдельный инвентарь только если состав не содержит его целиком. -->
+{% set own_picks = picks_bans|selectattr('is_pick')|selectattr('hero_id', 'equalto', match.hero_id)|list %}
+{% set inv = namespace(ids=[]) %}
+{% if own_picks|length == 1 and own_picks[0].hero_items %}
+    {% set roster_items = own_picks[0].hero_items %}
+    {% if roster_items is mapping %}
+        {% set inv.ids = (roster_items.get('items', []) or []) + (roster_items.get('neutrals', []) or []) %}
+    {% else %}
+        {% set inv.ids = roster_items %}
+    {% endif %}
+{% endif %}
+{% set build_ids = match.item_build['items']|map(attribute='id')|map('int')|select('gt', 0)|list|sort %}
+{% set roster_ids = inv.ids|map('int')|select('gt', 0)|list|sort %}
+{% set show_items = build_ids and build_ids != roster_ids %}
+{% if show_items or match.item_build.notes %}
 <div class="dota-section">
-    <div class="dota-section-title">Айтемы</div>
-    <div class="item-list">
+    <div class="dota-section-title">{{ 'Айтемы' if show_items else 'Рекомендации по предметам' }}</div>
+    {% if show_items %}<div class="item-list">
         {% for item in match.item_build['items'] %}
         {% if item.id | int > 0 %}
         {% set item_title = hero_item_name(item) %}
@@ -317,28 +330,18 @@
         </span>
         {% endif %}
         {% endfor %}
-    </div>
+    </div>{% endif %}
     {% if match.item_build.notes %}
-    <div class="tip-box mt-sm">
-        <ul>
-        {% for note in match.item_build['notes'] %}
-            <li>{{ note }}</li>
-        {% endfor %}
-        </ul>
-    </div>
+    <div class="tip-box mt-sm"><ul>
+        {% for note in match.item_build['notes'] %}<li>{{ note }}</li>{% endfor %}
+    </ul></div>
     {% endif %}
 </div>
 {% endif %}
 
-
 <div class="dota-section">
     <div class="dota-section-title">Статистика</div>
     <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-label">KDA</div>
-            <div class="stat-value {% if match.kda >= 3.5 %}stat-good{% elif match.kda >= 2.5 %}stat-neutral{% else %}stat-bad{% endif %}">{{ match.kda }}</div>
-            <div class="stat-sub">{{ match.kills }} / {{ match.deaths }} / {{ match.assists }}</div>
-        </div>
         <div class="stat-card">
             <div class="stat-label">GPM</div>
             <div class="stat-value {% if match.gpm >= 600 %}stat-good{% elif match.gpm >= 450 %}stat-neutral{% else %}stat-bad{% endif %}">{{ match.gpm }}</div>
@@ -367,17 +370,7 @@
         <div class="stat-card">
             <div class="stat-label">Башни</div>
             <div class="stat-value {% if match.tower_damage >= 3000 %}stat-good{% elif match.tower_damage >= 1500 %}stat-neutral{% else %}stat-bad{% endif %}">{{ match.tower_damage }}</div>
-            <div class="stat-sub">{{ match.tower_part }}% команды</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Убийства</div>
-            <div class="stat-value {% if match.kill_part >= 30 %}stat-good{% elif match.kill_part >= 20 %}stat-neutral{% else %}stat-bad{% endif %}">{{ match.kill_part }}%</div>
-            <div class="stat-sub">вклад в команду</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-label">Урон</div>
-            <div class="stat-value {% if match.damage_part >= 30 %}stat-good{% elif match.damage_part >= 20 %}stat-neutral{% else %}stat-bad{% endif %}">{{ match.damage_part }}%</div>
-            <div class="stat-sub">вклад в команду</div>
+            <div class="stat-sub">урон по башням</div>
         </div>
     </div>
 </div>

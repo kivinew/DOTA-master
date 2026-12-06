@@ -82,3 +82,30 @@ def test_ability_tooltip_and_items_keep_english_names_with_russian_descriptions(
     assert 'Клинкза' in html
     assert 'Blink Dagger' in html and 'Перемещает героя.' in html
     assert 'Кинжал скачка' not in html and 'ability-tooltip-name">Опаляющие стрелы' not in html
+
+
+def test_item_inventory_is_not_duplicated_but_notes_and_partial_data_survive():
+    match = {
+        'match_id': 10, 'hero_name': 'Clinkz', 'hero_id': 56,
+        'result': 'win', 'radiant_win': True, 'kills': 4, 'deaths': 2, 'assists': 3,
+        'kda': 3.5, 'gpm': 500, 'xpm': 500, 'dpm': 100, 'lhpm': 5,
+        'tower_damage': 1000, 'tower_part': 10, 'kill_part': 20, 'damage_part': 20,
+        'gpm_part': 20, 'xpm_part': 20, 'lh_part': 20,
+        'team_avg': {'gpm': 500, 'xpm': 500, 'deaths': 3},
+        'mvp_radiant': None, 'mvp_dire': None, 'tips': [],
+        'skill_build': {'build': [], 'notes': []},
+        'item_build': {'items': [{'id': 1, 'name': 'Blink'}], 'notes': ['Уникальная рекомендация']},
+    }
+    pick = {'team': 0, 'is_pick': True, 'hero_id': 56, 'hero_name': 'Clinkz',
+            'hero_items': {'items': [1], 'neutrals': []}, 'kills': 4, 'deaths': 2, 'assists': 3}
+    with app.test_request_context('/match/10'):
+        def render(picks):
+            return render_template('match_detail.html', match=match, picks_bans=picks,
+                                   counter_list=[], primary=None)
+        complete = render([pick])
+        partial = render([])
+        different = render([{**pick, 'hero_items': {'items': [], 'neutrals': []}}])
+    assert complete.count('/static/items/blink.png') == 1
+    assert 'Уникальная рекомендация' in complete
+    assert '/static/items/blink.png' in partial and 'Уникальная рекомендация' in partial
+    assert '/static/items/blink.png' in different

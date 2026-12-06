@@ -280,3 +280,8 @@
 .stratz-build-skills { display: flex; flex-wrap: wrap; gap: 3px; }
 .stratz-build-skills img { width: 30px; height: 30px; border-radius: 3px; }
 @media (max-width: 500px) { .stratz-build-row { align-items: flex-start; flex-direction: column; } .stratz-build-hero { width: auto; } }
+
+/* Один объединённый состав с портретами, статистикой и предметами. */
+.stratz-scoreboard { min-width: 1250px; }
+.stratz-scoreboard .hero-cell { min-width: 165px; }
+.stratz-team-heading th { color: var(--dota-gold); background: var(--dota-bg-card); text-align: left; }

@@ -236,14 +236,8 @@
 </div>
 {% endif %}
 
-<!-- Текстовый отчёт -->
-{% if analysis.report_html %}
-<div class="dota-section">
-    <div class="dota-section-title">Текстовый отчёт</div>
-    <div class="report-text">
-    {{ analysis.report_html | safe }}
-    </div>
-</div>
+{% if analysis.report_markdown %}
+<p><a href="{{ url_for('macro_report_download') }}" class="btn">Скачать текстовый отчёт (Markdown)</a></p>
 {% endif %}
 
 {% endif %}
