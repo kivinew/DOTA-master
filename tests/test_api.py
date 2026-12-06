@@ -290,7 +290,7 @@ def test_report_page_falls_back_to_local_games(monkeypatch):
     body = _client().get("/macro").get_data(as_text=True)
     assert "OpenDota сейчас недоступен" in body
     assert "Сводка (7 матчей)" in body
-    assert "Текстовый отчёт" in body
+    assert "Скачать текстовый отчёт" in body
 
 
 def test_report_route_is_merged_into_analysis_page():
@@ -322,7 +322,7 @@ def test_analysis_page_has_unified_sections(monkeypatch):
     monkeypatch.setattr(macro_analyzer, "get_recent_matches_batch", lambda *a, **kw: fake)
     body = _client().get("/macro").get_data(as_text=True)
     for section in ("Сводка", "Тренд", "Рекомендации", "Последние матчи",
-                    "Лучший и худший матч", "Текстовый отчёт"):
+                    "Лучший и худший матч", "Скачать текстовый отчёт"):
         assert section in body, section
 
 
@@ -590,13 +590,16 @@ def test_stratz_full_lineups_items_draft_builds_and_comparison(monkeypatch):
     response = _client().get('/match/123456')
     html = response.get_data(as_text=True)
     assert response.status_code == 200
-    lineup = html.split('aria-label="Пики и составы команд"', 1)[1].split('</section>', 1)[0]
-    assert lineup.count('class="draft-hero') >= 10
+    lineup = html.split('aria-label="Составы и статистика игроков"', 1)[1].split('</section>', 1)[0]
+    assert lineup.count('class="hero-cell"') == 10
+    assert lineup.count('class="stratz-inventory"') == 10
+    assert 'Таблица игроков' not in html and 'Ваша статистика' not in html
+    assert all(label in lineup for label in ('Лечение', 'IMP', 'Ур.', 'Ценность'))
     assert 'Player 0' in lineup and 'Player 9' in lineup and 'Pugna' in lineup
     assert lineup.count('Нейтральный предмет:') == 10
     assert 'Пик · Dire' in html and 'Бан · Dire' in html
     assert html.index('Бан · Dire') < html.index('Пик · Dire')
-    assert 'Таблица игроков' in html and 'Прокачка способностей' in html
+    assert 'Составы и статистика игроков' in html and 'Прокачка способностей' in html
     assert 'Сравнение с командой' in html and 'Дерево талантов героя' in html
     assert 'Твой вклад в команду' in html
     assert 'TURBO' in html
@@ -618,3 +621,47 @@ def test_stratz_incomplete_fields_are_not_zero_or_reported_as_empty_items(monkey
     assert 'Данные о выборе талантов' in html and 'KDA 0' not in html
     assert 'Сравнение с командой' not in html
     assert 'score-team-tag' not in html
+
+
+def test_macro_report_is_downloadable_without_repeating_it_in_page(monkeypatch):
+    from analysis import macro_analyzer
+    monkeypatch.setattr(macro_analyzer, 'get_recent_matches_batch', lambda *a, **kw: [])
+    client = _client()
+    page = client.get('/macro').get_data(as_text=True)
+    assert '/macro/report.md' in page
+    assert '# 📊 Отчёт по последним матчам' not in page
+    report = client.get('/macro/report.md')
+    assert report.status_code == 200
+    assert 'attachment' in report.headers['Content-Disposition']
+    assert 'Отчёт по последним матчам' in report.get_data(as_text=True)
+    assert 'Лучший и худший матч' in report.get_data(as_text=True)
+
+
+def test_live_section_is_folded_without_removing_records_or_history(monkeypatch):
+    stats_engine._save_games([{'match_id': 123, 'date': '2024-01-01', 'hero': 'Axe',
+                              'result': 'win', 'kills': 1, 'deaths': 2, 'assists': 3}])
+    monkeypatch.setattr(webapp, 'load_fresh_matches', lambda: {'fresh_matches': [
+        {'match_id': '123', 'date': '2024-01-01', 'hero': 'Axe', 'result': 'win',
+         'K': 1, 'D': 2, 'A': 3, 'duration': '30:00', 'side': 'Radiant', 'game_mode': 22,
+         'time_ago': 'вчера'}], 'live': True})
+    html = _client().get('/games?hero=Axe').get_data(as_text=True)
+    live = html.split('id="live"', 1)[1].split('</details>', 1)[0]
+    assert '<details>' in live and '123' in live and '30:00' in live
+    assert 'не зависит от фильтров' in live
+    assert 'Игры (страница' in html and 'Axe' in html.split('</details>', 1)[1]
+
+
+def test_heroes_table_preserves_groups_and_win_loss_without_duplicate_cards():
+    html = _client().get('/heroes').get_data(as_text=True)
+    assert 'hero-card-body' not in html
+    assert 'Победы / поражения' in html
+    table = html.split('Детальная таблица', 1)[1].split('</table>', 1)[0]
+    assert 'scope="rowgroup"' in table
+    assert table.count('data-hero="Pugna"') == 1
+
+
+def test_hero_header_does_not_repeat_stat_cards():
+    html = _client().get('/hero/Pugna').get_data(as_text=True)
+    header = html.split('class="hero-large"', 1)[1].split('<!-- Статистика -->', 1)[0]
+    assert 'WR ' not in header and ' игр · ' not in header
+    assert 'Win Rate' in html and 'Побед' in html

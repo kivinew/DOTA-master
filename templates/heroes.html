@@ -9,47 +9,11 @@
 
 {% if stats and stats.by_hero %}
 {% set attr_groups = [
-    ('str', 'Сила', '#e0574c'),
-    ('agi', 'Ловкость', '#63c76a'),
-    ('int', 'Интеллект', '#4c9be8'),
-    ('all', 'Универсал', '#e8c14c')
+    ('str', 'Сила'),
+    ('agi', 'Ловкость'),
+    ('int', 'Интеллект'),
+    ('all', 'Универсал')
 ] %}
-{% for attr_key, attr_label, attr_color in attr_groups %}
-{% set group = hero_groups.get(attr_key, []) if hero_groups is defined else [] %}
-{% if group %}
-<section class="attr-group">
-    <h2 class="attr-group-title">
-        <span class="attr-dot" style="background: {{ attr_color }}"></span>
-        {{ attr_label }}
-        <span class="muted" style="letter-spacing: 0; font-weight: 500;">· {{ group|length }}</span>
-    </h2>
-    <div class="hero-grid stratz-grid">
-        {% for h in group %}
-        {% set hero_desc = get_hero_description(h.hero) %}
-        <a href="/hero/{{ h.hero }}" class="hero-card" {% if hero_desc %}data-tooltip="{{ hero_desc.dname }}: {{ hero_desc.desc[:200] }}..."{% endif %}>
-            <div class="hero-card-top">
-                <img class="hero-portrait"
-                     src="{{ hero_img_url(h.hero) }}"
-                     alt="{{ h.hero }}"
-                     loading="lazy"
-                     onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2280%22>👾</text></svg>'">
-            </div>
-            <div class="hero-card-body">
-                <div class="hero-card-name">{{ h.hero }}</div>
-                <div class="hero-card-stats">
-                    <span class="hero-card-games">{{ h.games }} игр · {{ h.wins }}W / {{ h.losses }}L</span>
-                    <span class="hero-card-wr {% if h.win_rate >= 55 %}win{% elif h.win_rate >= 45 %}neutral{% else %}loss{% endif %}">
-                        {{ "%.1f"|format(h.win_rate) }}%
-                    </span>
-                </div>
-            </div>
-        </a>
-        {% endfor %}
-    </div>
-</section>
-{% endif %}
-{% endfor %}
-
 <!-- Детальная таблица -->
 <div class="dota-section">
     <div class="dota-section-title">Детальная таблица</div>
@@ -58,6 +22,7 @@
             <tr>
                 <th>Герой</th>
                 <th class="num">Игры</th>
+                <th class="num">Победы / поражения</th>
                 <th class="num">WR</th>
                 <th class="num">KDA</th>
                 <th class="num">GPM</th>
@@ -67,20 +32,24 @@
                 <th class="num">Башни</th>
             </tr>
         </thead>
-        <tbody>
-        {% for h in stats.by_hero %}
+        {% for attr_key, attr_label in attr_groups %}
+        {% set group = hero_groups.get(attr_key, []) %}
+        {% if group %}<tbody><tr class="stratz-team-heading"><th colspan="10" scope="rowgroup">{{ attr_label }} · {{ group|length }}</th></tr>{% endif %}
+        {% for h in group %}
             {% set hero_url = url_for('hero_page', hero=h.hero) %}
+            {% set hero_desc = get_hero_description(h.hero) %}
             <tr class="match-row-clickable" data-hero="{{ h.hero }}" tabindex="0" role="link"
                 onclick="window.location.href='{{ hero_url }}'"
                 onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); window.location.href='{{ hero_url }}'; }">
                 <td>
                     <div class="hero-cell">
-                        <img class="hero-thumb" src="{{ hero_img_url(h.hero) }}" alt="" loading="lazy"
+                        <img class="hero-thumb" src="{{ hero_img_url(h.hero) }}" alt="" loading="lazy" {% if hero_desc %}data-tooltip="{{ hero_desc.dname }}: {{ hero_desc.desc[:200] }}..."{% endif %}
                              onerror="this.style.display='none'">
                         <a href="{{ hero_url }}" class="gold">{{ h.hero }}</a>
                     </div>
                 </td>
                 <td class="num">{{ h.games }}</td>
+                <td class="num">{{ h.wins }} / {{ h.losses }}</td>
                 <td class="num {{ metric_class('win_rate', h.win_rate) }}">{{ h.win_rate }}%</td>
                                 <td class="num {{ metric_class('kda', h.avg_kd) }}">{{ h.avg_kd }}</td>
                                 <td class="num {{ metric_class('gpm', h.avg_gpm) }}">{{ h.avg_gpm }}</td>
@@ -90,7 +59,8 @@
                                 <td class="num {{ metric_class('tower_damage', h.avg_tower_damage) }}">{{ h.avg_tower_damage }}</td>
             </tr>
         {% endfor %}
-        </tbody>
+        {% if group %}</tbody>{% endif %}
+        {% endfor %}
     </table>
 </div>
 {% else %}

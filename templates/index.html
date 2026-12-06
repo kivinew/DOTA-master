@@ -227,11 +227,9 @@
     {% set wr = stats.win_rate %}
     {% set top_hero = stats.by_hero[0] if stats.by_hero else None %}
     <div class="tip-box">
-        <strong>Win Rate:</strong> <span class="{{ metric_class('win_rate', wr) }}">{{ "%.1f"|format(wr) }}</span>% ({{ stats.total_wins }}W / {{ stats.total_losses }}L)<br>
                 {% if top_hero and top_hero.games >= 3 %}
                 <strong>Основной герой:</strong> {{ top_hero.hero }} — {{ top_hero.games }} игр, WR <span class="{{ metric_class('win_rate', top_hero.win_rate) }}">{{ "%.1f"|format(top_hero.win_rate) }}</span>%<br>
                 {% endif %}
-                <strong>Средний KDA:</strong> <span class="{{ metric_class('kda', stats.avg_kd) }}">{{ "%.1f"|format(stats.avg_kd) }}</span><br>
                 {% if stats.avg_gpm > 0 %}
                 <strong>Средний GPM:</strong> <span class="{{ metric_class('gpm', stats.avg_gpm) }}">{{ "%.1f"|format(stats.avg_gpm) }}</span> | <strong>XPM:</strong> <span class="{{ metric_class('xpm', stats.avg_xpm) }}">{{ "%.1f"|format(stats.avg_xpm) }}</span><br>
                 {% endif %}

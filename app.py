@@ -821,8 +821,16 @@ def macro_page():
     # «Анализ» и «Отчёт» — одна страница: сводка, тренд, ошибки, рекомендации
     # и текстовый отчёт строятся по одной выборке матчей.
     analysis = _analyze_with_local_fallback(max_matches=100)
-    analysis["report_html"] = markdown_to_html(analysis.get("report_markdown", ""))
     return render_template("macro.html", analysis=analysis)
+
+
+@app.route("/macro/report.md")
+def macro_report_download():
+    from flask import Response
+
+    analysis = _analyze_with_local_fallback(max_matches=100)
+    return Response(analysis.get("report_markdown", ""), mimetype="text/markdown",
+                    headers={"Content-Disposition": 'attachment; filename="macro-report.md"'})
 
 
 @app.route("/report")
@@ -1162,7 +1170,7 @@ def heroes_page():
     grouped = {"str": [], "agi": [], "int": [], "all": []}
     for h in (stats.get("by_hero") or []):
         meta = hero_meta.get(h.get("hero")) or {}
-        grouped.setdefault(meta.get("attr") or "all", []).append(h)
+        grouped[meta.get("attr") if meta.get("attr") in grouped else "all"].append(h)
     return render_template("heroes.html", stats=stats, hero_groups=grouped)
 
 
