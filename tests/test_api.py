@@ -481,3 +481,52 @@ def test_match_page_unknown_player_is_not_reported_as_missing(monkeypatch):
     response = _client().get("/match/123456")
     assert response.status_code == 422
     assert "данные игрока не найдены" in response.get_data(as_text=True)
+
+
+def test_stratz_selected_match_uses_stratz_details_without_opendota(monkeypatch):
+    from analysis import macro_analyzer, stratz_fetcher as sf
+    monkeypatch.setattr(webapp, 'get_fetch_source', lambda: 'stratz')
+    monkeypatch.setattr(sf, 'STRATZ_API_KEY', 'test-token')
+    monkeypatch.setattr(macro_analyzer, 'get_match_details', lambda mid: pytest.fail('OpenDota called first'))
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
+    monkeypatch.setattr(sf, '_graphql', lambda query, variables: {'match': {
+        'id': variables['matchId'], 'durationSeconds': 1200, 'didRadiantWin': False,
+        'players': [
+            {'steamAccountId': webapp.ACCOUNT_ID, 'playerSlot': 5, 'isRadiant': False,
+             'heroId': 45, 'isVictory': True, 'kills': 7, 'deaths': 2, 'assists': 14,
+             'goldPerMinute': 600, 'heroDamage': 12000, 'item0Id': 119},
+            {'steamAccountId': None, 'playerSlot': 0, 'isRadiant': True, 'heroId': 2,
+             'kills': 1, 'deaths': 4, 'assists': 2},
+        ]}})
+    response = _client().get('/match/123456')
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert 'Данные Stratz' in html and 'Победа' in html and '20:00' in html
+    assert 'Pugna' in html and 'Axe' in html and 'Dire' in html
+    assert '12000' in html and '7 / 2 / 14' in html and 'Урон по башням' not in html
+    assert 'Полные детали матча' not in html
+
+
+def test_stratz_selected_falls_back_to_opendota(monkeypatch):
+    from analysis import macro_analyzer, stratz_fetcher as sf
+    monkeypatch.setattr(webapp, 'get_fetch_source', lambda: 'stratz')
+    monkeypatch.setattr(sf, 'get_match_details', lambda mid: None)
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
+    monkeypatch.setattr(macro_analyzer, 'get_match_details', lambda mid: {
+        'duration': 1200, 'radiant_win': True, 'players': [
+            {'account_id': webapp.ACCOUNT_ID, 'player_slot': 0, 'hero_id': 45,
+             'kills': 4, 'deaths': 2, 'assists': 8}]})
+    response = _client().get('/match/123456')
+    assert response.status_code == 200
+    assert 'МОЙ KDA' in response.get_data(as_text=True)
+
+
+def test_opendota_failure_can_fallback_to_stratz(monkeypatch):
+    from analysis import macro_analyzer, stratz_fetcher as sf
+    monkeypatch.setattr(webapp, 'get_fetch_source', lambda: 'opendota')
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: {'hero': 'Pugna'})
+    monkeypatch.setattr(macro_analyzer, 'get_match_details', lambda mid: None)
+    monkeypatch.setattr(sf, 'get_match_details', lambda mid: {'match_id': mid, 'duration': 100,
+        'players': [{'account_id': None, 'hero_id': 45, 'player_slot': 128, 'kills': 4}]})
+    response = _client().get('/match/123456')
+    assert response.status_code == 200 and 'Данные Stratz' in response.get_data(as_text=True)

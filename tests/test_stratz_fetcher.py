@@ -145,3 +145,59 @@ def test_get_fresh_view_empty(monkeypatch):
     assert sf.get_fresh_view(41099157) == []
     monkeypatch.setattr(sf, "_graphql", lambda *a, **k: {})
     assert sf.get_fresh_view(41099157) == []
+
+
+def test_match_details_normalizes_stratz_players_and_dire_slots(monkeypatch):
+    calls = []
+    monkeypatch.setattr(sf, 'STRATZ_API_KEY', 'test-token')
+    def query(q, variables):
+        calls.append((q, variables))
+        return {'match': _match(didRadiantWin=False, players=[
+            {'steamAccountId': 41099157, 'heroId': 45, 'playerSlot': 5,
+             'isRadiant': False, 'isVictory': True, 'kills': 7, 'deaths': 2,
+             'assists': 14, 'heroDamage': 20000, 'towerDamage': None,
+             'item0Id': 119},
+            {'steamAccountId': None, 'heroId': 2, 'playerSlot': 1, 'isRadiant': True},
+        ])}
+    monkeypatch.setattr(sf, '_graphql', query)
+    match = sf.get_match_details(7000000001)
+    assert calls[0][1] == {'matchId': 7000000001}
+    assert 'match(id: $matchId)' in calls[0][0]
+    me = match['players'][0]
+    assert me['player_slot'] == 128 and me['win'] == 1
+    assert me['hero_damage'] == 20000 and me['item_0'] == 119
+    assert 'tower_damage' not in me
+    assert match['radiant_win'] is False and match['duration'] == 2400
+    assert match['players'][1]['player_slot'] == 1
+
+
+def test_match_details_retries_basic_query_on_graphql_failure(monkeypatch):
+    monkeypatch.setattr(sf, 'STRATZ_API_KEY', 'test-token')
+    calls = []
+    def query(q, variables):
+        calls.append(q)
+        return None if len(calls) == 1 else {'match': _match()}
+    monkeypatch.setattr(sf, '_graphql', query)
+    assert sf.get_match_details(7000000001)['players'][0]['hero_id'] == 45
+    assert len(calls) == 2 and 'heroDamage' not in calls[1]
+
+
+def test_match_details_no_token_or_wrong_match(monkeypatch):
+    monkeypatch.setattr(sf, 'STRATZ_API_KEY', '')
+    monkeypatch.setattr(sf, '_graphql', lambda *a: (_ for _ in ()).throw(AssertionError('unexpected request')))
+    assert sf.get_match_details(1) is None
+    monkeypatch.setattr(sf, 'STRATZ_API_KEY', 'test-token')
+    monkeypatch.setattr(sf, '_graphql', lambda *a: {'match': _match()})
+    assert sf.get_match_details(1) is None
+
+
+def test_graphql_uses_stratz_user_agent(monkeypatch):
+    monkeypatch.setattr(sf, 'STRATZ_API_KEY', 'test-token')
+    captured = {}
+    def post(url, payload, **kw):
+        captured.update(kw['headers'])
+        return {'data': {}}
+    monkeypatch.setattr(sf, 'post_json', post)
+    sf._graphql('query { x }', {})
+    assert captured['User-Agent'] == 'STRATZ_API'
+    assert captured['Authorization'] == 'Bearer test-token'

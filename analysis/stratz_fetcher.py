@@ -83,7 +83,7 @@ def _graphql(query: str, variables: dict) -> Optional[dict]:
         print("  STRATZ_API_KEY не задан — не могу обратиться к Stratz GraphQL. "
               "Получите токен на https://stratz.com/api и укажите в .env.")
         return None
-    headers = {"Authorization": f"Bearer {STRATZ_API_KEY.strip()}"}
+    headers = {"Authorization": f"Bearer {STRATZ_API_KEY.strip()}", "User-Agent": "STRATZ_API"}
     resp = post_json(
         STRATZ_ENDPOINT,
         {"query": query, "variables": variables},
@@ -373,3 +373,82 @@ def get_fresh_view(account_id: int, limit: int = 20) -> list[dict]:
             "date": datetime.fromtimestamp(ts, tz=LOCAL_TZ).strftime("%Y-%m-%d %H:%M") if ts else "",
         })
     return out
+
+
+_MATCH_DETAILS_QUERY = """
+query MatchDetails($matchId: Long!) {
+  match(id: $matchId) {
+    id startDateTime durationSeconds gameMode lobbyType didRadiantWin
+    players {
+      playerSlot heroId isRadiant isVictory steamAccountId
+      kills deaths assists numLastHits numDenies goldPerMinute
+      experiencePerMinute level networth
+      heroDamage towerDamage item0Id item1Id item2Id item3Id item4Id item5Id neutral0Id
+    }
+  }
+}
+"""
+# A smaller query remains useful if an older schema rejects extended fields.
+_MATCH_DETAILS_BASIC_QUERY = """
+query MatchDetails($matchId: Long!) {
+  match(id: $matchId) {
+    id startDateTime durationSeconds gameMode lobbyType didRadiantWin
+    players {
+      playerSlot heroId isRadiant isVictory steamAccountId
+      kills deaths assists numLastHits numDenies goldPerMinute
+      experiencePerMinute level networth
+    }
+  }
+}
+"""
+
+
+def _open_dota_slot(player: dict) -> Optional[int]:
+    """Convert Stratz's 0–9 slots (and already encoded slots) to Valve slots."""
+    slot = player.get("playerSlot")
+    if not isinstance(slot, int):
+        return None
+    if 5 <= slot <= 9 and player.get("isRadiant") is not True:
+        return slot - 5 + 128
+    if 0 <= slot <= 4 or 128 <= slot <= 132:
+        return slot
+    return None
+
+
+def get_match_details(match_id: int) -> Optional[dict]:
+    """Fetch a Stratz match and adapt it to the match analysis format."""
+    if not _has_token():
+        return None
+    variables = {"matchId": int(match_id)}
+    data = _graphql(_MATCH_DETAILS_QUERY, variables)
+    if data is None:
+        data = _graphql(_MATCH_DETAILS_BASIC_QUERY, variables)
+    raw = data.get("match") if isinstance(data, dict) else None
+    if not isinstance(raw, dict) or str(raw.get("id")) != str(match_id):
+        return None
+    players = []
+    fields = {
+        "heroId": "hero_id", "steamAccountId": "account_id", "kills": "kills",
+        "deaths": "deaths", "assists": "assists", "numLastHits": "last_hits",
+        "numDenies": "denies", "goldPerMinute": "gold_per_min",
+        "experiencePerMinute": "xp_per_min", "level": "level", "networth": "net_worth",
+        "heroDamage": "hero_damage", "towerDamage": "tower_damage", "neutral0Id": "item_neutral",
+    }
+    fields.update({f"item{i}Id": f"item_{i}" for i in range(6)})
+    for p in raw.get("players") or []:
+        if not isinstance(p, dict):
+            continue
+        slot = _open_dota_slot(p)
+        if slot is None:
+            continue
+        player = {target: p[source] for source, target in fields.items() if p.get(source) is not None}
+        player["player_slot"] = slot
+        if p.get("isVictory") is not None:
+            player["win"] = int(p["isVictory"])
+        players.append(player)
+    return {
+        "match_id": int(match_id), "duration": raw.get("durationSeconds") or 0,
+        "radiant_win": raw.get("didRadiantWin"), "game_mode": raw.get("gameMode"),
+        "lobby_type": raw.get("lobbyType"), "players": players, "picks_bans": [],
+        "source": "stratz", "start_time": _parse_start_ts(raw.get("startDateTime")),
+    }
