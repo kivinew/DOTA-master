@@ -233,6 +233,9 @@
     .talent-choice { font-size: .72rem; }
 }
 
+/* Wide only on the Stratz match page; smaller screens retain the normal gutters. */
+.container.container--match-wide { max-width: 1800px; }
+
 /* Detailed Stratz match: lineup, inventory, draft and skill builds. */
 .stratz-hero-name { max-width: 90px; color: var(--dota-text); font-size: .7rem; line-height: 1.2; text-align: center; }
 .stratz-player-name { max-width: 90px; color: var(--dota-text-muted); font-size: .65rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -245,8 +248,8 @@
 .stratz-draft-event img { width: 48px; height: 48px; border-radius: 4px; object-fit: cover; }
 .stratz-draft-event strong { color: var(--dota-text); font-weight: 500; line-height: 1.2; }
 .stratz-draft-event.is-ban img { filter: grayscale(1); opacity: .6; }
-.stratz-table-scroll { width: 100%; overflow-x: auto; }
-.stratz-scoreboard { min-width: 1050px; }
+.stratz-table-scroll { width: 100%; overflow-x: auto; scrollbar-width: thin; }
+.stratz-table-scroll:focus-visible { outline: 2px solid var(--dota-gold); outline-offset: 2px; }
 .stratz-scoreboard td { vertical-align: middle; white-space: nowrap; }
 .stratz-scoreboard .stratz-inventory { max-width: 210px; flex-wrap: nowrap; justify-content: flex-start; }
 .stratz-scoreboard-you { background: rgba(47, 179, 196, .1); }
@@ -260,5 +263,7 @@
 
 /* Один объединённый состав с портретами, статистикой и предметами. */
 .stratz-scoreboard { min-width: 1250px; }
-.stratz-scoreboard .hero-cell { min-width: 165px; }
+.dota-table.stratz-scoreboard th, .dota-table.stratz-scoreboard td { padding-left: .55rem; padding-right: .55rem; }
+.stratz-scoreboard .hero-cell { min-width: 165px; white-space: normal; }
+.stratz-scoreboard-player { display: block; max-width: 140px; white-space: normal; overflow-wrap: anywhere; }
 .stratz-team-heading th { color: var(--dota-gold); background: var(--dota-bg-card); text-align: left; }
