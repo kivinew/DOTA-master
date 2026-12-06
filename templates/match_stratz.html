@@ -94,14 +94,8 @@
     <p class="muted fs-sm">Сравнение с ориентировочными показателями; не заменяет анализ конкретной роли и режима.</p>
 </section>
 {% endif %}
-{% if view.contribution %}
-<section class="dota-section"><div class="dota-section-title">Твой вклад в команду</div>
-    <p class="muted fs-sm">Доля от суммы показателей пяти игроков вашей команды.</p>
-    <table class="dota-table contrib-table"><thead><tr><th>Показатель</th><th>Доля</th><th>%</th></tr></thead><tbody>
-    {% for row in view.contribution %}<tr><td>{{ row.label }}</td><td class="contrib-bar-cell"><progress class="contrib-progress" value="{{ row.percent }}" max="100">{{ row.percent }}%</progress></td><td>{{ row.percent }}%</td></tr>{% endfor %}
-    </tbody></table>
-</section>
-{% endif %}
+{% set contribution_rows = view.contribution %}
+{% include "_contribution.html" %}
 {% if view.comparison %}
 <section class="dota-section"><div class="dota-section-title">Сравнение с командой</div>
     <p class="muted fs-sm">Среднее среди союзников, для которых есть данные; вы в среднее не включены.</p>

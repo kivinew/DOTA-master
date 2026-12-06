@@ -285,3 +285,7 @@
 .stratz-scoreboard { min-width: 1250px; }
 .stratz-scoreboard .hero-cell { min-width: 165px; }
 .stratz-team-heading th { color: var(--dota-gold); background: var(--dota-bg-card); text-align: left; }
+
+.contrib-table-scroll { width: 100%; overflow-x: auto; }
+.contrib-table { min-width: 540px; }
+.contrib-table .contrib-bar-cell { width: 40%; }

@@ -10,6 +10,37 @@ def _number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
+# Доля при равном распределении показателя между пятью игроками.
+# Это не целевой норматив для отдельных ролей и не оценка качества игры.
+CONTRIBUTION_BASELINE = 20
+CONTRIBUTION_METRICS = (
+    ("Убийства", "kills"), ("Урон по героям", "hero_damage"),
+    ("Урон по башням", "tower_damage"), ("Ластхиты", "last_hits"),
+    ("GPM", "gold_per_min"), ("XPM", "xp_per_min"),
+)
+
+
+def calculate_contribution(players, player):
+    """Доли и ориентир для полного состава; неизвестные значения не подменяем нулём."""
+    if not player or not isinstance(player.get("player_slot"), int):
+        return []
+    slot = player["player_slot"]
+    slots = range(0, 5) if slot in range(0, 5) else range(128, 133)
+    if slot not in slots:
+        return []
+    roster = [p for p in players if p.get("player_slot") in slots]
+    if len(roster) != 5 or {p.get("player_slot") for p in roster} != set(slots):
+        return []
+    player = next(p for p in roster if p.get("player_slot") == slot)
+    result = []
+    for label, key in CONTRIBUTION_METRICS:
+        values = [p.get(key) for p in roster]
+        if all(_number(v) and v >= 0 for v in values) and sum(values) > 0:
+            result.append({"label": label, "percent": round(player[key] / sum(values) * 100, 1),
+                           "baseline": CONTRIBUTION_BASELINE})
+    return result
+
+
 def prepare_stratz_view(details, player, hero_name):
     teams = {0: [], 1: []}
     for raw in details.get("players") or []:
@@ -44,17 +75,7 @@ def prepare_stratz_view(details, player, hero_name):
             avg = round(sum(values) / len(values), 1)
             comparison.append({"label": label, "value": value, "average": avg,
                                "difference": round(value - avg, 1), "count": len(values)})
-    contribution = []
-    # Доля показана только по полному составу, чтобы не преувеличивать вклад.
-    roster = teams[our_team]
-    if len(roster) == 5:
-        for label, key in (("Убийства", "kills"), ("Урон по героям", "hero_damage"),
-                           ("Урон по башням", "tower_damage"), ("Ластхиты", "last_hits"),
-                           ("GPM", "gold_per_min"), ("XPM", "xp_per_min")):
-            values = [p.get(key) for p in roster]
-            if all(_number(v) and v >= 0 for v in values) and sum(values) > 0:
-                contribution.append({"label": label,
-                                     "percent": round(player[key] / sum(values) * 100, 1)})
+    contribution = calculate_contribution(details.get("players") or [], player)
     enemy_names = {p["name"].casefold(): p["name"] for p in teams[1 - our_team]}
     own_name = hero_name(player.get("hero_id") or 0)
     counters = [enemy_names[n.casefold()] for n in get_counter_heroes(own_name)

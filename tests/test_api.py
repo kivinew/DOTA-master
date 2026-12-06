@@ -602,6 +602,9 @@ def test_stratz_full_lineups_items_draft_builds_and_comparison(monkeypatch):
     assert 'Составы и статистика игроков' in html and 'Прокачка способностей' in html
     assert 'Сравнение с командой' in html and 'Дерево талантов героя' in html
     assert 'Твой вклад в команду' in html
+    contribution = html.split('aria-label="Твой вклад в команду"', 1)[1].split('</section>', 1)[0]
+    assert 'Ориентир' in contribution and '20%' in contribution and 'не обязательная цель' in contribution
+    assert 'Убийства' in contribution and 'GPM' in contribution
     assert 'TURBO' in html
 
 
@@ -665,3 +668,32 @@ def test_hero_header_does_not_repeat_stat_cards():
     header = html.split('class="hero-large"', 1)[1].split('<!-- Статистика -->', 1)[0]
     assert 'WR ' not in header and ' игр · ' not in header
     assert 'Win Rate' in html and 'Побед' in html
+
+
+def test_opendota_contribution_shows_reference_and_respects_missing_data(monkeypatch):
+    from analysis import macro_analyzer
+    monkeypatch.setattr(webapp, 'get_fetch_source', lambda: 'opendota')
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
+    players = [
+        {'account_id': webapp.ACCOUNT_ID if i == 0 else 1000 + i, 'player_slot': i,
+         'hero_id': 45 if i == 0 else i + 1, 'kills': i, 'deaths': 2, 'assists': 3,
+         'hero_damage': 100, 'tower_damage': 0, 'last_hits': 30,
+         'gold_per_min': 500, 'xp_per_min': 600}
+        for i in range(5)
+    ]
+    monkeypatch.setattr(macro_analyzer, 'get_match_details', lambda mid: {
+        'duration': 1200, 'radiant_win': True, 'players': players})
+    client = _client()
+    page = client.get('/match/123456')
+    assert page.status_code == 200
+    section = page.get_data(as_text=True).split('aria-label="Твой вклад в команду"', 1)[1].split('</section>', 1)[0]
+    assert 'равная доля' in section and 'не обязательная цель' in section
+    assert 'Твой вклад' in section and 'Ориентир' in section and section.count('20%') >= 5
+    assert '0.0%' in section
+    assert 'Урон по башням' not in section  # нулевая сумма — доля не определена
+    del players[1]['hero_damage']
+    section = client.get('/match/123456').get_data(as_text=True).split('aria-label="Твой вклад в команду"', 1)[1].split('</section>', 1)[0]
+    assert 'Урон по героям' not in section
+    players.pop()
+    section = client.get('/match/123456').get_data(as_text=True).split('aria-label="Твой вклад в команду"', 1)[1].split('</section>', 1)[0]
+    assert 'Вклад недоступен' in section and '<progress' not in section
