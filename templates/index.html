@@ -30,99 +30,11 @@
             <button type="button" class="source-btn{% if current_source == 'stratz' %} active{% endif %}" data-source="stratz"{% if not stratz_enabled %} disabled title="Нужен STRATZ_API_KEY"{% endif %}>Stratz</button>
         </div>
         <button type="button" id="fetch-now" class="btn btn-primary">Загрузить из <span id="fetch-source-label">{% if current_source == 'stratz' %}Stratz{% else %}OpenDota{% endif %}</span></button>
-        <span id="fetch-status" class="muted fs-sm"></span>
+        <span id="fetch-status" class="muted fs-sm" role="status" aria-live="polite"></span>
     </div>
 </div>
 
-<script>
-    // Source switcher for dashboard
-    (function() {
-        'use strict';
-        document.addEventListener('DOMContentLoaded', function() {
-            const sourceToggle = document.getElementById('source-toggle');
-            const fetchNowBtn = document.getElementById('fetch-now');
-            const fetchSourceLabel = document.getElementById('fetch-source-label');
-            const fetchStatus = document.getElementById('fetch-status');
-            
-            if (sourceToggle) {
-                sourceToggle.addEventListener('click', function(e) {
-                    const btn = e.target.closest('.source-btn');
-                    if (!btn || btn.disabled) return;
-                    
-                    const source = btn.getAttribute('data-source');
-                    if (!source) return;
-                    
-                    // Update active button
-                    document.querySelectorAll('.source-btn').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    
-                    // Update fetch button label
-                    if (fetchSourceLabel) {
-                        fetchSourceLabel.textContent = source === 'stratz' ? 'Stratz' : 'OpenDota';
-                    }
-                    
-                    // Save preference via API
-                    fetch('/api/fetch-source', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({ source: source })
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (fetchStatus) {
-                            fetchStatus.textContent = data.message || 'Источник изменён';
-                            setTimeout(() => { fetchStatus.textContent = ''; }, 3000);
-                        }
-                    })
-                    .catch(err => {
-                        console.error('Failed to change source:', err);
-                        if (fetchStatus) {
-                            fetchStatus.textContent = 'Ошибка при смене источника';
-                            setTimeout(() => { fetchStatus.textContent = ''; }, 3000);
-                        }
-                    });
-                });
-            }
-            
-            if (fetchNowBtn) {
-                fetchNowBtn.addEventListener('click', function() {
-                    const activeBtn = document.querySelector('.source-btn.active');
-                    const source = activeBtn ? activeBtn.getAttribute('data-source') : 'opendota';
-                    
-                    fetchNowBtn.disabled = true;
-                    fetchNowBtn.textContent = 'Загрузка...';
-                    
-                    fetch('/api/fetch-source', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({ source: source, force: true })
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (fetchStatus) {
-                            fetchStatus.textContent = data.message || 'Загрузка завершена';
-                            setTimeout(() => { fetchStatus.textContent = ''; }, 5000);
-                        }
-                    })
-                    .catch(err => {
-                        console.error('Failed to fetch:', err);
-                        if (fetchStatus) {
-                            fetchStatus.textContent = 'Ошибка при загрузке';
-                        }
-                    })
-                    .finally(() => {
-                        fetchNowBtn.disabled = false;
-                        fetchNowBtn.innerHTML = 'Загрузить из <span id="fetch-source-label">' + (document.querySelector('.source-btn.active')?.getAttribute('data-source') === 'stratz' ? 'Stratz' : 'OpenDota') + '</span>';
-                    });
-                });
-            }
-        });
-    })();
-</script>
+<script src="{{ url_for('static', filename='js/fetch-source.js', v='1') }}" defer></script>
 
 {% if stats and stats.total_games > 0 %}
 <div class="dashboard-section-heading">
