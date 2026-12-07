@@ -705,3 +705,71 @@ def test_wide_match_container_does_not_change_other_pages():
     html = _client().get('/heroes').get_data(as_text=True)
     assert '<main class="container">' in html
     assert 'container--match-wide' not in html
+
+
+@pytest.mark.parametrize('source', ['opendota', 'stratz'])
+def test_manual_fetch_saves_history_and_invalidates_live_cache(monkeypatch, source):
+    from analysis import web_fetcher, stratz_fetcher
+
+    monkeypatch.setattr(webapp._cfg, 'STRATZ_API_KEY', 'test-token')
+    monkeypatch.setattr(webapp, 'set_fetch_source', lambda src: src)
+    monkeypatch.setattr(webapp, 'load_fresh_matches', lambda: {'fresh_matches': []})
+    invalidations = []
+    monkeypatch.setattr(webapp.fresh_cache, 'invalidate', lambda: invalidations.append(True))
+    record = {'match_id': 999999, 'date': '2026-12-01', 'hero': 'Invoker', 'result': 'win',
+              'kills': 5, 'deaths': 1, 'assists': 7, 'game_mode': 1}
+    monkeypatch.setattr(web_fetcher, 'fetch_and_save', lambda *a, **kw: stats_engine.merge_games([record]))
+    monkeypatch.setattr(stratz_fetcher, 'get_player_matches', lambda *a, **kw: [record])
+    monkeypatch.setattr(stratz_fetcher, 'save_matches', lambda matches: stats_engine.merge_games(matches))
+    client = _client()
+    assert 'Invoker' not in client.get('/games?hero=Invoker').get_data(as_text=True)
+    result = client.post('/api/fetch', data={'source': source, 'max': '50'})
+    assert result.status_code == 200 and result.json['status'] == 'success'
+    assert result.json['added'] == 1 and invalidations == [True]
+    history = client.get('/games?hero=Invoker').get_data(as_text=True)
+    assert 'Invoker' in history and '999999' in history
+    assert client.get('/').headers['Cache-Control'] == 'no-store'
+    assert client.get('/games?hero=Invoker&page=1').headers['Cache-Control'] == 'no-store'
+
+
+def test_manual_fetch_error_does_not_invalidate_or_report_success(monkeypatch):
+    from analysis import web_fetcher
+
+    def fail(*args, **kwargs):
+        raise RuntimeError('ошибка источника')
+    invalidations = []
+    monkeypatch.setattr(webapp.fresh_cache, 'invalidate', lambda: invalidations.append(True))
+    monkeypatch.setattr(web_fetcher, 'fetch_and_save', fail)
+    result = _client().post('/api/fetch', data={'source': 'opendota'})
+    assert result.json['status'] == 'error' and 'ошибка источника' in result.json['message']
+    assert invalidations == []
+
+
+def test_both_pages_use_the_same_manual_fetch_script(monkeypatch):
+    monkeypatch.setattr(webapp, 'load_fresh_matches', lambda: {'fresh_matches': []})
+    for path in ('/', '/games?hero=Axe&page=1'):
+        html = _client().get(path).get_data(as_text=True)
+        assert '/static/js/fetch-source.js?v=1' in html
+        assert 'id="fetch-status" class="muted fs-sm" role="status"' in html
+        assert "force: true" not in html
+
+
+def test_changing_source_clears_cached_fresh_matches(monkeypatch):
+    invalidations = []
+    monkeypatch.setattr(webapp, 'get_fetch_source', lambda: 'opendota')
+    monkeypatch.setattr(webapp, 'set_fetch_source', lambda source: source)
+    monkeypatch.setattr(webapp.fresh_cache, 'invalidate', lambda: invalidations.append(True))
+    client = _client()
+    assert client.post('/api/fetch-source', data={'source': 'stratz'}).json['source'] == 'stratz'
+    assert invalidations == [True]
+    assert client.post('/api/fetch-source', data={'source': 'opendota'}).json['source'] == 'opendota'
+    assert invalidations == [True]
+
+
+def test_stratz_without_token_returns_error_without_cache_invalidation(monkeypatch):
+    invalidations = []
+    monkeypatch.setattr(webapp._cfg, 'STRATZ_API_KEY', '')
+    monkeypatch.setattr(webapp.fresh_cache, 'invalidate', lambda: invalidations.append(True))
+    result = _client().post('/api/fetch', data={'source': 'stratz'})
+    assert result.json['status'] == 'error' and 'STRATZ_API_KEY' in result.json['message']
+    assert not invalidations

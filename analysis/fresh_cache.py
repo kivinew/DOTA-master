@@ -19,6 +19,7 @@ _lock = threading.Lock()
 _cached_at = 0.0
 _cached_data: list = []
 _refreshing = False
+_generation = 0
 
 
 def _load(account_id: str, limit: int) -> list:
@@ -28,14 +29,15 @@ def _load(account_id: str, limit: int) -> list:
         return []
 
 
-def _bg_refresh(account_id: str, limit: int) -> None:
+def _bg_refresh(account_id: str, limit: int, generation: int) -> None:
     global _cached_at, _cached_data, _refreshing
     try:
         fresh = _load(account_id, limit)
         if fresh:  # ошибку API не кэшируем — оставляем старые данные
             with _lock:
-                _cached_data = fresh
-                _cached_at = time.monotonic()
+                if generation == _generation:
+                    _cached_data = fresh
+                    _cached_at = time.monotonic()
     finally:
         with _lock:
             _refreshing = False
@@ -51,30 +53,35 @@ def get_cached_fresh_view(account_id: str, limit: int = 20,
     """
     global _refreshing, _cached_at, _cached_data
     now = time.monotonic()
+    start_refresh = False
     with _lock:
         age = now - _cached_at
         data = list(_cached_data)
-        refreshing = _refreshing
-    if data and age < ttl:
-        return data, True
-    if data and not refreshing:
-        with _lock:
+        generation = _generation
+        if data and age < ttl:
+            return data, True
+        if data and not _refreshing:
             _refreshing = True
-        threading.Thread(target=_bg_refresh, args=(account_id, limit),
-                         daemon=True).start()
+            start_refresh = True
+    if data:
+        if start_refresh:
+            threading.Thread(target=_bg_refresh, args=(account_id, limit, generation),
+                             daemon=True).start()
         return data, False
     fresh = _load(account_id, limit)
     if fresh:
         with _lock:
-            _cached_data = fresh
-            _cached_at = time.monotonic()
+            if generation == _generation:
+                _cached_data = fresh
+                _cached_at = time.monotonic()
         return list(fresh), True
     return [], False
 
 
 def invalidate() -> None:
     """Сбросить кэш (нужно тестам и ручному обновлению)."""
-    global _cached_at, _cached_data
+    global _cached_at, _cached_data, _generation
     with _lock:
+        _generation += 1
         _cached_at = 0.0
         _cached_data = []

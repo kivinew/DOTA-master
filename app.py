@@ -187,6 +187,9 @@ def add_security_headers(response):
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
+    # Обновление после импорта должно заново получить HTML, а не копию браузера.
+    if request.endpoint in {"index", "games_page"}:
+        response.headers["Cache-Control"] = "no-store"
     # HSTS - only if using HTTPS (commented out for dev)
     # response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response
@@ -596,7 +599,10 @@ def api_fetch_source():
         else:
             force = request.form.get("force", "").lower() == "true"
         
+        previous_source = get_fetch_source()
         src = set_fetch_source(src)
+        if src != previous_source:
+            fresh_cache.invalidate()
         return jsonify({"status": "success", "source": src, "force": force})
     return jsonify({
         "status": "success",
@@ -636,6 +642,7 @@ def api_fetch():
             from analysis.web_fetcher import fetch_and_save
             added = fetch_and_save(str(_cfg.ACCOUNT_ID), max_matches=max_matches)
         set_fetch_source(source)  # запомнить выбор для автообновления/UI
+        fresh_cache.invalidate()  # последующая перезагрузка не покажет старый live-кэш
         return jsonify({
             "status": "success", "source": source, "added": added,
             "message": f"Добавлено {added} новых матчей из {source}",
