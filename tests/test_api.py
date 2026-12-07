@@ -773,3 +773,48 @@ def test_stratz_without_token_returns_error_without_cache_invalidation(monkeypat
     result = _client().post('/api/fetch', data={'source': 'stratz'})
     assert result.json['status'] == 'error' and 'STRATZ_API_KEY' in result.json['message']
     assert not invalidations
+
+
+def test_errors_page_uses_readable_match_cards_and_preserves_findings(monkeypatch):
+    records = [
+        {'match_id': 12345, 'date': '2026-11-20', 'hero': 'Invoker', 'result': 'loss',
+         'kills': 1, 'deaths': 9, 'assists': 2, 'gpm': 200, 'xpm': 500},
+        {'date': '2026-11-19', 'hero': 'Axe', 'result': 'win',
+         'kills': 4, 'deaths': 8, 'assists': 7},
+    ]
+    monkeypatch.setattr(webapp, 'get_games', lambda: records)
+    html = _client().get('/errors').get_data(as_text=True)
+    assert 'css/errors.css?v=1' in html
+    assert html.count('class="errors-match"') == 2
+    assert html.count('class="errors-findings"') == 2
+    assert 'Invoker' in html and '2026-11-20' in html and 'Поражение' in html
+    assert '1 / 9 / 2' in html and 'Низкий KDA' in html and '9 смертей' in html
+    assert 'GPM (200) значительно ниже XPM (500)' in html
+    assert 'Победа' in html and '8 смертей' in html
+    assert html.count('Открыть матч') == 1 and '/match/12345' in html
+    assert 'class="error-pill"' not in html and 'Типов ошибок' not in html
+
+
+def test_errors_page_empty_states_and_display_limit(monkeypatch):
+    monkeypatch.setattr(webapp, 'get_games', lambda: [])
+    html = _client().get('/errors').get_data(as_text=True)
+    assert 'Пока нет сохранённых матчей' in html
+    record = {'date': '2026-11-20', 'hero': 'Axe', 'result': 'win', 'kills': 2, 'deaths': 1, 'assists': 4}
+    monkeypatch.setattr(webapp, 'get_games', lambda: [record])
+    html = _client().get('/errors').get_data(as_text=True)
+    assert 'Ошибок по доступным данным не найдено' in html and 'могут отсутствовать' in html
+    monkeypatch.setattr(webapp, 'get_games', lambda: [{**record, 'match_id': i + 1, 'deaths': 9} for i in range(51)])
+    html = _client().get('/errors').get_data(as_text=True)
+    assert 'Показано последних матчей: 50 из 51.' in html
+    assert html.count('class="errors-match"') == 50
+    assert '/match/51' in html and '/match/1"' not in html
+
+
+def test_errors_page_escapes_user_supplied_names(monkeypatch):
+    monkeypatch.setattr(webapp, 'get_games', lambda: [
+        {'hero': '<script>alert(1)</script>', 'date': '2026-01-01', 'result': 'loss',
+         'kills': 1, 'deaths': 8, 'assists': 2},
+    ])
+    html = _client().get('/errors').get_data(as_text=True)
+    assert '&lt;script&gt;alert(1)&lt;/script&gt;' in html
+    assert '<script>alert(1)</script>' not in html

@@ -1,100 +1,67 @@
 {% extends "base.html" %}
 
 {% block title %}DOTA_MASTER — Критические ошибки{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/errors.css', v='1') }}">{% endblock %}
 
 {% block content %}
-<a href="/" class="back-btn">← Дашборд</a>
-<h1 class="page-title">Критические ошибки</h1>
-<p class="page-subtitle">Игры с серьёзными ошибками — требуется внимание и анализ</p>
+<div class="errors-page">
+    <a href="{{ url_for('index') }}" class="back-btn">← Дашборд</a>
+    <header class="errors-heading">
+        <h1 class="page-title">Критические ошибки</h1>
+        <p>Матчи, на которые стоит обратить внимание. Используй подсказки как повод для разбора, а не как окончательную оценку игры.</p>
+    </header>
 
-{% if errors %}
-<div class="stats-grid">
-    <div class="stat-card">
-        <div class="stat-label">Игр с ошибками</div>
-        <div class="stat-value">{{ total_errors }}</div>
-        <div class="stat-sub">из {{ total_games }} всего</div>
+    {% if errors %}
+    <div class="errors-summary" aria-label="Сводка по матчам с ошибками">
+        <div class="errors-summary-number">{{ total_errors }}</div>
+        <div><strong>Игр с ошибками</strong><span>из {{ total_games }} сохранённых матчей</span></div>
     </div>
-    <div class="stat-card">
-        <div class="stat-label">Типов ошибок</div>
-        <div class="stat-value stat-value-sm">—</div>
-        <div class="stat-sub">смотри список ниже</div>
-    </div>
-</div>
 
-<div class="dota-section">
-    <div class="dota-section-title">Список проблемных игр ({{ errors|length }})</div>
-    <table class="dota-table">
-        <thead>
-            <tr>
-                <th>Дата</th>
-                <th>Герой</th>
-                <th class="center">Результат</th>
-                <th class="num">K</th>
-                <th class="num">D</th>
-                <th class="num">A</th>
-                <th>Ошибки</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for e in errors[:50] %}
-            {% set eslug = hero_slug(e.hero) %}
-            <tr>
-                <td class="muted fs-sm">
-                    {{ e.date[:10] if e.date else '—' }}
-                </td>
-                <td>
-                    <div class="hero-cell">
-                        <img class="hero-thumb"
-                             src="{{ hero_img_url(e.hero) }}"
-                             alt="{{ e.hero }}"
-                             onerror="this.style.display='none'">
-                        <span><strong>{{ e.hero }}</strong></span>
+    <section class="errors-section" aria-labelledby="errors-list-title">
+        <div class="errors-section-heading">
+            <div><h2 id="errors-list-title">Матчи для разбора</h2><p>Самые свежие — в начале списка</p></div>
+            <span class="errors-count">Матчей: {{ errors|length }}</span>
+        </div>
+        {% if errors|length > 50 %}<p class="errors-limit">Показано последних матчей: 50 из {{ errors|length }}.</p>{% endif %}
+        <div class="errors-matches">
+        {% for e in errors[:50] %}
+            <article class="errors-match">
+                <div class="errors-match-info">
+                    <div class="errors-identity">
+                        <img class="errors-portrait" src="{{ hero_img_url(e.hero) }}" alt="" loading="lazy">
+                        <div class="errors-identity-text">
+                            <h3>{{ e.hero }}</h3>
+                            <span>{{ e.date[:10] if e.date else 'Дата неизвестна' }}</span>
+                        </div>
                     </div>
-                </td>
-                <td class="center">
-                    {% if e.result == 'win' %}
-                    <span class="result-win">V</span>
-                    {% else %}
-                    <span class="result-loss">X</span>
-                    {% endif %}
-                </td>
-                <td class="num">{{ e.kills }}</td>
-                <td class="num {{ metric_class('deaths', e.deaths) }}">{{ e.deaths }}</td>
-                <td class="num">{{ e.assists }}</td>
-                <td>
-                    {% for err in e.errors %}
-                    <span class="error-pill">{{ err }}</span>
-                    {% endfor %}
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+                    <div class="errors-match-meta">
+                        <span class="errors-result">{{ 'Победа' if e.result == 'win' else 'Поражение' }}</span>
+                        <div class="errors-kda"><span>K / D / A</span><strong>{{ e.kills }} / {{ e.deaths }} / {{ e.assists }}</strong></div>
+                    </div>
+                    {% if e.match_id and e.match_id > 0 %}<a class="errors-match-link" href="{{ url_for('match_detail_page', match_id=e.match_id) }}">Открыть матч <span aria-hidden="true">→</span></a>{% endif %}
+                </div>
+                <div class="errors-findings">
+                    <div class="errors-findings-heading">На что обратить внимание <span>{{ e.errors|length }}</span></div>
+                    <ul>
+                        {% for err in e.errors %}<li>{{ err }}</li>{% endfor %}
+                    </ul>
+                </div>
+            </article>
+        {% endfor %}
+        </div>
+    </section>
 
-<div class="dota-section">
-    <div class="dota-section-title">Рекомендации</div>
-    <div class="tip-box">
-        <strong>Основные проблемы:</strong><br>
-        • <strong>Позиционирование:</strong> слишком много смертей (8+) — улучшить позиционирование, избегать одиночных вылазок без поддержки<br>
-
-        • <strong>RoTL:</strong> данные не собраны — для точного анализа нужно отслеживать урон по линии после каждой игры<br>
-        • <strong>GPM/XPM:</strong> данные не собраны — нужно собирать статистику из реплеев или OpenDota
-    </div>
-    <div class="tip-box">
-        <strong>Что делать:</strong><br>
-        • После каждой игры с 8+ смертями проанализируйте, почему вы умерли (позиция, отсутствие поддержки)<br>
-        • Пересматривайте моменты смертей на реплее — так легче найти повторяющиеся ошибки<br>
-        • Добавьте GPM, XPM, last_hits, RoTL вручную после игры — это даст намного более точный анализ
-    </div>
+    <section class="errors-advice" aria-labelledby="errors-advice-title">
+        <h2 id="errors-advice-title">Как использовать подсказки</h2>
+        <div class="errors-advice-grid">
+            <div class="errors-advice-card"><h3>Разбор смертей</h3><p>После игры с 8 и более смертями пересмотри моменты в реплее: обрати внимание на позицию, обзор и поддержку команды.</p></div>
+            <div class="errors-advice-card"><h3>Данные для анализа</h3><p>GPM, XPM, last hits и RoTL помогают уточнить картину. Если показатель не собран, выводы по нему могут быть недоступны.</p></div>
+        </div>
+    </section>
+    {% elif total_games %}
+    <section class="errors-empty"><h2>Ошибок по доступным данным не найдено</h2><p>Это не означает, что данных достаточно для полного анализа: некоторые показатели могут отсутствовать.</p><a href="{{ url_for('games_page') }}" class="btn">История матчей →</a></section>
+    {% else %}
+    <section class="errors-empty"><h2>Пока нет сохранённых матчей</h2><p>После загрузки игр здесь появятся моменты, на которые стоит обратить внимание.</p><a href="{{ url_for('games_page') }}" class="btn">Открыть матчи →</a></section>
+    {% endif %}
 </div>
-{% else %}
-<div class="dota-section">
-    <div class="empty-state">
-        <div class="icon">✅</div>
-        <p>Критических ошибок не найдено! Отличная игра 🎉</p>
-        <p class="fs-sm mt-sm">Ошибки отслеживаются только при наличии данных (deaths > 7, RoTL < 10).</p>
-    </div>
-</div>
-{% endif %}
 {% endblock %}

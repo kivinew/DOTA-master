@@ -695,6 +695,7 @@ def errors_page():
         if errs:
             errors_list.append({
                 "date": g.get("date", ""),
+                "match_id": g.get("match_id"),
                 "hero": g.get("hero", ""),
                 "result": g.get("result", ""),
                 "kills": g.get("kills", 0),
