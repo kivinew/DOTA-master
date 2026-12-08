@@ -188,7 +188,7 @@ def add_security_headers(response):
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
     # Обновление после импорта должно заново получить HTML, а не копию браузера.
-    if request.endpoint in {"index", "games_page"}:
+    if request.endpoint in {"index", "games_page", "match_detail_page"}:
         response.headers["Cache-Control"] = "no-store"
     # HSTS - only if using HTTPS (commented out for dev)
     # response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
@@ -856,7 +856,7 @@ def api_macro():
     return jsonify({"status": "success", **analysis})
 
 
-def _stratz_match_page(match_id, local_match):
+def _stratz_match_page(match_id, local_match, requested_source):
     """Render Stratz data without presenting absent OpenDota fields as zeroes."""
     from analysis.stratz_fetcher import get_match_details
     from analysis.macro_analyzer import _hero_name
@@ -884,6 +884,7 @@ def _stratz_match_page(match_id, local_match):
     if details.get("start_time"):
         match_date = datetime.fromtimestamp(details["start_time"], timezone(timedelta(hours=7))).strftime("%Y-%m-%d %H:%M")
     return render_template("match_stratz.html", match=details, player=player,
+                           requested_source=requested_source, actual_source="stratz",
                            hero_name=_hero_name, match_date=match_date,
                            view=prepare_stratz_view(details, player, _hero_name),
                            talent_tree=build_talent_tree(player.get("hero_id"), player.get("ability_upgrades_arr")))
@@ -896,9 +897,11 @@ def match_detail_page(match_id):
 
     # Индекс учитывает как строковые, так и числовые ID в старых записях.
     local_match = get_game_by_match_id(match_id)
-    source = get_fetch_source()
+    source = (request.args.get("source") or get_fetch_source()).strip().lower()
+    if source not in VALID_SOURCES:
+        return "Неизвестный источник данных матча", 400
     if source == "stratz":
-        stratz_page = _stratz_match_page(match_id, local_match)
+        stratz_page = _stratz_match_page(match_id, local_match, source)
         if stratz_page is not None:
             return stratz_page
     
@@ -962,7 +965,7 @@ def match_detail_page(match_id):
     analysis = analyze_match(match_id, player_slot=player_slot, match_data=d)
     if not analysis:
         if source != "stratz":
-            stratz_page = _stratz_match_page(match_id, local_match)
+            stratz_page = _stratz_match_page(match_id, local_match, source)
             if stratz_page is not None:
                 return stratz_page
         # Live-матчи не обязательно уже импортированы в games.json (в том числе
@@ -983,11 +986,17 @@ def match_detail_page(match_id):
                            if name.casefold() == str(saved["hero"]).strip().casefold()]
                 hero_id = matches[0] if len(matches) == 1 else None
             return render_template("match_partial.html", match=saved, match_id=match_id,
-                                   source=source, talent_tree=build_talent_tree(
+                                   source=source, requested_source=source, actual_source=None,
+                                   talent_tree=build_talent_tree(
                                        hero_id, saved.get("ability_upgrades_arr")))
         if not d:
-            return "Не удалось загрузить детали матча из доступных источников. Попробуйте позже.", 503
-        return "Матч получен, но данные игрока не найдены. Проверьте DOTA_ACCOUNT_ID.", 422
+            message = "Не удалось загрузить детали матча из доступных источников. Попробуйте позже."
+            status = 503
+        else:
+            message = "Матч получен, но данные игрока не найдены. Проверьте DOTA_ACCOUNT_ID."
+            status = 422
+        return render_template("match_unavailable.html", match_id=match_id,
+                               requested_source=source, message=message), status
 
     # Определить сторону игрока (0=Radiant, 1=Dire).
     our_team = None
@@ -1153,6 +1162,8 @@ def match_detail_page(match_id):
     return render_template(
         "match_detail.html",
         match=analysis,
+        requested_source=source,
+        actual_source="opendota",
         contribution=contribution,
         picks_bans=picks_bans,
         our_team=our_team,

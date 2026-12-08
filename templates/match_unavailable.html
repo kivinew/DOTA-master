@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}DOTA_MASTER — Матч {{ match_id }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('games_page') }}" class="back-btn">← Матчи</a>
+<h1 class="page-title">Матч {{ match_id }}</h1>
+<div class="match-source-partial">
+    {% set source_match_id = match_id %}
+    {% set actual_source = requested_source %}
+    {% include "_match_source.html" %}
+</div>
+<div class="tip-box warn">{{ message }} Переключатель позволяет повторить запрос из другого источника.{% if requested_source == 'stratz' and not config.STRATZ_API_KEY %} Для загрузки из Stratz нужен STRATZ_API_KEY.{% endif %}</div>
+{% endblock %}

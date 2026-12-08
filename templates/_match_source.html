@@ -1,0 +1,11 @@
+{% set selected_source = actual_source|default('opendota', true) %}
+{% set requested = requested_source|default(selected_source, true) %}
+<div class="match-source" role="group" aria-label="Источник данных матча">
+    <span class="match-source-label">Источник</span>
+    <div class="match-source-options">
+        {% for value, label in [('opendota', 'OpenDota'), ('stratz', 'Stratz')] %}
+        <a class="match-source-option{% if selected_source == value %} is-active{% endif %}" href="{{ url_for('match_detail_page', match_id=source_match_id, source=value) }}"{% if selected_source == value %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </div>
+</div>
+<span class="score-chip">Матч <a href="{{ 'https://stratz.com/matches/' if selected_source == 'stratz' else 'https://www.opendota.com/matches/' }}{{ source_match_id }}" target="_blank" rel="noopener noreferrer" aria-label="Данные {{ 'Stratz' if selected_source == 'stratz' else 'OpenDota' }}: матч {{ source_match_id }}">{{ source_match_id }} ↗</a></span>

@@ -3,7 +3,12 @@
 {% block content %}
 <a href="/games" class="back-btn">← Матчи</a>
 <h1 class="page-title">Матч {{ match_id }}</h1>
-<div class="tip-box warn">Полные детали матча или данные игрока недоступны в {{ 'Stratz и OpenDota' if source == 'stratz' else 'OpenDota и Stratz' }}. Показаны только имеющиеся сведения; попробуйте открыть матч позже.</div>
+<div class="match-source-partial">
+    {% set source_match_id = match_id %}
+    {% set actual_source = requested_source %}
+    {% include "_match_source.html" %}
+</div>
+<div class="tip-box warn">Полные детали матча или данные игрока недоступны в {{ 'Stratz и OpenDota' if source == 'stratz' else 'OpenDota и Stratz' }}. Показаны только имеющиеся сведения из сохранённой записи; попробуйте открыть матч позже. Переключатель меняет ссылку и повторяет запрос деталей.{% if requested_source == 'stratz' and not config.STRATZ_API_KEY %} Для загрузки из Stratz нужен STRATZ_API_KEY.{% endif %}</div>
 <div class="dota-section">
     <div class="dota-section-title">{{ match.hero or 'Герой неизвестен' }}</div>
     <table class="dota-table">
@@ -22,7 +27,7 @@
         {% endif %}
         </tbody>
     </table>
-    <p><a href="https://www.opendota.com/matches/{{ match_id }}" target="_blank" rel="noopener noreferrer">OpenDota ↗</a>{% if match.source == 'stratz' %} · <a href="https://stratz.com/matches/{{ match_id }}" target="_blank" rel="noopener noreferrer">Stratz ↗</a>{% endif %}</p>
+
 </div>
 {% include "_talent_tree.html" %}
 {% endblock %}

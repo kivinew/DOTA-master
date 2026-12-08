@@ -428,6 +428,7 @@ def test_navigation_has_no_separate_fresh_entry():
 
 def test_match_page_uses_local_record_when_details_unavailable(monkeypatch):
     from analysis import macro_analyzer
+    monkeypatch.setattr(webapp, "get_fetch_source", lambda: "stratz")
 
     saved = {"match_id": "123456", "hero": "Pugna", "result": "win",
              "kills": 4, "deaths": 2, "assists": 9, "gpm": 400, "source": "stratz"}
@@ -444,6 +445,7 @@ def test_match_page_uses_local_record_when_details_unavailable(monkeypatch):
 
 def test_match_page_uses_fresh_stratz_record_when_not_imported(monkeypatch):
     from analysis import macro_analyzer
+    monkeypatch.setattr(webapp, "get_fetch_source", lambda: "stratz")
     monkeypatch.setattr(stats_engine, "get_game_by_match_id", lambda mid: None)
     monkeypatch.setattr(macro_analyzer, "get_match_details", lambda mid: None)
     monkeypatch.setattr(webapp, "load_fresh_matches", lambda: {
@@ -818,3 +820,73 @@ def test_errors_page_escapes_user_supplied_names(monkeypatch):
     html = _client().get('/errors').get_data(as_text=True)
     assert '&lt;script&gt;alert(1)&lt;/script&gt;' in html
     assert '<script>alert(1)</script>' not in html
+
+
+def test_match_source_switcher_selects_data_and_external_link_without_changing_global_preference(monkeypatch):
+    from analysis import macro_analyzer, stratz_fetcher
+    calls = []
+    monkeypatch.setattr(webapp, 'get_fetch_source', lambda: 'opendota')
+    monkeypatch.setattr(webapp, 'set_fetch_source', lambda *a: pytest.fail('global source must not change'))
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
+    monkeypatch.setattr(macro_analyzer, 'get_match_details', lambda mid: calls.append('opendota') or {
+        'duration': 1200, 'radiant_win': True, 'players': [
+            {'account_id': webapp.ACCOUNT_ID, 'player_slot': 0, 'hero_id': 45,
+             'kills': 4, 'deaths': 2, 'assists': 8}]})
+    monkeypatch.setattr(stratz_fetcher, 'get_match_details', lambda mid: calls.append('stratz') or {
+        'match_id': mid, 'duration': 1200, 'radiant_win': True,
+        'players': [{'account_id': webapp.ACCOUNT_ID, 'player_slot': 0, 'hero_id': 45,
+                     'kills': 4, 'deaths': 2, 'assists': 8}]})
+    client = _client()
+    response = client.get('/match/123456?source=stratz')
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200 and calls == ['stratz']
+    assert 'href="/match/123456?source=stratz" aria-current="page"' in html
+    assert 'href="/match/123456?source=opendota"' in html
+    assert 'href="https://stratz.com/matches/123456"' in html
+    assert 'https://www.opendota.com/matches/123456' not in html
+    assert response.headers['Cache-Control'] == 'no-store'
+    calls.clear()
+    response = client.get('/match/123456?source=opendota')
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200 and calls == ['opendota']
+    assert 'href="/match/123456?source=opendota" aria-current="page"' in html
+    assert 'href="https://www.opendota.com/matches/123456"' in html
+    assert 'https://stratz.com/matches/123456' not in html
+    assert client.get('/match/123456?source=untrusted').status_code == 400
+
+
+@pytest.mark.parametrize('requested,actual', [('stratz', 'opendota'), ('opendota', 'stratz')])
+def test_match_source_fallback_explains_actual_data_and_links_to_it(monkeypatch, requested, actual):
+    from analysis import macro_analyzer, stratz_fetcher
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
+    monkeypatch.setattr(webapp._cfg, 'STRATZ_API_KEY', 'test-token')
+    open_data = {'duration': 1200, 'radiant_win': True, 'players': [
+        {'account_id': webapp.ACCOUNT_ID, 'player_slot': 0, 'hero_id': 45, 'kills': 4, 'deaths': 2, 'assists': 8}]}
+    stratz_data = {'match_id': 123456, 'duration': 1200, 'radiant_win': True, 'players': [
+        {'account_id': webapp.ACCOUNT_ID, 'player_slot': 0, 'hero_id': 45, 'kills': 4, 'deaths': 2, 'assists': 8}]}
+    monkeypatch.setattr(macro_analyzer, 'get_match_details', lambda mid: open_data if actual == 'opendota' else None)
+    monkeypatch.setattr(stratz_fetcher, 'get_match_details', lambda mid: stratz_data if actual == 'stratz' else None)
+    html = _client().get(f'/match/123456?source={requested}').get_data(as_text=True)
+    assert 'Не удалось получить данные' in html and 'Показаны данные' in html
+    assert f'href="/match/123456?source={actual}" aria-current="page"' in html
+    external = 'https://stratz.com/matches/123456' if actual == 'stratz' else 'https://www.opendota.com/matches/123456'
+    assert f'href="{external}"' in html
+
+
+def test_match_source_switcher_works_for_partial_and_unavailable_matches(monkeypatch):
+    from analysis import macro_analyzer, stratz_fetcher
+    monkeypatch.setattr(macro_analyzer, 'get_match_details', lambda mid: None)
+    monkeypatch.setattr(stratz_fetcher, 'get_match_details', lambda mid: None)
+    monkeypatch.setattr(webapp, 'load_fresh_matches', lambda: {'fresh_matches': []})
+    monkeypatch.setattr(webapp._cfg, 'STRATZ_API_KEY', '')
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: {'hero': 'Pugna', 'source': 'opendota'})
+    client = _client()
+    html = client.get('/match/123456?source=stratz').get_data(as_text=True)
+    assert 'сохранённой записи' in html and 'href="https://stratz.com/matches/123456"' in html
+    assert 'href="/match/123456?source=opendota"' in html
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
+    response = client.get('/match/123456?source=stratz')
+    html = response.get_data(as_text=True)
+    assert response.status_code == 503 and 'STRATZ_API_KEY' in html
+    assert 'href="/match/123456?source=opendota"' in html
+    assert 'href="https://stratz.com/matches/123456"' in html

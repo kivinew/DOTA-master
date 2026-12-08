@@ -31,11 +31,12 @@
         <img class="score-hero-img" src="{{ hero_img_url(hero_name(player.get('hero_id', 0)), 192) }}" alt="{{ hero_name(player.get('hero_id', 0)) }}">
         <span class="score-hero-name">{{ hero_name(player.get('hero_id', 0)) }}</span>
         {% if player.get('win') is not none %}<span class="score-chip">{{ 'Победа' if player.win else 'Поражение' }}</span>{% endif %}
-        <span class="score-chip">Матч {{ match.match_id }}</span>
+        {% set source_match_id = match.match_id %}
+        {% include "_match_source.html" %}
         {% if match.game_mode is defined and match.game_mode is not none and match.game_mode|string not in ('', '0') %}<span class="score-chip">{{ game_mode_name(match.game_mode) }}</span>{% endif %}
-        <span class="score-chip">Источник: <a href="https://stratz.com/matches/{{ match.match_id }}" target="_blank" rel="noopener noreferrer">Данные Stratz ↗</a></span>
     </div>
 </div>
+{% include "_match_source_notice.html" %}
 
 {% if view.counters %}
 <section class="dota-section counter-section"><div class="dota-section-title">Контрпик</div>

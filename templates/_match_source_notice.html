@@ -1,0 +1,3 @@
+{% if actual_source is defined and actual_source and requested_source is defined and requested_source != actual_source %}
+<div class="tip-box warn match-source-notice" role="status">Не удалось получить данные {{ 'Stratz' if requested_source == 'stratz' else 'OpenDota' }} для этого матча или найти игрока. Показаны данные {{ 'Stratz' if actual_source == 'stratz' else 'OpenDota' }}; ссылка ведёт к этому источнику.{% if requested_source == 'stratz' and not config.STRATZ_API_KEY %} Для загрузки из Stratz нужен STRATZ_API_KEY.{% endif %}</div>
+{% endif %}
