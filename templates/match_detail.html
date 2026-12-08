@@ -46,18 +46,10 @@
         <img class="score-hero-img" src="{{ hero_img_url(match.hero_name, 192) }}" alt="{{ match.hero_name }}">
         <span class="score-hero-name">{{ match.hero_name }}</span>
         {% if match_is_coop %}<span class="score-chip">Co-op vs AI · {{ picks_bans|length }} игрока</span>{% endif %}
-        <span class="score-chip">Матч
-            <a href="https://www.opendota.com/matches/{{ match.match_id }}" target="_blank" rel="noopener noreferrer">{{ match.match_id }} ↗</a>
-        </span>
+        {% set source_match_id = match.match_id %}
+        {% include "_match_source.html" %}
         {% if game_mode %}<span class="score-chip">{{ game_mode_name(game_mode) }}</span>{% endif %}
         {% if match_date %}<span class="score-chip">{{ match_date[:16] }}</span>{% endif %}
-        <span class="score-chip">Источник:
-            {% if match.source == 'stratz' %}
-                <a href="https://stratz.com/matches/{{ match.match_id }}" target="_blank" rel="noopener">Stratz</a>
-            {% else %}
-                <a href="https://www.opendota.com/matches/{{ match.match_id }}" target="_blank" rel="noopener">OpenDota</a>
-            {% endif %}
-        </span>
         <div class="match-kda-highlight" aria-label="Мой KDA">
             <span>МОЙ KDA</span>
             <strong>{{ "%.1f"|format(match.kda|default(0, true)|float) }}</strong>
@@ -65,6 +57,7 @@
         </div>
     </div>
 </div>
+{% include "_match_source_notice.html" %}
 
 <!-- Проблемы/Рекомендации -->
 {% if match.tips %}
