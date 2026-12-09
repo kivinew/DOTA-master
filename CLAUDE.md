@@ -103,7 +103,7 @@ Stratz GraphQL -> stratz_fetcher.py        -> stats_engine.save_matches()
 | /hero/<hero> | hero.html | hero stats, games, strategy report |
 | /games | games.html | paginated match list |
 | /fresh | — | 302 redirect to /games#live (page merged into /games) |
-| /match/<id> | match_detail.html | full analysis, draft, skill build, items, MVP |
+| /match/<id> | match_overview.html | full analysis, draft, skill build, items, MVP |
 | /errors | errors.html | games with detect_errors flags |
 | /macro | macro.html | aggregate macro analysis |
 | /report | — | 302 redirect to /macro (report page merged into analysis) |
