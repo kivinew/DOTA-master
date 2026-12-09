@@ -132,6 +132,8 @@ def prepare_match_view(details, player, hero_name):
         entry["hero_name"] = hero_name(hero_id)
         if entry.get("is_radiant") is None and entry.get("team") in (0, 1):
             entry["is_radiant"] = entry["team"] == 0
+        entry.setdefault("is_radiant", None)
+        entry.setdefault("order", None)
         draft.append(entry)
     draft.sort(key=lambda p: (not isinstance(p.get("order"), int), p.get("order") if isinstance(p.get("order"), int) else 0))
     return {"teams": teams, "comparison": comparison, "contribution": contribution,

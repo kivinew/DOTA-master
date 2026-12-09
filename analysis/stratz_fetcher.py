@@ -394,6 +394,26 @@ _MATCH_DETAILS_WITH_DRAFT_QUERY = _MATCH_DETAILS_QUERY.replace(
     "    players {\n", "    pickBans { isPick heroId bannedHeroId order isRadiant wasBannedSuccessfully }\n    players {\n", 1
 ).replace("      abilities { abilityId }\n", "      abilities { abilityId }\n      steamAccount { name }\n      heroHealing imp\n", 1)
 
+# Драфт запрашивается отдельно, если расширенный запрос не прошёл: ошибка в
+# необязательных данных игрока не должна скрывать доступные пики и баны.
+_MATCH_DRAFT_QUERY = """
+query MatchDraft($matchId: Long!) {
+  match(id: $matchId) {
+    id
+    pickBans { isPick heroId bannedHeroId order isRadiant wasBannedSuccessfully }
+  }
+}
+"""
+# Схемы Stratz могут отличаться по набору дополнительных полей.
+_MATCH_DRAFT_BASIC_QUERY = """
+query MatchDraft($matchId: Long!) {
+  match(id: $matchId) {
+    id
+    pickBans { isPick heroId order isRadiant }
+  }
+}
+"""
+
 # If ability history is unavailable in the schema, retain the other details.
 _MATCH_DETAILS_WITHOUT_ABILITIES_QUERY = _MATCH_DETAILS_QUERY.replace(
     "      abilities { abilityId }\n", "")
@@ -431,6 +451,7 @@ def get_match_details(match_id: int) -> Optional[dict]:
         return None
     variables = {"matchId": int(match_id)}
     data = _graphql(_MATCH_DETAILS_WITH_DRAFT_QUERY, variables)
+    needs_draft_query = data is None
     if data is None:
         data = _graphql(_MATCH_DETAILS_QUERY, variables)
     if data is None:
@@ -440,6 +461,21 @@ def get_match_details(match_id: int) -> Optional[dict]:
     raw = data.get("match") if isinstance(data, dict) else None
     if not isinstance(raw, dict) or str(raw.get("id")) != str(match_id):
         return None
+    draft_status = "available"
+    draft_data = raw.get("pickBans")
+    if needs_draft_query:
+        draft_result = _graphql(_MATCH_DRAFT_QUERY, variables)
+        if draft_result is None:
+            draft_result = _graphql(_MATCH_DRAFT_BASIC_QUERY, variables)
+        draft_match = draft_result.get("match") if isinstance(draft_result, dict) else None
+        if (isinstance(draft_match, dict) and str(draft_match.get("id")) == str(match_id)
+                and "pickBans" in draft_match):
+            draft_data = draft_match["pickBans"]
+        else:
+            draft_status = "unavailable"
+    if draft_data is not None and not isinstance(draft_data, list):
+        draft_data = None
+        draft_status = "unavailable"
     players = []
     fields = {
         "heroId": "hero_id", "steamAccountId": "account_id", "kills": "kills",
@@ -469,7 +505,7 @@ def get_match_details(match_id: int) -> Optional[dict]:
             player["win"] = int(p["isVictory"])
         players.append(player)
     picks_bans = []
-    for pick in raw.get("pickBans") or []:
+    for pick in draft_data or []:
         if not isinstance(pick, dict) or pick.get("isPick") not in (True, False):
             continue
         hero_id = (pick.get("heroId") if pick["isPick"] else
@@ -486,4 +522,5 @@ def get_match_details(match_id: int) -> Optional[dict]:
         "radiant_win": raw.get("didRadiantWin"), "game_mode": raw.get("gameMode"),
         "lobby_type": raw.get("lobbyType"), "players": players, "picks_bans": picks_bans,
         "source": "stratz", "start_time": _parse_start_ts(raw.get("startDateTime")),
+        "draft_status": draft_status,
     }

@@ -51,6 +51,7 @@
 <section class="dota-section">
     <div class="dota-section-title">Драфт · пики и баны</div>
     {% if view.draft %}
+    {% if view.draft | selectattr('order', 'none') | list %}<p class="muted fs-sm">Для некоторых событий порядок недоступен.</p>{% endif %}
     <div class="stratz-draft-events">
         {% for pick in view.draft %}
         <div class="stratz-draft-event{% if not pick.is_pick %} is-ban{% endif %}" title="{{ pick.hero_name }} — {{ 'пик' if pick.is_pick else 'бан' }}">
@@ -61,7 +62,7 @@
         </div>
         {% endfor %}
     </div>
-    {% else %}<p class="muted">Порядок пиков и баны недоступны; составы ниже показаны по данным игроков.</p>{% endif %}
+    {% else %}<p class="muted">{% if match.get('draft_status') == 'unavailable' %}Не удалось загрузить драфт из Stratz. {% endif %}Порядок пиков и баны недоступны; составы ниже показаны по данным игроков.</p>{% endif %}
 </section>
 
 <section class="dota-section" aria-label="Составы и статистика игроков">
