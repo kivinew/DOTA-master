@@ -941,7 +941,8 @@ def test_match_switch_keeps_common_layout_and_player_content(monkeypatch):
         assert 'Сравнение с MVP' in html and 'Показатели в минуту' in html
         assert '20.0%' in html and 'Твой вклад в команду' in html
         assert html.count('class="score-metric-track"') >= 100
-        assert 'Убийства: 4; среднее по матчу: 8.5 (игроков: 10)' in html
+        assert 'Убийства: 4; среднее по команде: 6 (игроков: 5)' in html
+        assert 'Убийства: 9; среднее по команде: 11 (игроков: 5)' in html
     assert sections[0] == sections[1]
     assert 'title="Счёт недоступен">—' in pages[1]
     assert '>20</span>' in pages[0] and '>10</span>' in pages[0]
