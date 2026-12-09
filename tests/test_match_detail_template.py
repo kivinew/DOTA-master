@@ -84,3 +84,19 @@ def test_contribution_cards_use_actual_and_reference_on_the_same_scale():
     assert html.count('Ориентир <strong>20%</strong>') == 3
     assert 'не обязательная цель' in html and 'не включают помощи' in html
     assert 'Вклад недоступен' in unavailable and '<progress' not in unavailable
+
+
+def test_compact_lineup_keeps_full_names_accessible_and_escapes_them():
+    player = {'player_slot': 0, 'hero_id': 56, 'personaname': 'A very long "player" <name>',
+              'item_0': 1, 'item_neutral': 389}
+    html = _render_overview([player])
+    lineup = html.split('aria-label="Составы и статистика игроков"', 1)[1].split('</section>', 1)[0]
+    assert '<th scope="col">Герой / игрок</th>' in lineup
+    assert '<th>Игрок</th>' not in lineup
+    assert 'class="stratz-scoreboard-identity"' in lineup
+    assert 'class="stratz-scoreboard-hero" title="Clinkz"' in lineup
+    escaped = 'A very long &#34;player&#34; &lt;name&gt;'
+    assert f'title="{escaped}" data-tooltip="{escaped}"' in lineup
+    assert f'aria-label="Игрок: {escaped}"' in lineup
+    assert 'tabindex="0"' in lineup and 'Нейтральный предмет:' in lineup
+    assert 'colspan="13"' in lineup and 'colspan="14"' not in lineup
