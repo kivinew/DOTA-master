@@ -65,3 +65,11 @@ def test_shared_view_rates_and_mvp_require_complete_numeric_data():
     assert len(prepare_match_view(details, players[0], str)['rates']) == 1
     details['duration'] = None
     assert prepare_match_view(details, players[0], str)['rates'] == []
+
+
+def test_draft_without_order_or_team_is_not_invented():
+    player = {'player_slot': 0, 'hero_id': 45}
+    view = prepare_match_view({'players': [player], 'picks_bans': [
+        {'is_pick': True, 'hero_id': 45}]}, player, str)
+    assert view['draft'][0]['order'] is None
+    assert view['draft'][0]['is_radiant'] is None

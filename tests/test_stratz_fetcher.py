@@ -179,7 +179,8 @@ def test_match_details_retries_basic_query_on_graphql_failure(monkeypatch):
         return None if len(calls) < 4 else {'match': _match()}
     monkeypatch.setattr(sf, '_graphql', query)
     assert sf.get_match_details(7000000001)['players'][0]['hero_id'] == 45
-    assert len(calls) == 4 and 'pickBans' not in calls[1]
+    assert len(calls) == 5 and 'pickBans' not in calls[1]
+    assert 'query MatchDraft' in calls[4]
     assert 'abilities { abilityId }' not in calls[2]
     assert 'heroDamage' in calls[2] and 'heroDamage' not in calls[3]
 
@@ -250,7 +251,58 @@ def test_match_details_falls_back_without_draft_but_keeps_abilities(monkeypatch)
             'isRadiant': True, 'abilities': [{'abilityId': 5186}], 'item0Id': 119}])}
     monkeypatch.setattr(sf, '_graphql', graphql)
     result = sf.get_match_details(7000000001)
-    assert len(queries) == 2
+    assert len(queries) == 4
+    assert result['draft_status'] == 'unavailable'
     assert result['picks_bans'] == []
     assert result['players'][0]['ability_upgrades_arr'] == [5186]
     assert result['players'][0]['item_0'] == 119
+
+
+def test_draft_is_retrieved_independently_when_optional_player_fields_fail(monkeypatch):
+    monkeypatch.setattr(sf, 'STRATZ_API_KEY', 'test-token')
+    calls = []
+    def graphql(query, variables):
+        calls.append(query)
+        if 'steamAccount { name }' in query:
+            return None  # one unsupported player field rejected the original combined query
+        if 'query MatchDraft' in query:
+            return {'match': {'id': 7000000001, 'pickBans': [
+                {'order': 3, 'isPick': True, 'heroId': 45, 'isRadiant': True},
+                {'order': 1, 'isPick': False, 'bannedHeroId': 1, 'isRadiant': False}]}}
+        return {'match': _match(players=[{'playerSlot': 0, 'heroId': 45,
+            'isRadiant': True, 'abilities': [{'abilityId': 5186}], 'item0Id': 119}])}
+    monkeypatch.setattr(sf, '_graphql', graphql)
+    result = sf.get_match_details(7000000001)
+    assert len(calls) == 3 and result['draft_status'] == 'available'
+    assert [(p['hero_id'], p['is_pick']) for p in result['picks_bans']] == [(1, False), (45, True)]
+    assert result['players'][0]['ability_upgrades_arr'] == [5186]
+    assert result['players'][0]['item_0'] == 119
+
+
+def test_draft_uses_smaller_schema_when_optional_draft_fields_fail(monkeypatch):
+    monkeypatch.setattr(sf, 'STRATZ_API_KEY', 'test-token')
+    def graphql(query, variables):
+        if 'steamAccount { name }' in query or 'wasBannedSuccessfully' in query:
+            return None
+        if 'query MatchDraft' in query:
+            return {'match': {'id': 7000000001, 'pickBans': [
+                {'order': 2, 'isPick': False, 'heroId': 1, 'isRadiant': True}]}}
+        return {'match': _match()}
+    monkeypatch.setattr(sf, '_graphql', graphql)
+    result = sf.get_match_details(7000000001)
+    assert result['draft_status'] == 'available'
+    assert result['picks_bans'][0]['hero_id'] == 1
+    assert result['picks_bans'][0]['successful'] is None
+
+
+def test_draft_query_does_not_mix_different_match(monkeypatch):
+    monkeypatch.setattr(sf, 'STRATZ_API_KEY', 'test-token')
+    def graphql(query, variables):
+        if 'steamAccount { name }' in query:
+            return None
+        if 'query MatchDraft' in query:
+            return {'match': {'id': 42, 'pickBans': [{'isPick': True, 'heroId': 1}]}}
+        return {'match': _match()}
+    monkeypatch.setattr(sf, '_graphql', graphql)
+    result = sf.get_match_details(7000000001)
+    assert result['picks_bans'] == [] and result['draft_status'] == 'unavailable'

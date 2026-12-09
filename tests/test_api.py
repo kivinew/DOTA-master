@@ -965,3 +965,47 @@ def test_shared_match_layout_handles_missing_details_without_inventing_values(mo
         assert 'Предметы недоступны' in html and 'Состав соперников недоступен' in html
         assert 'Недостаточно данных для расчёта MVP' in html
         assert 'score-team-tag' not in html and 'title="Счёт недоступен">—' in html
+
+
+def test_stratz_draft_is_rendered_after_optional_fields_are_rejected(monkeypatch):
+    from analysis import stratz_fetcher as sf
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
+    monkeypatch.setattr(sf, 'STRATZ_API_KEY', 'test-token')
+    def graphql(query, variables):
+        if 'steamAccount { name }' in query:
+            return None
+        if 'query MatchDraft' in query:
+            return {'match': {'id': 123456, 'pickBans': [
+                {'order': 1, 'isPick': False, 'bannedHeroId': 1, 'isRadiant': False},
+                {'order': 2, 'isPick': True, 'heroId': 45, 'isRadiant': True}]}}
+        return {'match': {'id': 123456, 'players': [{'steamAccountId': webapp.ACCOUNT_ID,
+            'playerSlot': 0, 'isRadiant': True, 'heroId': 45, 'item0Id': 119,
+            'abilities': [{'abilityId': 5186}]}]}}
+    monkeypatch.setattr(sf, '_graphql', graphql)
+    html = _client().get('/match/123456?source=stratz').get_data(as_text=True)
+    assert 'Бан · Dire' in html and 'Пик · Radiant' in html
+    assert html.index('Бан · Dire') < html.index('Пик · Radiant')
+    assert 'Порядок пиков и баны недоступны' not in html
+    assert 'data-ability-id="5186"' in html and 'class="stratz-inventory"' in html
+
+
+def test_stratz_draft_error_and_missing_order_are_explicit(monkeypatch):
+    from analysis import stratz_fetcher as sf
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
+    monkeypatch.setattr(sf, 'STRATZ_API_KEY', 'test-token')
+    def graphql(query, variables):
+        if 'steamAccount { name }' in query or 'query MatchDraft' in query:
+            return None
+        return {'match': {'id': 123456, 'players': [{'steamAccountId': webapp.ACCOUNT_ID,
+            'playerSlot': 0, 'isRadiant': True, 'heroId': 45}]}}
+    monkeypatch.setattr(sf, '_graphql', graphql)
+    html = _client().get('/match/123456?source=stratz').get_data(as_text=True)
+    assert 'Не удалось загрузить драфт из Stratz' in html
+    def success(query, variables):
+        return {'match': {'id': 123456, 'players': [{'steamAccountId': webapp.ACCOUNT_ID,
+            'playerSlot': 0, 'isRadiant': True, 'heroId': 45}],
+            'pickBans': [{'heroId': 45, 'isPick': True}]}}
+    monkeypatch.setattr(sf, '_graphql', success)
+    html = _client().get('/match/123456?source=stratz').get_data(as_text=True)
+    assert 'Для некоторых событий порядок недоступен' in html
+    assert 'Пик · Dire' not in html and 'Пик · Radiant' not in html
