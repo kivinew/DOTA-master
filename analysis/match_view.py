@@ -67,12 +67,15 @@ def _metric_display(value):
 
 
 def _prepare_scoreboard_metrics(teams):
-    """Средние по всем доступным игрокам матча, включая текущего игрока.
+    """Средние отдельно для каждой команды, включая сравниваемого игрока.
 
     Дублирующиеся слоты исключаются из выборки. Нет сравнения по одному игроку;
     отсутствующие, нечисловые и недопустимые значения не становятся нулями.
     """
-    rows = teams[0] + teams[1]
+    return {team_id: _prepare_team_metrics(rows) for team_id, rows in teams.items()}
+
+
+def _prepare_team_metrics(rows):
     slot_counts = Counter(row["player_slot"] for row in rows)
     unique_rows = [row for row in rows if slot_counts[row["player_slot"]] == 1]
     averages = {}
@@ -95,7 +98,7 @@ def _prepare_scoreboard_metrics(teams):
                 diff = value - avg["value"]
                 metric["direction"] = "equal" if math.isclose(diff, 0, abs_tol=1e-9) else ("above" if diff > 0 else "below")
                 metric["position"] = round(max(0, min(200, 100 + (diff / avg["scale"] * 100 if avg["scale"] else 0))), 2)
-                metric["description"] = (f"{label}: {_metric_display(value)}; среднее по матчу: {avg['display']} "
+                metric["description"] = (f"{label}: {_metric_display(value)}; среднее по команде: {avg['display']} "
                                          f"(игроков: {avg['count']}); разница: {diff:+.2f}")
             elif valid:
                 metric["description"] = f"{label}: {_metric_display(value)}; недостаточно данных для сравнения"

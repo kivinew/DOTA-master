@@ -26,8 +26,8 @@
         {% if metric.position is not none %}<span class="score-metric-track" aria-hidden="true"><progress value="{{ metric.position }}" max="200"></progress></span>{% endif %}
     </span>
 {% endmacro %}
-{% macro average(key) %}
-    {% set avg = view.scoreboard_averages[key] %}<span class="score-average" title="{{ avg.label }}: среднее по доступным игрокам; n={{ avg.count }}">{{ avg.display }} <small>n={{ avg.count }}</small></span>
+{% macro average(team_id, side, key) %}
+    {% set avg = view.scoreboard_averages[team_id][key] %}<span class="score-average" title="{{ avg.label }}: среднее команды {{ side }} по доступным игрокам; n={{ avg.count }}">{{ avg.display }} <small>n={{ avg.count }}</small></span>
 {% endmacro %}
 
 {% block content %}
@@ -77,11 +77,12 @@
 
 <section class="dota-section" aria-label="Составы и статистика игроков">
     <div class="dota-section-title">Составы и статистика игроков</div>
-    <p class="score-metric-legend">Среднее по всем доступным игрокам матча (включая вас). <span class="score-legend-above">↑ выше</span> · <span class="score-legend-below">↓ ниже</span> · = на среднем; черта в центре — среднее; шкала ограничена диапазоном среднего ± его модуль. При нулевом среднем используется наибольшее абсолютное значение. Это не оценка качества игры: роли и контекст различаются. При наведении на показатель — значение, среднее и число игроков; для сравнения нужно не менее двух значений.</p>
+    <p class="score-metric-legend">Среднее отдельно по доступным игрокам каждой команды, включая сравниваемого игрока. <span class="score-legend-above">↑ выше</span> · <span class="score-legend-below">↓ ниже</span> · = на среднем; черта в центре — среднее; шкала ограничена диапазоном среднего ± его модуль. При нулевом среднем используется наибольшее абсолютное значение. Это не оценка качества игры: роли и контекст различаются. При наведении на показатель — значение, среднее и число игроков; для сравнения нужно не менее двух значений.</p>
     <div class="stratz-table-scroll" role="region" aria-label="Прокрутка таблицы составов и статистики" tabindex="0"><table class="dota-table stratz-scoreboard">
-        <thead><tr><th scope="col">Герой / игрок</th><th>Ур.{{ average('level') }}</th><th>K / D / A <div class="score-average-group">{{ average('kills') }}{{ average('deaths') }}{{ average('assists') }}</div></th><th>KDA{{ average('kda') }}</th><th>GPM{{ average('gold_per_min') }}</th><th>XPM{{ average('xp_per_min') }}</th><th>LH / DN <div class="score-average-group">{{ average('last_hits') }}{{ average('denies') }}</div></th><th>Ценность{{ average('net_worth') }}</th><th>Урон героям{{ average('hero_damage') }}</th><th>Урон башням{{ average('tower_damage') }}</th><th>Лечение{{ average('hero_healing') }}</th><th>IMP{{ average('imp') }}</th><th>Предметы</th></tr></thead>
+        <thead><tr><th scope="col">Герой / игрок</th><th>Ур.</th><th>K / D / A</th><th>KDA</th><th>GPM</th><th>XPM</th><th>LH / DN</th><th>Ценность</th><th>Урон героям</th><th>Урон башням</th><th>Лечение</th><th>IMP</th><th>Предметы</th></tr></thead>
         {% for team_id, side in [(0, 'Radiant'), (1, 'Dire')] %}
         <tbody aria-label="{{ side }}"><tr class="stratz-team-heading"><th colspan="13" scope="rowgroup">{{ side }}</th></tr>
+        <tr class="score-team-average"><th scope="row">Среднее {{ side }}</th><td>{{ average(team_id, side, 'level') }}</td><td><div class="score-average-group">{{ average(team_id, side, 'kills') }}{{ average(team_id, side, 'deaths') }}{{ average(team_id, side, 'assists') }}</div></td><td>{{ average(team_id, side, 'kda') }}</td><td>{{ average(team_id, side, 'gold_per_min') }}</td><td>{{ average(team_id, side, 'xp_per_min') }}</td><td><div class="score-average-group">{{ average(team_id, side, 'last_hits') }}{{ average(team_id, side, 'denies') }}</div></td><td>{{ average(team_id, side, 'net_worth') }}</td><td>{{ average(team_id, side, 'hero_damage') }}</td><td>{{ average(team_id, side, 'tower_damage') }}</td><td>{{ average(team_id, side, 'hero_healing') }}</td><td>{{ average(team_id, side, 'imp') }}</td><td>—</td></tr>
         {% for p in view.teams[team_id] %}
         <tr{% if p.is_ours %} class="stratz-scoreboard-you"{% endif %}>
             <td><div class="hero-cell"><span class="item-tooltip hero-tooltip" data-tooltip="{{ hero_tooltip(p.name) }}" tabindex="0" role="img" aria-label="{{ p.name }}"><img src="{{ hero_img_url(p.name) }}" class="hero-thumb" alt="{{ p.name }}" loading="lazy"></span><div class="stratz-scoreboard-identity"><span class="stratz-scoreboard-hero" title="{{ p.name }}">{{ p.name }}</span>{% if p.get('personaname') %}<span class="stratz-scoreboard-player" tabindex="0" title="{{ p.personaname }}" data-tooltip="{{ p.personaname }}" aria-label="Игрок: {{ p.personaname }}">{{ p.personaname }}</span>{% else %}<span class="stratz-scoreboard-player">—</span>{% endif %}{% if p.is_ours %}<span class="stratz-scoreboard-you-label">Вы</span>{% endif %}</div></div></td>

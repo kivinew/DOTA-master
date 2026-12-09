@@ -299,7 +299,7 @@
 .match-source-notice { margin-top: 1rem; }
 .match-source-partial { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 0 0 1rem; }
 
-/* Match metrics: centre marker is the arithmetic mean of available players. */
+/* Match metrics: centre marker is the mean of available players in the same team. */
 .score-metric-legend { margin: 0 0 .8rem; color: var(--dota-text-muted); font-size: .76rem; line-height: 1.5; }
 .score-legend-above, .score-metric.is-above .score-metric-value { color: #56c6d7; }
 .score-legend-below, .score-metric.is-below .score-metric-value { color: #e9aa75; }
@@ -323,3 +323,7 @@
 .score-metric-track progress::-moz-progress-bar { background: var(--dota-text-muted); }
 .score-metric.is-above progress::-moz-progress-bar { background: #56c6d7; }
 .score-metric.is-below progress::-moz-progress-bar { background: #e9aa75; }
+
+.dota-table.stratz-scoreboard .score-team-average th,
+.dota-table.stratz-scoreboard .score-team-average td { background: var(--dota-bg-card); color: var(--dota-text-muted); font-size: .7rem; }
+.dota-table.stratz-scoreboard .score-team-average th { text-transform: none; letter-spacing: 0; font-weight: 600; }

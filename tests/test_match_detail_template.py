@@ -102,18 +102,23 @@ def test_compact_lineup_keeps_full_names_accessible_and_escapes_them():
     assert 'colspan="13"' in lineup and 'colspan="14"' not in lineup
 
 
-def test_scoreboard_displays_each_metric_and_explains_match_average():
+def test_scoreboard_displays_separate_team_averages():
     player = {'player_slot': 0, 'hero_id': 56, 'kills': 4, 'deaths': 2, 'assists': 6,
               'last_hits': 100, 'denies': 10, 'imp': -10}
-    enemy = {'player_slot': 128, 'hero_id': 2, 'kills': 8, 'deaths': 4, 'assists': 12,
-             'last_hits': 200, 'denies': 20, 'imp': 10}
-    html = _render_overview([player, enemy])
+    ally = {'player_slot': 1, 'hero_id': 3, 'kills': 8, 'deaths': 4, 'assists': 12,
+            'last_hits': 200, 'denies': 20, 'imp': 10}
+    enemy = {'player_slot': 128, 'hero_id': 2, 'kills': 20, 'deaths': 5, 'imp': 10}
+    enemy_ally = {'player_slot': 129, 'hero_id': 4, 'kills': 40, 'deaths': 7, 'imp': 30}
+    html = _render_overview([player, ally, enemy, enemy_ally])
     lineup = html.split('aria-label="Составы и статистика игроков"', 1)[1].split('</section>', 1)[0]
-    assert 'Среднее по всем доступным игрокам матча' in lineup
+    assert 'Среднее отдельно по доступным игрокам каждой команды' in lineup
     assert 'роли и контекст различаются' in lineup
-    assert 'Убийства: 4; среднее по матчу: 6 (игроков: 2); разница: -2.00' in lineup
-    assert 'Смерти: 2; среднее по матчу: 3' in lineup
-    assert 'IMP: -10; среднее по матчу: 0' in lineup
+    assert '<th scope="row">Среднее Radiant</th>' in lineup
+    assert '<th scope="row">Среднее Dire</th>' in lineup
+    assert 'Убийства: 4; среднее по команде: 6 (игроков: 2); разница: -2.00' in lineup
+    assert 'Убийства: 20; среднее по команде: 30 (игроков: 2); разница: -10.00' in lineup
+    assert 'Смерти: 2; среднее по команде: 3' in lineup
+    assert 'IMP: -10; среднее по команде: 0' in lineup
     assert 'Уровень: данные недоступны' in lineup
     assert 'class="score-metric-track"' in lineup and 'max="200"' in lineup
-    assert 'Урон героям: среднее по доступным игрокам; n=0' in lineup
+    assert 'Урон героям: среднее команды Radiant по доступным игрокам; n=0' in lineup
