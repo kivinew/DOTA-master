@@ -73,3 +73,43 @@ def test_draft_without_order_or_team_is_not_invented():
         {'is_pick': True, 'hero_id': 45}]}, player, str)
     assert view['draft'][0]['order'] is None
     assert view['draft'][0]['is_radiant'] is None
+
+
+def test_scoreboard_compares_all_metrics_to_available_players_on_both_teams():
+    from analysis.match_view import SCOREBOARD_METRICS
+    common = {'level': 20, 'kills': 4, 'deaths': 2, 'assists': 6, 'gold_per_min': 400,
+              'xp_per_min': 500, 'last_hits': 100, 'denies': 10, 'net_worth': 10000,
+              'hero_damage': 10000, 'tower_damage': 1000, 'hero_healing': 0, 'imp': -10}
+    players = [{'player_slot': 0, 'hero_id': 1, **common},
+               {'player_slot': 128, 'hero_id': 2, **{k: v * 2 for k, v in common.items()}}]
+    view = prepare_match_view({'players': players}, players[0], str)
+    avg = view['scoreboard_averages']
+    one, two = view['teams'][0][0], view['teams'][1][0]
+    assert set(one['metrics']) == {key for key, _ in SCOREBOARD_METRICS}
+    assert avg['kills']['value'] == 6 and avg['kills']['count'] == 2
+    assert one['metrics']['kills']['direction'] == 'below'
+    assert two['metrics']['kills']['direction'] == 'above'
+    assert one['metrics']['kda']['direction'] == 'equal'
+    assert one['metrics']['hero_healing']['position'] == 100  # mean zero, no division
+    assert one['metrics']['imp']['direction'] == 'above'  # negative IMP is valid
+    assert 'игроков: 2' in one['metrics']['kills']['description']
+    assert 'разница: -2.00' in one['metrics']['kills']['description']
+
+
+def test_scoreboard_excludes_missing_invalid_and_duplicate_values():
+    players = [{'player_slot': 0, 'hero_id': 1, 'kills': 1, 'imp': 1},
+               {'player_slot': 1, 'hero_id': 1, 'kills': None, 'imp': -1},
+               {'player_slot': 2, 'hero_id': 1, 'kills': -1, 'imp': float('inf')},
+               {'player_slot': 128, 'hero_id': 1, 'kills': True},
+               {'player_slot': 129, 'hero_id': 1, 'kills': 100},
+               {'player_slot': 129, 'hero_id': 1, 'kills': 200}]
+    view = prepare_match_view({'players': players}, players[0], str)
+    avg = view['scoreboard_averages']
+    assert avg['kills']['count'] == 1 and avg['kills']['value'] is None
+    assert view['teams'][0][0]['metrics']['kills']['position'] is None
+    assert view['teams'][0][1]['metrics']['kills']['value'] is None
+    assert view['teams'][0][2]['metrics']['kills']['value'] is None
+    assert view['teams'][1][0]['metrics']['kills']['value'] is None
+    assert avg['imp']['value'] == 0 and avg['imp']['count'] == 2
+    assert view['teams'][0][0]['metrics']['imp']['position'] == 200
+    assert view['teams'][0][1]['metrics']['imp']['position'] == 0

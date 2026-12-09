@@ -100,3 +100,20 @@ def test_compact_lineup_keeps_full_names_accessible_and_escapes_them():
     assert f'aria-label="Игрок: {escaped}"' in lineup
     assert 'tabindex="0"' in lineup and 'Нейтральный предмет:' in lineup
     assert 'colspan="13"' in lineup and 'colspan="14"' not in lineup
+
+
+def test_scoreboard_displays_each_metric_and_explains_match_average():
+    player = {'player_slot': 0, 'hero_id': 56, 'kills': 4, 'deaths': 2, 'assists': 6,
+              'last_hits': 100, 'denies': 10, 'imp': -10}
+    enemy = {'player_slot': 128, 'hero_id': 2, 'kills': 8, 'deaths': 4, 'assists': 12,
+             'last_hits': 200, 'denies': 20, 'imp': 10}
+    html = _render_overview([player, enemy])
+    lineup = html.split('aria-label="Составы и статистика игроков"', 1)[1].split('</section>', 1)[0]
+    assert 'Среднее по всем доступным игрокам матча' in lineup
+    assert 'роли и контекст различаются' in lineup
+    assert 'Убийства: 4; среднее по матчу: 6 (игроков: 2); разница: -2.00' in lineup
+    assert 'Смерти: 2; среднее по матчу: 3' in lineup
+    assert 'IMP: -10; среднее по матчу: 0' in lineup
+    assert 'Уровень: данные недоступны' in lineup
+    assert 'class="score-metric-track"' in lineup and 'max="200"' in lineup
+    assert 'Урон героям: среднее по доступным игрокам; n=0' in lineup

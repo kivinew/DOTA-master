@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Подготовка отображения подробного матча без вымышленных значений."""
 import math
+from collections import Counter
 
 from .icons import get_ability_description
 from .talents import is_talent
@@ -43,6 +44,67 @@ def calculate_contribution(players, player):
     return result
 
 
+# Метрики в таблице: для IMP допустимы отрицательные значения.
+SCOREBOARD_METRICS = (
+    ("level", "Уровень"), ("kills", "Убийства"), ("deaths", "Смерти"),
+    ("assists", "Помощи"), ("kda", "KDA"), ("gold_per_min", "GPM"),
+    ("xp_per_min", "XPM"), ("last_hits", "Ластхиты"), ("denies", "Денаи"),
+    ("net_worth", "Ценность"), ("hero_damage", "Урон героям"),
+    ("tower_damage", "Урон башням"), ("hero_healing", "Лечение"), ("imp", "IMP"),
+)
+
+
+def _metric_number(value, key):
+    return _number(value) and (key == "imp" or value >= 0)
+
+
+def _metric_display(value):
+    # Достаточно точности, чтобы небольшое ненулевое среднее не стало нулём.
+    if isinstance(value, int):
+        return str(value)
+    digits = 6 if 0 < abs(value) < 0.01 else 2
+    return f"{value:.{digits}f}".rstrip("0").rstrip(".")
+
+
+def _prepare_scoreboard_metrics(teams):
+    """Средние по всем доступным игрокам матча, включая текущего игрока.
+
+    Дублирующиеся слоты исключаются из выборки. Нет сравнения по одному игроку;
+    отсутствующие, нечисловые и недопустимые значения не становятся нулями.
+    """
+    rows = teams[0] + teams[1]
+    slot_counts = Counter(row["player_slot"] for row in rows)
+    unique_rows = [row for row in rows if slot_counts[row["player_slot"]] == 1]
+    averages = {}
+    for key, label in SCOREBOARD_METRICS:
+        values = [row[key] for row in unique_rows if _metric_number(row.get(key), key)]
+        mean = sum(values) / len(values) if len(values) >= 2 else None
+        # При среднем 0 (возможно для IMP) берём диапазон из доступных значений.
+        scale = abs(mean) if mean is not None and mean != 0 else max((abs(v) for v in values), default=0)
+        averages[key] = {"label": label, "value": mean, "display": _metric_display(mean) if mean is not None else "—",
+                         "count": len(values), "scale": scale}
+    for row in rows:
+        row["metrics"] = {}
+        for key, label in SCOREBOARD_METRICS:
+            avg = averages[key]
+            value = row.get(key)
+            valid = _metric_number(value, key)
+            comparable = valid and avg["value"] is not None and slot_counts[row["player_slot"]] == 1
+            metric = {"label": label, "value": value if valid else None, "direction": None, "position": None}
+            if comparable:
+                diff = value - avg["value"]
+                metric["direction"] = "equal" if math.isclose(diff, 0, abs_tol=1e-9) else ("above" if diff > 0 else "below")
+                metric["position"] = round(max(0, min(200, 100 + (diff / avg["scale"] * 100 if avg["scale"] else 0))), 2)
+                metric["description"] = (f"{label}: {_metric_display(value)}; среднее по матчу: {avg['display']} "
+                                         f"(игроков: {avg['count']}); разница: {diff:+.2f}")
+            elif valid:
+                metric["description"] = f"{label}: {_metric_display(value)}; недостаточно данных для сравнения"
+            else:
+                metric["description"] = f"{label}: данные недоступны"
+            row["metrics"][key] = metric
+    return averages
+
+
 def prepare_match_view(details, player, hero_name):
     teams = {0: [], 1: []}
     for raw in details.get("players") or []:
@@ -57,7 +119,7 @@ def prepare_match_view(details, player, hero_name):
         # Older callers might provide normalized items without the marker.
         row["items_available"] = row.get("items_available", any(row.get(f"item_{i}") is not None for i in range(6)))
         k, d, a = (row.get(key) for key in ("kills", "deaths", "assists"))
-        row["kda"] = round((k + a) / max(d, 1), 1) if all(_number(v) for v in (k, d, a)) else None
+        row["kda"] = round((k + a) / max(d, 1), 1) if all(_number(v) and v >= 0 for v in (k, d, a)) else None
         row["abilities"] = []
         for aid in row.get("ability_upgrades_arr") or []:
             if not isinstance(aid, int) or is_talent(aid):
@@ -69,6 +131,7 @@ def prepare_match_view(details, player, hero_name):
     for team in teams.values():
         team.sort(key=lambda p: p["player_slot"])
 
+    scoreboard_averages = _prepare_scoreboard_metrics(teams)
     slot = player.get("player_slot")
     our_team = 0 if slot in range(5) else 1 if slot in range(128, 133) else None
     teammates = [p for p in teams[our_team] if not p["is_ours"]] if our_team is not None else []
@@ -138,4 +201,4 @@ def prepare_match_view(details, player, hero_name):
     draft.sort(key=lambda p: (not isinstance(p.get("order"), int), p.get("order") if isinstance(p.get("order"), int) else 0))
     return {"teams": teams, "comparison": comparison, "contribution": contribution,
             "counters": counters, "tips": tips, "our_team": our_team, "draft": draft,
-            "rates": rates, "mvp": mvp}
+            "rates": rates, "mvp": mvp, "scoreboard_averages": scoreboard_averages}

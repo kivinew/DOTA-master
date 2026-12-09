@@ -20,6 +20,16 @@
     {% else %}<span class="muted fs-xs">Предметы недоступны</span>{% endif %}
 {% endmacro %}
 
+{% macro metric(metric) %}
+    <span class="score-metric{% if metric.direction %} is-{{ metric.direction }}{% endif %}" title="{{ metric.description }}" data-tooltip="{{ metric.description }}" tabindex="0" aria-label="{{ metric.description }}" role="img">
+        <span class="score-metric-value">{{ metric.value if metric.value is not none else '—' }}{% if metric.direction == 'above' %}<span aria-hidden="true">↑</span>{% elif metric.direction == 'below' %}<span aria-hidden="true">↓</span>{% elif metric.direction == 'equal' %}<span aria-hidden="true">=</span>{% endif %}</span>
+        {% if metric.position is not none %}<span class="score-metric-track" aria-hidden="true"><progress value="{{ metric.position }}" max="200"></progress></span>{% endif %}
+    </span>
+{% endmacro %}
+{% macro average(key) %}
+    {% set avg = view.scoreboard_averages[key] %}<span class="score-average" title="{{ avg.label }}: среднее по доступным игрокам; n={{ avg.count }}">{{ avg.display }} <small>n={{ avg.count }}</small></span>
+{% endmacro %}
+
 {% block content %}
 <a href="/games" class="back-btn">← Матчи</a>
 <div class="match-score-header">
@@ -67,14 +77,19 @@
 
 <section class="dota-section" aria-label="Составы и статистика игроков">
     <div class="dota-section-title">Составы и статистика игроков</div>
+    <p class="score-metric-legend">Среднее по всем доступным игрокам матча (включая вас). <span class="score-legend-above">↑ выше</span> · <span class="score-legend-below">↓ ниже</span> · = на среднем; черта в центре — среднее; шкала ограничена диапазоном среднего ± его модуль. При нулевом среднем используется наибольшее абсолютное значение. Это не оценка качества игры: роли и контекст различаются. При наведении на показатель — значение, среднее и число игроков; для сравнения нужно не менее двух значений.</p>
     <div class="stratz-table-scroll" role="region" aria-label="Прокрутка таблицы составов и статистики" tabindex="0"><table class="dota-table stratz-scoreboard">
-        <thead><tr><th scope="col">Герой / игрок</th><th>Ур.</th><th>K / D / A</th><th>KDA</th><th>GPM</th><th>XPM</th><th>LH / DN</th><th>Ценность</th><th>Урон героям</th><th>Урон башням</th><th>Лечение</th><th>IMP</th><th>Предметы</th></tr></thead>
+        <thead><tr><th scope="col">Герой / игрок</th><th>Ур.{{ average('level') }}</th><th>K / D / A <div class="score-average-group">{{ average('kills') }}{{ average('deaths') }}{{ average('assists') }}</div></th><th>KDA{{ average('kda') }}</th><th>GPM{{ average('gold_per_min') }}</th><th>XPM{{ average('xp_per_min') }}</th><th>LH / DN <div class="score-average-group">{{ average('last_hits') }}{{ average('denies') }}</div></th><th>Ценность{{ average('net_worth') }}</th><th>Урон героям{{ average('hero_damage') }}</th><th>Урон башням{{ average('tower_damage') }}</th><th>Лечение{{ average('hero_healing') }}</th><th>IMP{{ average('imp') }}</th><th>Предметы</th></tr></thead>
         {% for team_id, side in [(0, 'Radiant'), (1, 'Dire')] %}
         <tbody aria-label="{{ side }}"><tr class="stratz-team-heading"><th colspan="13" scope="rowgroup">{{ side }}</th></tr>
         {% for p in view.teams[team_id] %}
         <tr{% if p.is_ours %} class="stratz-scoreboard-you"{% endif %}>
             <td><div class="hero-cell"><span class="item-tooltip hero-tooltip" data-tooltip="{{ hero_tooltip(p.name) }}" tabindex="0" role="img" aria-label="{{ p.name }}"><img src="{{ hero_img_url(p.name) }}" class="hero-thumb" alt="{{ p.name }}" loading="lazy"></span><div class="stratz-scoreboard-identity"><span class="stratz-scoreboard-hero" title="{{ p.name }}">{{ p.name }}</span>{% if p.get('personaname') %}<span class="stratz-scoreboard-player" tabindex="0" title="{{ p.personaname }}" data-tooltip="{{ p.personaname }}" aria-label="Игрок: {{ p.personaname }}">{{ p.personaname }}</span>{% else %}<span class="stratz-scoreboard-player">—</span>{% endif %}{% if p.is_ours %}<span class="stratz-scoreboard-you-label">Вы</span>{% endif %}</div></div></td>
-            <td>{{ p.get('level') if p.get('level') is not none else '—' }}</td><td>{{ p.get('kills') if p.get('kills') is not none else '—' }} / {{ p.get('deaths') if p.get('deaths') is not none else '—' }} / {{ p.get('assists') if p.get('assists') is not none else '—' }}</td><td>{{ p.kda if p.kda is not none else '—' }}</td><td>{{ p.get('gold_per_min') if p.get('gold_per_min') is not none else '—' }}</td><td>{{ p.get('xp_per_min') if p.get('xp_per_min') is not none else '—' }}</td><td>{{ p.get('last_hits') if p.get('last_hits') is not none else '—' }} / {{ p.get('denies') if p.get('denies') is not none else '—' }}</td><td>{{ p.get('net_worth') if p.get('net_worth') is not none else '—' }}</td><td>{{ p.get('hero_damage') if p.get('hero_damage') is not none else '—' }}</td><td>{{ p.get('tower_damage') if p.get('tower_damage') is not none else '—' }}</td><td>{{ p.get('hero_healing') if p.get('hero_healing') is not none else '—' }}</td><td>{{ p.get('imp') if p.get('imp') is not none else '—' }}</td><td>{{ inventory(p) }}</td>
+            <td>{{ metric(p.metrics.level) }}</td>
+            <td><div class="score-metric-group">{{ metric(p.metrics.kills) }}{{ metric(p.metrics.deaths) }}{{ metric(p.metrics.assists) }}</div></td>
+            <td>{{ metric(p.metrics.kda) }}</td><td>{{ metric(p.metrics.gold_per_min) }}</td><td>{{ metric(p.metrics.xp_per_min) }}</td>
+            <td><div class="score-metric-group">{{ metric(p.metrics.last_hits) }}{{ metric(p.metrics.denies) }}</div></td>
+            <td>{{ metric(p.metrics.net_worth) }}</td><td>{{ metric(p.metrics.hero_damage) }}</td><td>{{ metric(p.metrics.tower_damage) }}</td><td>{{ metric(p.metrics.hero_healing) }}</td><td>{{ metric(p.metrics.imp) }}</td><td>{{ inventory(p) }}</td>
         </tr>
         {% else %}<tr><td colspan="13" class="muted">Состав недоступен.</td></tr>{% endfor %}</tbody>
         {% endfor %}
