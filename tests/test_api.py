@@ -61,23 +61,25 @@ def test_match_page_survives_null_players_and_picks_bans(monkeypatch):
     monkeypatch.setattr(stats_engine, "get_games", lambda: [])
     monkeypatch.setattr(macro_analyzer, "analyze_match", lambda *a, **k: {"hero_name": "Pugna"})
     monkeypatch.setattr(webapp, "render_template", lambda template, **context: webapp.jsonify({
-        "picks_bans": context["picks_bans"],
+        "draft": context["view"]["draft"],
+        "teams": context["view"]["teams"],
     }))
 
-    # picks_bans=null: страница грузится, драфт собирается из players.
+    # picks_bans=null: страница грузится, состав доступен без выдуманного драфта.
     details = {"players": [{"account_id": webapp.ACCOUNT_ID, "player_slot": 0, "hero_id": 45}],
                "picks_bans": None}
     monkeypatch.setattr(macro_analyzer, "get_match_details", lambda match_id: details)
     response = _client().get("/match/9098079575")
     assert response.status_code == 200
-    assert [p["hero_id"] for p in response.json["picks_bans"]] == [45]
+    assert response.json["draft"] == []
+    assert [p["hero_id"] for p in response.json["teams"]["0"]] == [45]
 
     # players=null: роут нормализует в список, вместо TypeError — пустой драфт.
     details_null = {"players": None, "picks_bans": None}
     monkeypatch.setattr(macro_analyzer, "get_match_details", lambda match_id: details_null)
     response = _client().get("/match/9098079576")
     assert response.status_code == 200
-    assert response.json["picks_bans"] == []
+    assert response.json["draft"] == []
 
 
 @pytest.mark.parametrize(("enemy_hero_id", "expected_counter"), [(2, None), (1, "Anti-Mage")])
@@ -92,17 +94,15 @@ def test_match_counterpick_must_be_on_enemy_roster(monkeypatch, enemy_hero_id, e
     monkeypatch.setattr(macro_analyzer, "get_match_details", lambda match_id: details)
     monkeypatch.setattr(macro_analyzer, "analyze_match", lambda *args, **kwargs: {"hero_name": "Pugna"})
     monkeypatch.setattr(webapp, "render_template", lambda template, **context: webapp.jsonify({
-        "counter_list": context["counter_list"], "primary": context["primary"]
+        "counter_list": context["view"]["counters"]
     }))
 
     response = _client().get("/match/9098079575")
     assert response.status_code == 200
     if expected_counter:
         assert response.json["counter_list"] == [expected_counter]
-        assert response.json["primary"] == expected_counter
     else:
         assert response.json["counter_list"] == []
-        assert response.json["primary"] is None
 
 
 def test_games_and_errors_pages_are_reachable():
@@ -626,7 +626,7 @@ def test_stratz_incomplete_fields_are_not_zero_or_reported_as_empty_items(monkey
     assert 'Предметы недоступны' in html and 'Пустой слот' not in html
     assert 'Порядок пиков и баны недоступны' in html
     assert 'Данные о выборе талантов' in html and 'KDA 0' not in html
-    assert 'Сравнение с командой' not in html
+    assert 'Недостаточно данных для сравнения с союзниками' in html
     assert 'score-team-tag' not in html
 
 
@@ -890,3 +890,78 @@ def test_match_source_switcher_works_for_partial_and_unavailable_matches(monkeyp
     assert response.status_code == 503 and 'STRATZ_API_KEY' in html
     assert 'href="/match/123456?source=opendota"' in html
     assert 'href="https://stratz.com/matches/123456"' in html
+
+
+def test_match_switch_keeps_common_layout_and_player_content(monkeypatch):
+    from html.parser import HTMLParser
+    from analysis import macro_analyzer, stratz_fetcher
+
+    hero_ids = [56, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    players = []
+    for i, hero_id in enumerate(hero_ids):
+        players.append({'account_id': webapp.ACCOUNT_ID if i == 0 else 1000 + i,
+                        'player_slot': i if i < 5 else 128 + i - 5, 'hero_id': hero_id,
+                        'personaname': f'Player {i}', 'kills': 4 + i, 'deaths': 2, 'assists': 3,
+                        'gold_per_min': 500, 'xp_per_min': 600, 'last_hits': 100, 'denies': 5,
+                        'hero_damage': 8000, 'tower_damage': 1000, 'hero_healing': 0,
+                        'ability_upgrades_arr': [5260, 523] if i == 0 else [],
+                        **{f'item_{j}': (1 if j == 0 else 0) for j in range(6)}})
+    draft = [{'hero_id': 56, 'is_pick': True, 'team': 0, 'order': 0}]
+    monkeypatch.setattr(webapp, 'get_fetch_source', lambda: 'opendota')
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
+    monkeypatch.setattr(macro_analyzer, 'get_match_details', lambda mid: {
+        'match_id': mid, 'duration': 1200, 'radiant_win': True, 'radiant_score': 20,
+        'dire_score': 10, 'players': [dict(p) for p in players], 'picks_bans': [dict(p) for p in draft]})
+    monkeypatch.setattr(stratz_fetcher, 'get_match_details', lambda mid: {
+        'match_id': mid, 'duration': 1200, 'radiant_win': True, 'players': [dict(p) for p in players],
+        'picks_bans': [dict(p) for p in draft]})
+
+    class SectionTitles(HTMLParser):
+        def __init__(self):
+            super().__init__(); self.active = False; self.titles = []
+        def handle_starttag(self, tag, attrs):
+            self.active = 'dota-section-title' in dict(attrs).get('class', '').split()
+        def handle_data(self, data):
+            if self.active: self.titles.append(data.strip())
+        def handle_endtag(self, tag):
+            if tag == 'div': self.active = False
+
+    client = _client()
+    pages = [client.get('/match/123456?source=' + source).get_data(as_text=True)
+             for source in ('opendota', 'stratz')]
+    sections = []
+    for html in pages:
+        parser = SectionTitles(); parser.feed(html); sections.append(parser.titles)
+        assert '<main class="container container--match-wide">' in html
+        assert 'aria-label="Составы и статистика игроков"' in html
+        assert html.count('class="hero-cell"') == 10 and html.count('class="stratz-inventory"') == 10
+        assert html.count('data-ability-id="5260"') == 1 and 'data-ability-id="523"' not in html
+        assert 'Дерево талантов героя' in html and 'is-selected' in html
+        assert 'Player 0' in html and 'Player 9' in html and 'Пик · Radiant' in html
+        assert 'Сравнение с MVP' in html and 'Показатели в минуту' in html
+        assert '20.0%' in html and 'Твой вклад в команду' in html
+    assert sections[0] == sections[1]
+    assert 'title="Счёт недоступен">—' in pages[1]
+    assert '>20</span>' in pages[0] and '>10</span>' in pages[0]
+
+
+def test_shared_match_layout_handles_missing_details_without_inventing_values(monkeypatch):
+    from analysis import macro_analyzer, stratz_fetcher
+
+    def make_match(mid):
+        return {'match_id': mid, 'players': [{'account_id': webapp.ACCOUNT_ID,
+                'player_slot': 0, 'hero_id': 56}], 'picks_bans': []}
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
+    monkeypatch.setattr(webapp, 'get_fetch_source', lambda: 'opendota')
+    monkeypatch.setattr(macro_analyzer, 'get_match_details', make_match)
+    monkeypatch.setattr(macro_analyzer, 'analyze_match', lambda *a, **kw: {'hero_id': 56})
+    monkeypatch.setattr(stratz_fetcher, 'get_match_details', make_match)
+    for source in ('opendota', 'stratz'):
+        response = _client().get('/match/123456?source=' + source)
+        assert response.status_code == 200
+        html = response.get_data(as_text=True)
+        assert 'Составы и статистика игроков' in html
+        assert 'Порядок пиков и баны недоступны' in html
+        assert 'Предметы недоступны' in html and 'Состав соперников недоступен' in html
+        assert 'Недостаточно данных для расчёта MVP' in html
+        assert 'score-team-tag' not in html and 'title="Счёт недоступен">—' in html

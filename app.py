@@ -141,8 +141,6 @@ from analysis.stats_engine import (
 )
 from analysis.hero_strategies import (
     hero_strategies_report,
-    get_counter_heroes,
-    get_primary_counter,
 )
 from analysis.config import ACCOUNT_ID
 from analysis.auto_update import (
@@ -861,7 +859,7 @@ def _stratz_match_page(match_id, local_match, requested_source):
     from analysis.stratz_fetcher import get_match_details
     from analysis.macro_analyzer import _hero_name
     from analysis.talents import build_talent_tree
-    from analysis.match_view import prepare_stratz_view
+    from analysis.match_view import prepare_match_view
     from datetime import datetime, timedelta, timezone
 
     details = get_match_details(match_id)
@@ -883,10 +881,10 @@ def _stratz_match_page(match_id, local_match, requested_source):
     match_date = ""
     if details.get("start_time"):
         match_date = datetime.fromtimestamp(details["start_time"], timezone(timedelta(hours=7))).strftime("%Y-%m-%d %H:%M")
-    return render_template("match_stratz.html", match=details, player=player,
+    return render_template("match_overview.html", match=details, player=player,
                            requested_source=requested_source, actual_source="stratz",
                            hero_name=_hero_name, match_date=match_date,
-                           view=prepare_stratz_view(details, player, _hero_name),
+                           view=prepare_match_view(details, player, _hero_name),
                            talent_tree=build_talent_tree(player.get("hero_id"), player.get("ability_upgrades_arr")))
 
 
@@ -918,16 +916,9 @@ def match_detail_page(match_id):
             d["players"] = []
         if not isinstance(d.get("picks_bans"), list):
             d["picks_bans"] = []
-    # Co-op vs. AI и другие неполные матчи: меньше 10 игроков и нет picks_bans.
-    # Шапку, драфт и контрпик показываем иначе, чтобы не выдавать их за обычный матч.
     match_players = (d or {}).get("players") or []
-    match_lobby = (d or {}).get("lobby_type")
-    match_human = (d or {}).get("human_players")
-    match_is_coop = bool(
-        match_lobby == 12
-        or (match_human is not None and 0 < match_human < 10)
-        or len(match_players) < 10
-    )
+    # Сохраняем события драфта отдельно от анализа игрока.
+    draft_events = [dict(p) for p in (d or {}).get("picks_bans", []) if isinstance(p, dict)]
     player_slot = None
     
     # Наш игрок в матче: сначала ищем по account_id, затем по hero_id из локальной БД
@@ -998,181 +989,25 @@ def match_detail_page(match_id):
         return render_template("match_unavailable.html", match_id=match_id,
                                requested_source=source, message=message), status
 
-    # Определить сторону игрока (0=Radiant, 1=Dire).
-    our_team = None
-    if d:
-        for pl in d.get("players", []):
-            if pl.get("account_id") == ACCOUNT_ID:
-                slot = pl.get("player_slot", -1)
-                our_team = 1 if slot >= 128 else 0
-                break
-    if our_team is None:
-        inferred_slot = player_slot
-        if inferred_slot is None and local_match:
-            inferred_slot = local_match.get("player_slot")
-        try:
-            if inferred_slot is not None:
-                our_team = 1 if int(inferred_slot) >= 128 else 0
-        except (TypeError, ValueError):
-            pass
-    if our_team is None and d and local_match and local_match.get("result") in ("win", "loss"):
-        # В старых записях мог сохраниться только результат и radiant_win.
-        if d.get("radiant_win") is not None:
-            our_team = 0 if ((local_match["result"] == "win") == bool(d["radiant_win"]) ) else 1
-
-    picks_bans = d.get("picks_bans", []) if d else []
-
-    # Показываем контрпики только если соответствующий герой действительно есть
-    # среди соперников этой игры. Не подставляем общий counter из базы вне матча.
-    player_hero_name = analysis.get("hero_name", "")
-    known_counters = {str(hero).casefold() for hero in get_counter_heroes(player_hero_name)}
-    enemy_team = 1 - our_team if our_team is not None else None
-    enemy_hero_names = []
-    if d and enemy_team is not None:
-        for pl in d.get("players", []):
-            slot = pl.get("player_slot", -1)
-            team = 0 if 0 <= slot <= 4 else 1 if 128 <= slot <= 132 else None
-            if team == enemy_team and pl.get("hero_id"):
-                enemy_hero_names.append(_hero_name(pl["hero_id"]))
-        for pick in picks_bans:
-            if pick.get("is_pick") and pick.get("team") == enemy_team:
-                hero_id = pick.get("hero_id")
-                if hero_id:
-                    enemy_hero_names.append(pick.get("hero_name") or _hero_name(hero_id))
-
-    _enemy_counters = list(dict.fromkeys(
-        name for name in enemy_hero_names if name and name.casefold() in known_counters
-    ))
-    preferred_counter = get_primary_counter(player_hero_name)
-    _primary_counter = next(
-        (name for name in _enemy_counters if name.casefold() == str(preferred_counter).casefold()),
-        _enemy_counters[0] if _enemy_counters else None,
-    )
-
-    # Построить маппинг hero_id -> player data из players
-    hero_to_player = {}
-    if d:
-        for pl in d.get("players", []):
-            hero_id = pl.get("hero_id")
-            if hero_id is not None:
-                hero_to_player[hero_id] = pl
-
-    # Функция для определения позиции (1-5) из player_slot
-    def slot_to_position(slot):
-        if slot is None:
-            return None
-        if 0 <= slot <= 4:
-            return slot + 1  # Radiant: 0->1, 1->2, 2->3, 3->4, 4->5
-        if 128 <= slot <= 132:
-            return slot - 127  # Dire: 128->1, 129->2, 130->3, 131->4, 132->5
-        return None
-
-    # Функция извлечения айтемов из данных игрока
-    def extract_items(pl):
-        regular_items = []
-        for i in range(6):
-            item_id = pl.get(f"item_{i}", 0)
-            if item_id:
-                regular_items.append(item_id)
-        neutral = pl.get("item_neutral", 0)
-        neutrals = []
-        if neutral:
-            neutrals.append(neutral)
-        return {
-            "items": regular_items,
-            "neutrals": neutrals,
-        }
-
-    # Если picks_bans пустой (не Captain's Mode) — заполняем из players
-    if d and not picks_bans:
-        for pl in d.get("players", []):
-            hero_id = pl.get("hero_id")
-            slot = pl.get("player_slot", -1)
-            team = 0 if 0 <= slot <= 4 else 1 if 128 <= slot <= 132 else -1
-            if team >= 0 and hero_id:
-                            picks_bans.append({
-                                "team": team,
-                                "is_pick": True,
-                                "hero_id": hero_id,
-                                "player_slot": slot,
-                                "position": slot_to_position(slot),
-                                "hero_items": extract_items(pl),
-                                "kills": pl.get("kills"),
-                                "deaths": pl.get("deaths"),
-                                "assists": pl.get("assists"),
-                            })
-    # Дополнить picks_bans героями из players (если API вернул не все)
-    elif d and picks_bans:
-        existing_picks = {(p.get("team"), p.get("hero_id")) for p in picks_bans if p.get("is_pick")}
-        for pl in d.get("players", []):
-            hero_id = pl.get("hero_id")
-            slot = pl.get("player_slot", -1)
-            team = 0 if 0 <= slot <= 4 else 1 if 128 <= slot <= 132 else -1
-            if team >= 0 and (team, hero_id) not in existing_picks:
-                            picks_bans.append({
-                                "team": team,
-                                "is_pick": True,
-                                "hero_id": hero_id,
-                                "player_slot": slot,
-                                "position": slot_to_position(slot),
-                                "hero_items": extract_items(pl),
-                                "kills": pl.get("kills"),
-                                "deaths": pl.get("deaths"),
-                                "assists": pl.get("assists"),
-                            })
-        # Добавить position и items к существующим пикам
-        for p in picks_bans:
-                    hero_id = p.get("hero_id")
-                    if hero_id in hero_to_player:
-                        pl = hero_to_player[hero_id]
-                        if "position" not in p:
-                            p["player_slot"] = pl.get("player_slot")
-                            p["position"] = slot_to_position(pl.get("player_slot"))
-                        if "hero_items" not in p:
-                            p["hero_items"] = extract_items(pl)
-                        if "kills" not in p:
-                            p["kills"] = pl.get("kills")
-                        if "deaths" not in p:
-                            p["deaths"] = pl.get("deaths")
-                        if "assists" not in p:
-                            p["assists"] = pl.get("assists")
-
-    for p in picks_bans:
-        p["hero_name"] = _hero_name(p.get("hero_id", 0))
-        p["level"] = hero_to_player.get(p.get("hero_id"), {}).get("level", 0)
-        # Убедиться что position есть для всех
-        hero_id = p.get("hero_id")
-        if "position" not in p and hero_id in hero_to_player:
-            p["player_slot"] = hero_to_player[hero_id].get("player_slot")
-            p["position"] = slot_to_position(hero_to_player[hero_id].get("player_slot"))
-        if "hero_items" not in p and hero_id in hero_to_player:
-            p["hero_items"] = extract_items(hero_to_player[hero_id])
-
-    # Мета-строка шапки матча (в стиле STRATZ): режим и дата из локальной БД.
-    game_mode = None
-    match_date = ""
-    if local_match:
-        game_mode = local_match.get("game_mode")
-        match_date = str(local_match.get("date") or "")
-    from analysis.match_view import calculate_contribution
+    match_date = str(local_match.get("date") or "") if local_match else ""
     contribution_player = next((p for p in match_players if p.get("account_id") == ACCOUNT_ID), None)
     if contribution_player is None and player_slot is not None:
         contribution_player = next((p for p in match_players if p.get("player_slot") == player_slot), None)
-    contribution = calculate_contribution(match_players, contribution_player)
+    if contribution_player is None:
+        contribution_player = {"hero_id": analysis.get("hero_id"), "player_slot": player_slot}
+    from analysis.match_view import prepare_match_view
+    view_details = dict(d or {}, match_id=match_id, picks_bans=draft_events)
+    if view_details.get("game_mode") is None and local_match:
+        view_details["game_mode"] = local_match.get("game_mode")
+    view = prepare_match_view(view_details, contribution_player, _hero_name)
+    # Рекомендации о недостающих предметах возможны только при полном инвентаре.
+    contribution_player["items_available_for_notes"] = all(
+        contribution_player.get(f"item_{i}") is not None for i in range(6))
     return render_template(
-        "match_detail.html",
-        match=analysis,
-        requested_source=source,
-        actual_source="opendota",
-        contribution=contribution,
-        picks_bans=picks_bans,
-        our_team=our_team,
-        counter_list=_enemy_counters,
-        primary=_primary_counter,
-        account_id=DEFAULT_ACCOUNT_ID,
-        game_mode=game_mode,
-        match_date=match_date,
-        match_is_coop=match_is_coop,
+        "match_overview.html", match=view_details, player=contribution_player,
+        requested_source=source, actual_source="opendota", hero_name=_hero_name,
+        view=view, talent_tree=analysis.get("talent_tree"), match_date=match_date,
+        opendota_analysis=analysis,
     )
 
 

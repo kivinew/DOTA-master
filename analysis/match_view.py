@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 """Подготовка отображения подробного матча без вымышленных значений."""
+import math
+
 from .icons import get_ability_description
 from .talents import is_talent
 from .hero_strategies import get_counter_heroes
@@ -7,7 +9,7 @@ from .macro_analyzer import BENCHMARKS
 
 
 def _number(value):
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
 # Доля при равном распределении показателя между пятью игроками.
@@ -41,15 +43,19 @@ def calculate_contribution(players, player):
     return result
 
 
-def prepare_stratz_view(details, player, hero_name):
+def prepare_match_view(details, player, hero_name):
     teams = {0: [], 1: []}
     for raw in details.get("players") or []:
+        if not isinstance(raw, dict) or not isinstance(raw.get("player_slot"), int):
+            continue
+        if raw["player_slot"] not in tuple(range(5)) + tuple(range(128, 133)):
+            continue
         row = dict(raw)
         row["name"] = hero_name(row.get("hero_id") or 0)
         row["is_ours"] = raw is player
         row["items"] = [row.get(f"item_{i}") for i in range(6)]
         # Older callers might provide normalized items without the marker.
-        row["items_available"] = row.get("items_available", any(f"item_{i}" in row for i in range(6)))
+        row["items_available"] = row.get("items_available", any(row.get(f"item_{i}") is not None for i in range(6)))
         k, d, a = (row.get(key) for key in ("kills", "deaths", "assists"))
         row["kda"] = round((k + a) / max(d, 1), 1) if all(_number(v) for v in (k, d, a)) else None
         row["abilities"] = []
@@ -63,8 +69,9 @@ def prepare_stratz_view(details, player, hero_name):
     for team in teams.values():
         team.sort(key=lambda p: p["player_slot"])
 
-    our_team = 0 if player.get("player_slot", 0) < 128 else 1
-    teammates = [p for p in teams[our_team] if not p["is_ours"]]
+    slot = player.get("player_slot")
+    our_team = 0 if slot in range(5) else 1 if slot in range(128, 133) else None
+    teammates = [p for p in teams[our_team] if not p["is_ours"]] if our_team is not None else []
     comparison = []
     for label, key in (("GPM", "gold_per_min"), ("XPM", "xp_per_min"),
                        ("Убийства", "kills"), ("Смерти", "deaths"),
@@ -76,7 +83,7 @@ def prepare_stratz_view(details, player, hero_name):
             comparison.append({"label": label, "value": value, "average": avg,
                                "difference": round(value - avg, 1), "count": len(values)})
     contribution = calculate_contribution(details.get("players") or [], player)
-    enemy_names = {p["name"].casefold(): p["name"] for p in teams[1 - our_team]}
+    enemy_names = {p["name"].casefold(): p["name"] for p in teams[1 - our_team]} if our_team is not None else {}
     own_name = hero_name(player.get("hero_id") or 0)
     counters = [enemy_names[n.casefold()] for n in get_counter_heroes(own_name)
                 if n.casefold() in enemy_names]
@@ -87,7 +94,46 @@ def prepare_stratz_view(details, player, hero_name):
         tips.append("XPM ниже ориентира: следите за получением опыта на линии и в командных боях.")
     if _number(player.get("deaths")) and player["deaths"] >= BENCHMARKS["deaths"]["warn"]:
         tips.append("Много смертей: перед дракой проверяйте обзор карты и позицию соперников.")
+    duration = details.get("duration")
+    rates = []
+    if _number(duration) and duration > 0:
+        for label, key in (("DPM · урон по героям в минуту", "hero_damage"),
+                           ("Ластхиты в минуту", "last_hits")):
+            if _number(player.get(key)) and player[key] >= 0:
+                rates.append({"label": label, "value": round(player[key] * 60 / duration, 2)})
+
+    # Эвристика MVP применима только при достоверных данных всех десяти игроков.
+    participants = teams[0] + teams[1]
+    required = ("kills", "deaths", "assists", "gold_per_min", "xp_per_min", "hero_damage")
+    mvp = None
+    if (len(participants) == 10 and {p["player_slot"] for p in participants} == set(range(5)) | set(range(128, 133))
+            and details.get("radiant_win") is not None
+            and all(all(_number(p.get(k)) and p[k] >= 0 for k in required) for p in participants)):
+        def score(p):
+            win = (p["player_slot"] < 128) == bool(details["radiant_win"])
+            return (p["kills"] + p["assists"]) / max(p["deaths"], 1) * 3 + p["gold_per_min"] / 100 + p["hero_damage"] / 1000 + (10 if win else 0)
+        best = max(participants, key=score)
+        own = next((p for p in participants if p["is_ours"]), None)
+        if own:
+            rows = []
+            for label, key in (("KDA", "kda"), ("Убийства", "kills"), ("Смерти", "deaths"),
+                               ("Помощи", "assists"), ("GPM", "gold_per_min"), ("XPM", "xp_per_min")):
+                rows.append({"label": label, "you": own[key], "best": best[key],
+                             "difference": round((best[key] - own[key]) if key == "deaths" else (own[key] - best[key]), 1)})
+            mvp = {"name": best.get("personaname") or best["name"], "hero": best["name"], "rows": rows}
+    draft = []
     for pick in details.get("picks_bans") or []:
-        pick["hero_name"] = hero_name(pick.get("hero_id") or 0)
+        if not isinstance(pick, dict) or pick.get("is_pick") not in (True, False, 0, 1):
+            continue
+        hero_id = pick.get("hero_id")
+        if not hero_id:
+            continue
+        entry = dict(pick)
+        entry["hero_name"] = hero_name(hero_id)
+        if entry.get("is_radiant") is None and entry.get("team") in (0, 1):
+            entry["is_radiant"] = entry["team"] == 0
+        draft.append(entry)
+    draft.sort(key=lambda p: (not isinstance(p.get("order"), int), p.get("order") if isinstance(p.get("order"), int) else 0))
     return {"teams": teams, "comparison": comparison, "contribution": contribution,
-            "counters": counters, "tips": tips, "our_team": our_team}
+            "counters": counters, "tips": tips, "our_team": our_team, "draft": draft,
+            "rates": rates, "mvp": mvp}

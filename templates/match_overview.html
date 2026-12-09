@@ -9,6 +9,7 @@
         {% if item %}
         {% set title = hero_item_name(item) %}
         <span class="item-tooltip" data-tooltip="{{ item_tooltip(title) }}" tabindex="0" role="img" aria-label="{{ title }}"><img class="draft-item-img" src="{{ item_img_url(item) }}" alt="{{ title }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';"></span>
+        {% elif item is none %}<span class="stratz-item-empty" aria-label="Данные о слоте недоступны"></span>
         {% else %}<span class="stratz-item-empty" aria-label="Пустой слот"></span>{% endif %}
         {% endfor %}
         {% if p.item_neutral %}
@@ -23,33 +24,35 @@
 <a href="/games" class="back-btn">← Матчи</a>
 <div class="match-score-header">
     <div class="score-teams">
-        <div class="score-team radiant"><span class="score-team-name">Radiant</span>{% if match.radiant_win is not none %}<span class="score-team-tag {% if match.radiant_win %}won radiant-tag{% else %}lost{% endif %}">{{ 'Won' if match.radiant_win else 'Lost' }}</span>{% endif %}</div>
-        <div class="score-center"><span class="score-box" title="Счёт недоступен">—</span><span class="score-clock"><span>{% if match.duration %}{{ (match.duration // 60)|int }}:{{ '%02d'|format((match.duration % 60)|int) }}{% else %}—{% endif %}</span>{% if match_date %}<span class="score-date">{{ match_date }}</span>{% endif %}</span><span class="score-box" title="Счёт недоступен">—</span></div>
-        <div class="score-team dire"><span class="score-team-name">Dire</span>{% if match.radiant_win is not none %}<span class="score-team-tag {% if not match.radiant_win %}won dire-tag{% else %}lost{% endif %}">{{ 'Won' if not match.radiant_win else 'Lost' }}</span>{% endif %}</div>
+        <div class="score-team radiant"><span class="score-team-name">Radiant</span>{% if match.get('radiant_win') is not none %}<span class="score-team-tag {% if match.get('radiant_win') %}won radiant-tag{% else %}lost{% endif %}">{{ 'Won' if match.radiant_win else 'Lost' }}</span>{% endif %}</div>
+        <div class="score-center"><span class="score-box"{% if match.get('radiant_score') is none %} title="Счёт недоступен"{% endif %}>{{ match.get('radiant_score') if match.get('radiant_score') is not none else '—' }}</span><span class="score-clock"><span>{% if match.duration %}{{ (match.duration // 60)|int }}:{{ '%02d'|format((match.duration % 60)|int) }}{% else %}—{% endif %}</span>{% if match_date %}<span class="score-date">{{ match_date }}</span>{% endif %}</span><span class="score-box"{% if match.get('dire_score') is none %} title="Счёт недоступен"{% endif %}>{{ match.get('dire_score') if match.get('dire_score') is not none else '—' }}</span></div>
+        <div class="score-team dire"><span class="score-team-name">Dire</span>{% if match.get('radiant_win') is not none %}<span class="score-team-tag {% if not match.get('radiant_win') %}won dire-tag{% else %}lost{% endif %}">{{ 'Won' if not match.radiant_win else 'Lost' }}</span>{% endif %}</div>
     </div>
     <div class="score-sub">
         <img class="score-hero-img" src="{{ hero_img_url(hero_name(player.get('hero_id', 0)), 192) }}" alt="{{ hero_name(player.get('hero_id', 0)) }}">
         <span class="score-hero-name">{{ hero_name(player.get('hero_id', 0)) }}</span>
-        {% if player.get('win') is not none %}<span class="score-chip">{{ 'Победа' if player.win else 'Поражение' }}</span>{% endif %}
+        {% set victory = player.get('win') %}
+        {% if victory is none and match.get('radiant_win') is not none and player.get('player_slot') in [0, 1, 2, 3, 4, 128, 129, 130, 131, 132] %}{% set victory = (player.player_slot < 128) == match.radiant_win %}{% endif %}
+        {% if victory is not none %}<span class="score-chip">{{ 'Победа' if victory else 'Поражение' }}</span>{% endif %}
         {% set source_match_id = match.match_id %}
         {% include "_match_source.html" %}
         {% if match.game_mode is defined and match.game_mode is not none and match.game_mode|string not in ('', '0') %}<span class="score-chip">{{ game_mode_name(match.game_mode) }}</span>{% endif %}
+        {% set k = player.get('kills') %}{% set d = player.get('deaths') %}{% set a = player.get('assists') %}
+        <div class="match-kda-highlight" aria-label="Мой KDA"><span>МОЙ KDA</span><strong>{% if k is number and d is number and a is number %}{{ '%.1f'|format((k + a) / max(d, 1)) }}{% else %}—{% endif %}</strong><small>{{ k if k is not none else '—' }} / {{ d if d is not none else '—' }} / {{ a if a is not none else '—' }}</small></div>
     </div>
 </div>
 {% include "_match_source_notice.html" %}
 
-{% if view.counters %}
 <section class="dota-section counter-section"><div class="dota-section-title">Контрпик</div>
     <p class="muted fs-sm">Герои из состава соперника, отмеченные в справочнике как контрпики.</p>
-    <div class="counter-heroes">{% for name in view.counters %}<div class="counter-hero"><img src="{{ hero_img_url(name) }}" alt="" loading="lazy"><span>{{ name }}</span></div>{% endfor %}</div>
+    <div class="counter-heroes">{% for name in view.counters %}<div class="counter-hero"><img src="{{ hero_img_url(name) }}" alt="" loading="lazy"><span>{{ name }}</span></div>{% else %}<p class="muted">{% if view.our_team is none or not view.teams[1 - view.our_team] %}Состав соперников недоступен.{% else %}Контрпики среди доступных героев соперника не найдены.{% endif %}</p>{% endfor %}</div>
 </section>
-{% endif %}
 
 <section class="dota-section">
     <div class="dota-section-title">Драфт · пики и баны</div>
-    {% if match.picks_bans %}
+    {% if view.draft %}
     <div class="stratz-draft-events">
-        {% for pick in match.picks_bans %}
+        {% for pick in view.draft %}
         <div class="stratz-draft-event{% if not pick.is_pick %} is-ban{% endif %}" title="{{ pick.hero_name }} — {{ 'пик' if pick.is_pick else 'бан' }}">
             <img src="{{ hero_img_url(pick.hero_name) }}" alt="{{ pick.hero_name }}" loading="lazy">
             <span>{{ 'Пик' if pick.is_pick else 'Бан' }}{% if pick.is_radiant is not none %} · {{ 'Radiant' if pick.is_radiant else 'Dire' }}{% endif %}</span>
@@ -79,31 +82,46 @@
 
 <section class="dota-section">
     <div class="dota-section-title">Прокачка способностей</div>
-    <p class="muted fs-sm">История прокачки игроков, если её вернул Stratz. Таланты вашего героя показаны отдельно ниже.</p>
+    <p class="muted fs-sm">История прокачки игроков, если её вернул источник. Таланты вашего героя показаны отдельно ниже.</p>
     {% for team_id, side in [(0, 'Radiant'), (1, 'Dire')] %}
     <div class="stratz-build-team"><h3>{{ side }}</h3>
     {% for p in view.teams[team_id] %}
         <div class="stratz-build-row"><div class="stratz-build-hero"><img src="{{ hero_img_url(p.name) }}" alt="" loading="lazy"><span>{{ p.name }}{% if p.is_ours %} · вы{% endif %}</span></div>
-        <div class="stratz-build-skills">{% for ability in p.abilities %}<span class="item-tooltip" tabindex="0" role="img" aria-label="{{ ability.name }}" data-tooltip="{{ ability.name }}"><img src="{{ ability_img_url(ability.id) }}" alt="{{ ability.name }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';"></span>{% else %}<span class="muted fs-xs">Нет данных</span>{% endfor %}</div></div>
+        <div class="stratz-build-skills">{% for ability in p.abilities %}<span class="item-tooltip" tabindex="0" role="img" data-ability-id="{{ ability.id }}" aria-label="{{ ability.name }}" data-tooltip="{{ ability.name }}{% if get_ability_description(ability.id).desc %} — {{ get_ability_description(ability.id).desc }}{% endif %}"><img src="{{ ability_img_url(ability.id) }}" alt="{{ ability.name }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';"></span>{% else %}<span class="muted fs-xs">Нет данных</span>{% endfor %}</div></div>
     {% endfor %}</div>
     {% endfor %}
 </section>
 
 {% include "_talent_tree.html" %}
-{% if view.tips %}
 <section class="dota-section"><div class="dota-section-title">Рекомендации</div>
-    <div class="tip-box"><ul>{% for tip in view.tips %}<li>{{ tip }}</li>{% endfor %}</ul></div>
+    {% if view.tips %}<div class="tip-box"><ul>{% for tip in view.tips %}<li>{{ tip }}</li>{% endfor %}</ul></div>{% else %}<p class="muted">Рекомендации недоступны или не найдены.</p>{% endif %}
+    {% if opendota_analysis is defined and opendota_analysis %}
+    {% set skill_notes = opendota_analysis.get('skill_build', {}).get('notes', []) if player.get('ability_upgrades_arr') else [] %}
+    {% set item_notes = opendota_analysis.get('item_build', {}).get('notes', []) if player.get('items_available_for_notes') else [] %}
+    {% for label, notes in [('Прокачка', skill_notes), ('Предметы', item_notes)] %}
+    {% if notes %}<div class="tip-box mt-sm"><strong>{{ label }}:</strong><ul>{% for note in notes %}<li>{{ note }}</li>{% endfor %}</ul></div>{% endif %}
+    {% endfor %}{% endif %}
     <p class="muted fs-sm">Сравнение с ориентировочными показателями; не заменяет анализ конкретной роли и режима.</p>
 </section>
-{% endif %}
+<section class="dota-section"><div class="dota-section-title">Показатели в минуту</div>
+    {% if view.rates %}<div class="stats-grid">{% for row in view.rates %}<div class="stat-card"><div class="stat-label">{{ row.label }}</div><div class="stat-value">{{ row.value }}</div></div>{% endfor %}</div>
+    {% else %}<p class="muted">Нет данных для расчёта показателей в минуту.</p>{% endif %}
+</section>
+<section class="dota-section"><div class="dota-section-title">Сравнение с MVP</div>
+    {% if view.mvp %}<p class="muted fs-sm">Расчётная оценка MVP: {{ view.mvp.name }} ({{ view.mvp.hero }}). Для смертей положительная разница означает меньше смертей.</p>
+    <div class="stratz-table-scroll"><table class="dota-table"><thead><tr><th>Показатель</th><th>Вы</th><th>MVP</th><th>Разница</th></tr></thead><tbody>
+    {% for row in view.mvp.rows %}<tr><td>{{ row.label }}</td><td>{{ row.you }}</td><td>{{ row.best }}</td><td>{{ '%+.1f'|format(row.difference) }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="muted">Недостаточно данных для расчёта MVP и сравнения.</p>{% endif %}
+</section>
 {% set contribution_rows = view.contribution %}
 {% include "_contribution.html" %}
-{% if view.comparison %}
 <section class="dota-section"><div class="dota-section-title">Сравнение с командой</div>
+    {% if view.comparison %}
     <p class="muted fs-sm">Среднее среди союзников, для которых есть данные; вы в среднее не включены.</p>
     <table class="dota-table"><thead><tr><th>Показатель</th><th>Вы</th><th>Среднее союзников</th><th>Разница</th><th>Игроков</th></tr></thead><tbody>
     {% for row in view.comparison %}<tr><td>{{ row.label }}</td><td>{{ row.value }}</td><td>{{ row.average }}</td><td>{{ '%+.1f'|format(row.difference) }}</td><td>{{ row.count }}</td></tr>{% endfor %}
     </tbody></table>
+    {% else %}<p class="muted">Недостаточно данных для сравнения с союзниками.</p>{% endif %}
 </section>
-{% endif %}
 {% endblock %}
