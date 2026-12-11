@@ -1,0 +1,1499 @@
+{
+  "12422": {
+    "slug": "item_dark_carnival_souvenir_activator",
+    "name": "Souvenirs"
+  },
+  "12228": {
+    "slug": "item_dark_carnival_enchantment_paper",
+    "name": "Augment"
+  },
+  "12229": {
+    "slug": "item_dark_carnival_socket_tool_extract",
+    "name": "Augment Extractor"
+  },
+  "12230": {
+    "slug": "item_dark_carnival_socket_tool_upgrade",
+    "name": "Augment Upgrader"
+  },
+  "12231": {
+    "slug": "item_dark_carnival_socket_tool_duplicate",
+    "name": "Augment Duplicator"
+  },
+  "12232": {
+    "slug": "item_bag_of_gold"
+  },
+  "12233": {
+    "slug": "item_dark_carnival_goblins_greed_bag_of_gold"
+  },
+  "12235": {
+    "slug": "item_dark_carnival_kraken_shell_fish",
+    "name": "Fish"
+  },
+  "12236": {
+    "slug": "item_dark_carnival_xp_pickup"
+  },
+  "12237": {
+    "slug": "item_dark_carnival_gold_bag_pickup"
+  },
+  "12238": {
+    "slug": "item_dark_carnival_life_pickup"
+  },
+  "12239": {
+    "slug": "item_dark_carnival_attribute_tome_pickup"
+  },
+  "12240": {
+    "slug": "item_dark_carnival_health_potion"
+  },
+  "12241": {
+    "slug": "item_dark_carnival_mana_potion"
+  },
+  "12560": {
+    "slug": "item_dark_carnival_fragile_egg",
+    "name": "Fragile Egg",
+    "icon": true
+  },
+  "13165": {
+    "slug": "item_dark_carnival_unwavering_condition",
+    "icon": true
+  },
+  "12242": {
+    "slug": "item_dark_carnival_tome_of_aghanim"
+  },
+  "12243": {
+    "slug": "item_dark_carnival_scroll_of_aghanim"
+  },
+  "12244": {
+    "slug": "item_tombstone"
+  },
+  "12245": {
+    "slug": "item_dark_carnival_huge_stuffed_animal",
+    "icon": true
+  },
+  "12246": {
+    "slug": "item_dc_scurry_tome",
+    "name": "Scurry Tome"
+  },
+  "12247": {
+    "slug": "item_recipe_dc_mistwoods_striders"
+  },
+  "12248": {
+    "slug": "item_dc_mistwoods_striders",
+    "name": "Mistwoods Striders",
+    "icon": true
+  },
+  "12249": {
+    "slug": "item_recipe_dc_divine_regalia"
+  },
+  "12250": {
+    "slug": "item_dc_divine_regalia",
+    "name": "Divine Regalia",
+    "icon": true
+  },
+  "12251": {
+    "slug": "item_dc_divine_regalia_broken",
+    "name": "Disgraced Regalia"
+  },
+  "12252": {
+    "slug": "item_recipe_dc_stygian_desolator"
+  },
+  "12253": {
+    "slug": "item_dc_stygian_desolator",
+    "name": "Stygian Desolator",
+    "icon": true
+  },
+  "12254": {
+    "slug": "item_dc_press_the_attack_tome",
+    "name": "Press the Attack Tome"
+  },
+  "12255": {
+    "slug": "item_recipe_dc_pyrebrand"
+  },
+  "12256": {
+    "slug": "item_dc_pyrebrand",
+    "name": "Pyrebrand",
+    "icon": true
+  },
+  "12257": {
+    "slug": "item_dc_overwhelming_odds_tome",
+    "name": "Overwhelming Odds Tome"
+  },
+  "12258": {
+    "slug": "item_recipe_dc_bronze_legion_gauntlets"
+  },
+  "12259": {
+    "slug": "item_dc_bronze_legion_gauntlets",
+    "name": "Bronze Legion Gauntlets",
+    "icon": true
+  },
+  "12260": {
+    "slug": "item_dc_moment_of_courage_tome",
+    "name": "Moment of Courage Tome"
+  },
+  "12261": {
+    "slug": "item_recipe_dc_crusaders_sabatons"
+  },
+  "12262": {
+    "slug": "item_dc_crusaders_sabatons",
+    "name": "Crusader's Sabatons",
+    "icon": true
+  },
+  "12263": {
+    "slug": "item_recipe_dc_conjurers_catalyst"
+  },
+  "12264": {
+    "slug": "item_dc_conjurers_catalyst",
+    "name": "Conjurer's Catalyst",
+    "icon": true
+  },
+  "13181": {
+    "slug": "item_recipe_dc_trident"
+  },
+  "13244": {
+    "slug": "item_dc_trident",
+    "name": "Trident",
+    "icon": true
+  },
+  "12265": {
+    "slug": "item_dc_acorn_shot_tome",
+    "name": "Acorn Shot Tome"
+  },
+  "12266": {
+    "slug": "item_recipe_dc_bandits_arbalest"
+  },
+  "12267": {
+    "slug": "item_dc_bandits_arbalest",
+    "name": "Bandit's Arbalest",
+    "icon": true
+  },
+  "12268": {
+    "slug": "item_dc_sharpshooter_tome",
+    "name": "Sharpshooter Tome"
+  },
+  "12269": {
+    "slug": "item_recipe_dc_tomokan_ballista"
+  },
+  "12270": {
+    "slug": "item_dc_tomokan_ballista",
+    "name": "Tomo'kan Ballista",
+    "icon": true
+  },
+  "12271": {
+    "slug": "item_dc_bushwhack_tome",
+    "name": "Bushwhack Tome"
+  },
+  "12272": {
+    "slug": "item_recipe_dc_ironwood_tree"
+  },
+  "12273": {
+    "slug": "item_dc_ironwood_tree",
+    "name": "Ironwood Tree",
+    "icon": true
+  },
+  "12274": {
+    "slug": "item_dc_sticky_bomb_tome",
+    "name": "Sticky Bomb Tome"
+  },
+  "12275": {
+    "slug": "item_recipe_dc_cluster_bomb"
+  },
+  "12276": {
+    "slug": "item_dc_cluster_bomb",
+    "name": "Cluster Bomb",
+    "icon": true
+  },
+  "12277": {
+    "slug": "item_dc_reactive_tazer_tome",
+    "name": "Reactive Tazer Tome"
+  },
+  "12278": {
+    "slug": "item_recipe_dc_tesla_coil",
+    "name": "Tesla Coil Recipe"
+  },
+  "12279": {
+    "slug": "item_dc_tesla_coil",
+    "name": "Stasis Trap",
+    "icon": true
+  },
+  "12281": {
+    "slug": "item_recipe_dc_explosive_spring",
+    "name": "Explosive Spring Recipe"
+  },
+  "12282": {
+    "slug": "item_dc_explosive_spring",
+    "name": "Explosive Spring",
+    "icon": true
+  },
+  "12283": {
+    "slug": "item_dc_proximity_mine_tome",
+    "name": "Proximity Mine Tome"
+  },
+  "12284": {
+    "slug": "item_recipe_dc_demolitionists_boots",
+    "name": "Demolitionist's Boots Recipe"
+  },
+  "12285": {
+    "slug": "item_dc_demolitionists_boots",
+    "name": "Demolitionist's Boots",
+    "icon": true
+  },
+  "12286": {
+    "slug": "item_dc_revenants_tome",
+    "name": "Revenant's Tome",
+    "icon": true
+  },
+  "12287": {
+    "slug": "item_recipe_dc_ofrenda"
+  },
+  "12288": {
+    "slug": "item_dc_ofrenda",
+    "name": "Ofrenda",
+    "icon": true
+  },
+  "12289": {
+    "slug": "item_oblivions_locket",
+    "icon": true
+  },
+  "12290": {
+    "slug": "item_precious_egg",
+    "icon": true
+  },
+  "12291": {
+    "slug": "item_longclaws_amulet",
+    "icon": true
+  },
+  "12292": {
+    "slug": "item_bear_cloak",
+    "icon": true
+  },
+  "12293": {
+    "slug": "item_winter_embrace",
+    "icon": true
+  },
+  "12294": {
+    "slug": "item_creed_of_omniscience",
+    "icon": true
+  },
+  "12295": {
+    "slug": "item_paw_of_lucius",
+    "icon": true
+  },
+  "12296": {
+    "slug": "item_bogduggs_baldric",
+    "icon": true
+  },
+  "12297": {
+    "slug": "item_recipe_vampire_fangs",
+    "name": "Vampire Fangs Recipe"
+  },
+  "12298": {
+    "slug": "item_recipe_dc_paladin_sword",
+    "name": "Paladin Sword Recipe"
+  },
+  "12299": {
+    "slug": "item_dc_paladin_sword",
+    "name": "Paladin Sword",
+    "icon": true
+  },
+  "12300": {
+    "slug": "item_recipe_dc_fairy_trinket",
+    "name": "Fairy's Trinket Recipe"
+  },
+  "12301": {
+    "slug": "item_dc_fairy_trinket",
+    "name": "Fairy's Trinket",
+    "icon": true
+  },
+  "12302": {
+    "slug": "item_recipe_dc_quickening_charm",
+    "name": "Quickening Charm Recipe"
+  },
+  "12303": {
+    "slug": "item_dc_quickening_charm",
+    "name": "Quickening Charm",
+    "icon": true
+  },
+  "12304": {
+    "slug": "item_recipe_dc_spell_prism",
+    "name": "Spell Prism Recipe"
+  },
+  "12305": {
+    "slug": "item_dc_spell_prism",
+    "name": "Spell Prism",
+    "icon": true
+  },
+  "12306": {
+    "slug": "item_recipe_dc_timeless_relic",
+    "name": "Timeless Relic Recipe"
+  },
+  "12307": {
+    "slug": "item_dc_timeless_relic",
+    "name": "Timeless Relic",
+    "icon": true
+  },
+  "12308": {
+    "slug": "item_recipe_pelt_of_the_old_wolf",
+    "name": "Pelt of the Old Wolf Recipe"
+  },
+  "12309": {
+    "slug": "item_pelt_of_the_old_wolf",
+    "icon": true
+  },
+  "12310": {
+    "slug": "item_recipe_dc_elven_tunic",
+    "name": "Elven Tunic Recipe"
+  },
+  "12311": {
+    "slug": "item_dc_elven_tunic",
+    "name": "Elven Tunic",
+    "icon": true
+  },
+  "12312": {
+    "slug": "item_ice_dragon_maw",
+    "icon": true
+  },
+  "12313": {
+    "slug": "item_ambient_sorcery",
+    "icon": true
+  },
+  "12314": {
+    "slug": "item_sign_of_the_arachnid",
+    "icon": true
+  },
+  "12315": {
+    "slug": "item_preserved_skull",
+    "icon": true
+  },
+  "12316": {
+    "slug": "item_gravel_foot",
+    "icon": true
+  },
+  "12317": {
+    "slug": "item_bogduggs_cudgel",
+    "icon": true
+  },
+  "12318": {
+    "slug": "item_stony_coat",
+    "icon": true
+  },
+  "12319": {
+    "slug": "item_bogduggs_lucky_femur",
+    "icon": true
+  },
+  "12320": {
+    "slug": "item_stonework_pendant",
+    "icon": true
+  },
+  "12321": {
+    "slug": "item_recipe_watchers_gaze",
+    "name": "Recipe: Watcher's Gaze"
+  },
+  "12322": {
+    "slug": "item_watchers_gaze",
+    "name": "Watcher's Gaze",
+    "icon": true
+  },
+  "12323": {
+    "slug": "item_guardian_shell",
+    "icon": true
+  },
+  "12324": {
+    "slug": "item_recipe_wand_of_the_brine",
+    "name": "Recipe: Wand of the Brine"
+  },
+  "12325": {
+    "slug": "item_recipe_treads_of_ermacor",
+    "name": "Recipe: Treads of Ermacor"
+  },
+  "12326": {
+    "slug": "item_treads_of_ermacor",
+    "name": "Treads of Ermacor",
+    "icon": true
+  },
+  "12327": {
+    "slug": "item_recipe_dc_vambrace",
+    "name": "Recipe: Vambrace"
+  },
+  "12328": {
+    "slug": "item_dc_vambrace",
+    "name": "Vambrace",
+    "icon": true
+  },
+  "12329": {
+    "slug": "item_recipe_slippers_of_the_abyss",
+    "name": "Recipe: Slippers of the Abyss"
+  },
+  "12330": {
+    "slug": "item_slippers_of_the_abyss",
+    "name": "Slippers of the Abyss",
+    "icon": true
+  },
+  "12331": {
+    "slug": "item_glimmerdark_shield",
+    "icon": true
+  },
+  "12332": {
+    "slug": "item_carapace_of_qaldin",
+    "icon": true
+  },
+  "12333": {
+    "slug": "item_dc_ogre_seal_totem",
+    "name": "Ogre Seal Totem",
+    "icon": true
+  },
+  "12334": {
+    "slug": "item_recipe_necronomicon_4",
+    "name": "Recipe: Book of the Dead"
+  },
+  "12335": {
+    "slug": "item_necronomicon_4",
+    "name": "Book of the Dead",
+    "icon": true
+  },
+  "12336": {
+    "slug": "item_recipe_broom_handle",
+    "name": "Broom Handle Recipe"
+  },
+  "12337": {
+    "slug": "item_recipe_dc_imp_claw",
+    "name": "Imp Claw Recipe"
+  },
+  "12338": {
+    "slug": "item_dc_imp_claw",
+    "name": "Imp Claw",
+    "icon": true
+  },
+  "12339": {
+    "slug": "item_recipe_dc_penta_edged_sword",
+    "name": "Penta-Edged Sword Recipe"
+  },
+  "12340": {
+    "slug": "item_dc_penta_edged_sword",
+    "name": "Penta-Edged Sword",
+    "icon": true
+  },
+  "12341": {
+    "slug": "item_recipe_dc_trickster_cloak",
+    "name": "Trickster Cloak Recipe"
+  },
+  "12342": {
+    "slug": "item_dc_trickster_cloak",
+    "name": "Trickster Cloak",
+    "icon": true
+  },
+  "12343": {
+    "slug": "item_recipe_dc_havoc_hammer",
+    "name": "Havoc Hammer Recipe"
+  },
+  "12344": {
+    "slug": "item_dc_havoc_hammer",
+    "name": "Havoc Hammer",
+    "icon": true
+  },
+  "12345": {
+    "slug": "item_recipe_dc_keen_optic",
+    "name": "Keen Optic Recipe"
+  },
+  "12346": {
+    "slug": "item_dc_keen_optic",
+    "name": "Keen Optic",
+    "icon": true
+  },
+  "12347": {
+    "slug": "item_recipe_dc_telescope",
+    "name": "Telescope Recipe"
+  },
+  "12348": {
+    "slug": "item_dc_telescope",
+    "name": "Telescope",
+    "icon": true
+  },
+  "12349": {
+    "slug": "item_recipe_dc_grove_bow",
+    "name": "Grove Bow Recipe"
+  },
+  "12350": {
+    "slug": "item_dc_grove_bow",
+    "name": "Grove Bow",
+    "icon": true
+  },
+  "12351": {
+    "slug": "item_recipe_dc_enchanted_quiver",
+    "name": "Enchanted Quiver Recipe"
+  },
+  "12352": {
+    "slug": "item_dc_enchanted_quiver",
+    "name": "Enchanted Quiver",
+    "icon": true
+  },
+  "12353": {
+    "slug": "item_recipe_dc_ballista",
+    "name": "Ballista Recipe"
+  },
+  "12354": {
+    "slug": "item_dc_ballista",
+    "name": "Ballista",
+    "icon": true
+  },
+  "12355": {
+    "slug": "item_recipe_dc_giants_ring",
+    "name": "Giant's Ring Recipe"
+  },
+  "12356": {
+    "slug": "item_dc_giants_ring",
+    "name": "Giant's Ring",
+    "icon": true
+  },
+  "12641": {
+    "slug": "item_recipe_dc_minotaur_horn",
+    "name": "Minotaur Horn Recipe"
+  },
+  "12657": {
+    "slug": "item_dc_minotaur_horn",
+    "name": "Minotaur Horn",
+    "icon": true
+  },
+  "12658": {
+    "slug": "item_recipe_dc_force_boots",
+    "name": "Force Boots Recipe"
+  },
+  "12709": {
+    "slug": "item_dc_force_boots",
+    "name": "Force Boots",
+    "icon": true
+  },
+  "12840": {
+    "slug": "item_recipe_dc_tranquil_boots",
+    "name": "Tranquil Boots Recipe"
+  },
+  "12852": {
+    "slug": "item_dc_tranquil_boots",
+    "name": "Tranquil Boots",
+    "icon": true
+  },
+  "12853": {
+    "slug": "item_recipe_dc_boots_of_bearing",
+    "name": "Boots of Bearing Recipe"
+  },
+  "12854": {
+    "slug": "item_dc_boots_of_bearing",
+    "name": "Boots of Bearing",
+    "icon": true
+  },
+  "12717": {
+    "slug": "item_recipe_dc_khanda",
+    "name": "Khanda Recipe"
+  },
+  "12724": {
+    "slug": "item_dc_khanda",
+    "name": "Khanda",
+    "icon": true
+  },
+  "12752": {
+    "slug": "item_recipe_dc_princes_knife",
+    "name": "Prince's Knife Recipe"
+  },
+  "12761": {
+    "slug": "item_dc_princes_knife",
+    "name": "Prince's Knife",
+    "icon": true
+  },
+  "13403": {
+    "slug": "item_recipe_dc_devils_will",
+    "name": "Devil's Will Recipe"
+  },
+  "13404": {
+    "slug": "item_dc_devils_will",
+    "name": "Devil's Will",
+    "icon": true
+  },
+  "12358": {
+    "slug": "item_dark_carnival_relic_eldwurms_heart",
+    "name": "Slyrak's Heart",
+    "icon": true
+  },
+  "12359": {
+    "slug": "item_dark_carnival_relic_oyo_malt_draught",
+    "name": "Oyo Malt Draught",
+    "icon": true
+  },
+  "12360": {
+    "slug": "item_dark_carnival_relic_moon_glaive",
+    "name": "Nightsilver Glaive",
+    "icon": true
+  },
+  "12361": {
+    "slug": "item_dark_carnival_relic_strygwyrs_tooth",
+    "name": "Strygwyr's Tooth",
+    "icon": true
+  },
+  "12362": {
+    "slug": "item_dark_carnival_relic_tether",
+    "name": "Fundamental Threads",
+    "icon": true
+  },
+  "12363": {
+    "slug": "item_dark_carnival_relic_gummy_vitamin",
+    "name": "Gummy Vitamin",
+    "icon": true
+  },
+  "12364": {
+    "slug": "item_dark_carnival_relic_aggrons_lucky_tibia",
+    "name": "Aggron's Lucky Tibia",
+    "icon": true
+  },
+  "12365": {
+    "slug": "item_dark_carnival_relic_side_gunner",
+    "name": "Side Gunner",
+    "icon": true
+  },
+  "12366": {
+    "slug": "item_dark_carnival_relic_clasureme_cloak",
+    "name": "Claszureme Cloak",
+    "icon": true
+  },
+  "12367": {
+    "slug": "item_dark_carnival_relic_gorgons_gem",
+    "name": "Gorgon's Gem",
+    "icon": true
+  },
+  "12368": {
+    "slug": "item_dark_carnival_relic_spectral_prowlers",
+    "name": "Spectral Prowlers",
+    "icon": true
+  },
+  "12369": {
+    "slug": "item_dark_carnival_relic_stormcrafters_armor",
+    "name": "Stormcrafter's Armor",
+    "icon": true
+  },
+  "12370": {
+    "slug": "item_dark_carnival_relic_trample_hooves",
+    "name": "Trample Claws",
+    "icon": true
+  },
+  "12371": {
+    "slug": "item_dark_carnival_relic_gatling_core",
+    "name": "Gatling Core",
+    "icon": true
+  },
+  "12372": {
+    "slug": "item_dark_carnival_relic_monkeys_paw",
+    "name": "Monkey's Paw",
+    "icon": true
+  },
+  "12373": {
+    "slug": "item_dark_carnival_relic_chaotic_sacrifice",
+    "name": "Chaotic Sacrifice",
+    "icon": true
+  },
+  "12374": {
+    "slug": "item_dark_carnival_relic_goblins_greed",
+    "name": "Razzil's Midas Tonic",
+    "icon": true
+  },
+  "12375": {
+    "slug": "item_dark_carnival_relic_admirals_cutlass",
+    "name": "Admiral's Cutlass",
+    "icon": true
+  },
+  "12376": {
+    "slug": "item_dark_carnival_relic_wild_raptors",
+    "name": "Slom Whistle",
+    "icon": true
+  },
+  "12377": {
+    "slug": "item_dark_carnival_relic_holy_persuasion",
+    "name": "Aiushtha's Pendant",
+    "icon": true
+  },
+  "12378": {
+    "slug": "item_dark_carnival_relic_overload",
+    "name": "Lightning General's Hat",
+    "icon": true
+  },
+  "12380": {
+    "slug": "item_dark_carnival_relic_mark",
+    "name": "Shodo Tanto",
+    "icon": true
+  },
+  "12381": {
+    "slug": "item_dark_carnival_relic_healing_hammer",
+    "name": "Paragon's Hammer",
+    "icon": true
+  },
+  "12382": {
+    "slug": "item_dark_carnival_relic_tailwind",
+    "name": "Zaru'Kina Cape",
+    "icon": true
+  },
+  "12383": {
+    "slug": "item_dark_carnival_relic_kazurai_katana",
+    "name": "Flightless Tachi",
+    "icon": true
+  },
+  "12384": {
+    "slug": "item_dark_carnival_relic_frostbite_skull",
+    "name": "Frostburn Skull",
+    "icon": true
+  },
+  "12385": {
+    "slug": "item_dark_carnival_relic_veil_of_avernus",
+    "name": "Veil of Avernus",
+    "icon": true
+  },
+  "12386": {
+    "slug": "item_dark_carnival_relic_nishai_totem",
+    "name": "Nishai Totem",
+    "icon": true
+  },
+  "12387": {
+    "slug": "item_dark_carnival_relic_old_pebble",
+    "name": "Old Pebble",
+    "icon": true
+  },
+  "12388": {
+    "slug": "item_dark_carnival_relic_supernova",
+    "name": "Phoenix Ash",
+    "icon": true
+  },
+  "12389": {
+    "slug": "item_dark_carnival_relic_shopkeepers_favor",
+    "name": "Shopkeeper's Favor",
+    "icon": true
+  },
+  "12390": {
+    "slug": "item_dark_carnival_relic_dark_rift_scythe",
+    "name": "Aziyog Scythe",
+    "icon": true
+  },
+  "12391": {
+    "slug": "item_dark_carnival_relic_jaw_of_the_vile",
+    "name": "Jaw of the Vile",
+    "icon": true
+  },
+  "12392": {
+    "slug": "item_dark_carnival_relic_tag_team",
+    "name": "Snowball from Cobalt",
+    "icon": true
+  },
+  "12393": {
+    "slug": "item_dark_carnival_relic_purification",
+    "name": "Circlet of the Omniscience",
+    "icon": true
+  },
+  "12394": {
+    "slug": "item_dark_carnival_relic_arcane_bolt",
+    "name": "Staff of the Scion",
+    "icon": true
+  },
+  "12395": {
+    "slug": "item_dark_carnival_relic_lightning_hands",
+    "name": "Olympian Gauntlets",
+    "icon": true
+  },
+  "12396": {
+    "slug": "item_dark_carnival_relic_berserkers_blood",
+    "name": "Nothl Spear",
+    "icon": true
+  },
+  "12397": {
+    "slug": "item_dark_carnival_relic_blade_dance",
+    "name": "Yurnero's Katana",
+    "icon": true
+  },
+  "12398": {
+    "slug": "item_dark_carnival_relic_bone_guard",
+    "name": "Skeletal Grimoire",
+    "icon": true
+  },
+  "12399": {
+    "slug": "item_dark_carnival_relic_seed_repeater",
+    "name": "Seed Repeater",
+    "icon": true
+  },
+  "12400": {
+    "slug": "item_dark_carnival_relic_sea_legs",
+    "name": "Sea Legs",
+    "icon": true
+  },
+  "12401": {
+    "slug": "item_dark_carnival_relic_captains_wheel",
+    "name": "Captain's Wheel",
+    "icon": true
+  },
+  "12402": {
+    "slug": "item_dark_carnival_relic_claddish_cutlass",
+    "name": "Claddish Cutlass",
+    "icon": true
+  },
+  "12403": {
+    "slug": "item_dark_carnival_relic_tiny_boat",
+    "name": "Tiny Boat",
+    "icon": true
+  },
+  "12404": {
+    "slug": "item_dark_carnival_relic_bandits_net",
+    "name": "Bandit's Net",
+    "icon": true
+  },
+  "12405": {
+    "slug": "item_dark_carnival_relic_conifer_caltrops",
+    "name": "Conifer Caltrops",
+    "icon": true
+  },
+  "12406": {
+    "slug": "item_dark_carnival_relic_squirrel_scope",
+    "name": "Squirrel Scope",
+    "icon": true
+  },
+  "12407": {
+    "slug": "item_dark_carnival_relic_frosty_locket",
+    "name": "Frosty Locket",
+    "icon": true
+  },
+  "12408": {
+    "slug": "item_dark_carnival_relic_miniature_igloo",
+    "name": "Miniature Igloo",
+    "icon": true
+  },
+  "12409": {
+    "slug": "item_dark_carnival_relic_pyrebrand",
+    "name": "Pyrebrand",
+    "icon": true
+  },
+  "12410": {
+    "slug": "item_dark_carnival_relic_bronze_legion_emblem",
+    "name": "Bronze Legion Emblem",
+    "icon": true
+  },
+  "12411": {
+    "slug": "item_dark_carnival_relic_stonehall_gauntlet",
+    "name": "Stonehall Gauntlet",
+    "icon": true
+  },
+  "12412": {
+    "slug": "item_dark_carnival_relic_chilling_cane",
+    "name": "Chilling Cane",
+    "icon": true
+  },
+  "12413": {
+    "slug": "item_dark_carnival_relic_commanders_warhorn",
+    "name": "Commander's Warhorn",
+    "icon": true
+  },
+  "12414": {
+    "slug": "item_dark_carnival_relic_arctic_coat",
+    "name": "Arctic Coat",
+    "icon": true
+  },
+  "12415": {
+    "slug": "item_dark_carnival_relic_counter_helix",
+    "name": "Axe",
+    "icon": true
+  },
+  "12416": {
+    "slug": "item_dark_carnival_relic_sun_beam",
+    "name": "Bright Feather",
+    "icon": true
+  },
+  "12417": {
+    "slug": "item_dark_carnival_relic_caustic_finale",
+    "name": "King's Pincer",
+    "icon": true
+  },
+  "12418": {
+    "slug": "item_dark_carnival_relic_runic_infusion",
+    "name": "Rune Cache",
+    "icon": true
+  },
+  "12419": {
+    "slug": "item_dark_carnival_relic_curiosity",
+    "name": "Grand Magus Staff",
+    "icon": true
+  },
+  "12420": {
+    "slug": "item_dark_carnival_relic_kraken_shell",
+    "name": "Fishing Pole",
+    "icon": true
+  },
+  "12421": {
+    "slug": "item_dark_carnival_relic_bristleback",
+    "name": "Rigwarl's Backplate",
+    "icon": true
+  },
+  "12423": {
+    "slug": "item_dark_carnival_relic_proximity_mine",
+    "name": "Explosive Boots",
+    "icon": true
+  },
+  "12424": {
+    "slug": "item_dark_carnival_relic_deploy_turrets",
+    "name": "Keen Beacon",
+    "icon": true
+  },
+  "12425": {
+    "slug": "item_dark_carnival_relic_damathryx_belt",
+    "name": "Damathryx' Belt",
+    "icon": true
+  },
+  "12426": {
+    "slug": "item_dark_carnival_relic_quantum_knuckles",
+    "name": "Quantum Knuckles",
+    "icon": true
+  },
+  "12427": {
+    "slug": "item_dark_carnival_relic_ishkafels_kaleidoscope",
+    "name": "Ishkafel's Kaleidoscope",
+    "icon": true
+  },
+  "12428": {
+    "slug": "item_dark_carnival_relic_pocket_mirror",
+    "name": "Pocket Mirror",
+    "icon": true
+  },
+  "12429": {
+    "slug": "item_dark_carnival_relic_rocket_rig",
+    "name": "Rocket Rig",
+    "icon": true
+  },
+  "12430": {
+    "slug": "item_dark_carnival_relic_aviators_radio",
+    "name": "Aviator's Radio",
+    "icon": true
+  },
+  "12431": {
+    "slug": "item_dark_carnival_relic_napalm_array",
+    "name": "Napalm Array",
+    "icon": true
+  },
+  "12432": {
+    "slug": "item_dark_carnival_relic_wingmans_badge",
+    "name": "Wingman's Badge",
+    "icon": true
+  },
+  "12433": {
+    "slug": "item_dark_carnival_relic_dancing_dragon",
+    "name": "Dragon Wings",
+    "icon": true
+  },
+  "12434": {
+    "slug": "item_dark_carnival_relic_brightest_core",
+    "name": "Brightest Core",
+    "icon": true
+  },
+  "12435": {
+    "slug": "item_dark_carnival_relic_smoldering_soul",
+    "name": "Smoldering Soul",
+    "icon": true
+  },
+  "12436": {
+    "slug": "item_dark_carnival_relic_splintered_bolt",
+    "name": "Splintered Bolt",
+    "icon": true
+  },
+  "12438": {
+    "slug": "item_dark_carnival_relic_adepts_talon",
+    "name": "Adept's Talon",
+    "icon": true
+  },
+  "12439": {
+    "slug": "item_dark_carnival_relic_lifeline_chain",
+    "name": "Lifeline Chain",
+    "icon": true
+  },
+  "12440": {
+    "slug": "item_dark_carnival_relic_kraws_old_faithful",
+    "name": "Kraw's Old Faithful",
+    "icon": true
+  },
+  "12441": {
+    "slug": "item_dark_carnival_relic_resonant_uchigatana",
+    "name": "Resonant Uchigatana",
+    "icon": true
+  },
+  "12442": {
+    "slug": "item_dark_carnival_relic_shadowhawks_charm",
+    "name": "Shadowhawk's Charm",
+    "icon": true
+  },
+  "12443": {
+    "slug": "item_dark_carnival_relic_warped_saw",
+    "name": "Warped Saw",
+    "icon": true
+  },
+  "12444": {
+    "slug": "item_dark_carnival_relic_barbed_plate",
+    "name": "Barbed Plate",
+    "icon": true
+  },
+  "12437": {
+    "slug": "item_dark_carnival_relic_whirlwind_rig",
+    "name": "Whirlwind Rig",
+    "icon": true
+  },
+  "13054": {
+    "slug": "item_dark_carnival_relic_revenant_charm",
+    "name": "Revenant Charm",
+    "icon": true
+  },
+  "13056": {
+    "slug": "item_dark_carnival_relic_deadeye_flintlocks",
+    "name": "Deadeye Flintlocks",
+    "icon": true
+  },
+  "13058": {
+    "slug": "item_dark_carnival_relic_restless_round",
+    "name": "Restless Stage",
+    "icon": true
+  },
+  "13060": {
+    "slug": "item_dark_carnival_relic_veilwalkers_shroud",
+    "name": "Veilwalker's Shroud",
+    "icon": true
+  },
+  "13062": {
+    "slug": "item_dark_carnival_relic_medic_spring",
+    "name": "Medic Spring",
+    "icon": true
+  },
+  "13064": {
+    "slug": "item_dark_carnival_relic_spare_coil",
+    "name": "Spare Coil",
+    "icon": true
+  },
+  "13066": {
+    "slug": "item_dark_carnival_relic_cluster_charge",
+    "name": "Cluster Charge",
+    "icon": true
+  },
+  "13068": {
+    "slug": "item_dark_carnival_relic_bombastic_ordnance",
+    "name": "Bombastic Ordnance",
+    "icon": true
+  },
+  "13072": {
+    "slug": "item_dark_carnival_relic_drum_magazine",
+    "name": "Drum Magazine",
+    "icon": true
+  },
+  "13074": {
+    "slug": "item_dark_carnival_relic_sawed_off_barrel",
+    "name": "Sawed-off Barrel",
+    "icon": true
+  },
+  "13077": {
+    "slug": "item_dark_carnival_relic_training_scope",
+    "name": "Training Scope",
+    "icon": true
+  },
+  "13079": {
+    "slug": "item_dark_carnival_relic_flak_bombs",
+    "name": "Flak Bombs",
+    "icon": true
+  },
+  "13083": {
+    "slug": "item_dark_carnival_relic_spread_shooter",
+    "name": "Spread Shooter",
+    "icon": true
+  },
+  "13084": {
+    "slug": "item_dark_carnival_relic_sugarsnaps",
+    "name": "Sugarsnaps",
+    "icon": true
+  },
+  "13085": {
+    "slug": "item_dark_carnival_relic_autocannon",
+    "name": "Autocannon",
+    "icon": true
+  },
+  "13086": {
+    "slug": "item_dark_carnival_relic_dragon_shells",
+    "name": "Dragon Shells",
+    "icon": true
+  },
+  "13091": {
+    "slug": "item_dark_carnival_relic_dimensional_blade",
+    "name": "Dimensional Blade",
+    "icon": true
+  },
+  "13093": {
+    "slug": "item_dark_carnival_relic_rift_aid_kit",
+    "name": "Rift Aid Kit",
+    "icon": true
+  },
+  "13095": {
+    "slug": "item_dark_carnival_relic_reverberating_gloves",
+    "name": "Reverberating Gloves",
+    "icon": true
+  },
+  "13097": {
+    "slug": "item_dark_carnival_relic_aether_echoes",
+    "name": "Aether Echoes",
+    "icon": true
+  },
+  "13099": {
+    "slug": "item_dark_carnival_relic_bottomless_gullet",
+    "name": "Bottomless Gullet",
+    "icon": true
+  },
+  "13101": {
+    "slug": "item_dark_carnival_relic_frogling_flippers",
+    "name": "Frogling Flippers",
+    "icon": true
+  },
+  "13103": {
+    "slug": "item_dark_carnival_relic_swan_song_score",
+    "name": "Swan Song Score",
+    "icon": true
+  },
+  "13105": {
+    "slug": "item_dark_carnival_relic_stomping_metronome",
+    "name": "Stomping Metronome",
+    "icon": true
+  },
+  "12512": {
+    "slug": "item_dark_carnival_relic_starcallers_sight",
+    "name": "Starcaller's Sight",
+    "icon": true
+  },
+  "12692": {
+    "slug": "item_dark_carnival_relic_moonlit_fletching",
+    "name": "Moonlit Fletching",
+    "icon": true
+  },
+  "12693": {
+    "slug": "item_dark_carnival_relic_moonstrider_saddle",
+    "name": "Moonstrider Saddle",
+    "icon": true
+  },
+  "12694": {
+    "slug": "item_dark_carnival_relic_sunburst_quiver",
+    "name": "Sunburst Quiver",
+    "icon": true
+  },
+  "12841": {
+    "slug": "item_dark_carnival_relic_miasma_fang",
+    "name": "Miasma Fang",
+    "icon": true
+  },
+  "12842": {
+    "slug": "item_dark_carnival_relic_serpent_locket",
+    "name": "Serpent Locket",
+    "icon": true
+  },
+  "12843": {
+    "slug": "item_dark_carnival_relic_nesting_urn",
+    "name": "Nesting Urn",
+    "icon": true
+  },
+  "12844": {
+    "slug": "item_dark_carnival_relic_spiteblood_gland",
+    "name": "Spiteblood Gland",
+    "icon": true
+  },
+  "13114": {
+    "slug": "item_dark_carnival_relic_trick_hatchets",
+    "name": "Trick Hatchets",
+    "icon": true
+  },
+  "13115": {
+    "slug": "item_dark_carnival_relic_berserkers_kit",
+    "name": "Berserker's Kit",
+    "icon": true
+  },
+  "13116": {
+    "slug": "item_dark_carnival_relic_rage_band",
+    "name": "Rage Band",
+    "icon": true
+  },
+  "13120": {
+    "slug": "item_dark_carnival_relic_hypnotic_salts",
+    "name": "Hypnotic Salts",
+    "icon": true
+  },
+  "13122": {
+    "slug": "item_dark_carnival_relic_raging_rotor",
+    "name": "Raging Rotor",
+    "icon": true
+  },
+  "13019": {
+    "slug": "item_dark_carnival_relic_red_mist_war_drum",
+    "name": "Bloody Banner",
+    "icon": true
+  },
+  "13020": {
+    "slug": "item_dark_carnival_relic_executioners_whetstone",
+    "name": "Executioner's Whetstone",
+    "icon": true
+  },
+  "13033": {
+    "slug": "item_dark_carnival_relic_bloody_stew",
+    "name": "Bloody Stew",
+    "icon": true
+  },
+  "12513": {
+    "slug": "item_dark_carnival_relic_fatal_bonds",
+    "name": "Ultimyr Hellchains",
+    "icon": true
+  },
+  "12859": {
+    "slug": "item_dark_carnival_relic_wisp_spirits",
+    "name": "Ball of Light",
+    "icon": true
+  },
+  "12861": {
+    "slug": "item_dark_carnival_relic_juxtapose",
+    "name": "Azwraith's Spear",
+    "icon": true
+  },
+  "12868": {
+    "slug": "item_dark_carnival_relic_riftshadow_crystal",
+    "name": "Riftshadow Crystal",
+    "icon": true
+  },
+  "12869": {
+    "slug": "item_dark_carnival_relic_unicycle",
+    "name": "Unicycle",
+    "icon": true
+  },
+  "13154": {
+    "slug": "item_dark_carnival_relic_shukuchi",
+    "name": "Loomkeeper's Chausses",
+    "icon": true
+  },
+  "13178": {
+    "slug": "item_dark_carnival_relic_whirling_death",
+    "name": "Rizzrak's Saw",
+    "icon": true
+  },
+  "13014": {
+    "slug": "item_dark_carnival_relic_healing_ward",
+    "name": "Calming Mask",
+    "icon": true
+  },
+  "13015": {
+    "slug": "item_dark_carnival_relic_shadow_wave",
+    "name": "Shadow Priest's Chasuble",
+    "icon": true
+  },
+  "13016": {
+    "slug": "item_dark_carnival_relic_death_ward",
+    "name": "Voodoo Staff",
+    "icon": true
+  },
+  "13017": {
+    "slug": "item_dark_carnival_relic_froglings",
+    "name": "Frogling Bell",
+    "icon": true
+  },
+  "13018": {
+    "slug": "item_dark_carnival_relic_fire_remnant",
+    "name": "Xin's Flame",
+    "icon": true
+  },
+  "13127": {
+    "slug": "item_dark_carnival_relic_porters_gauntlets",
+    "name": "Porter's Gauntlets",
+    "icon": true
+  },
+  "13128": {
+    "slug": "item_dark_carnival_relic_springstep_boots",
+    "name": "Springstep Boots",
+    "icon": true
+  },
+  "13129": {
+    "slug": "item_dark_carnival_relic_royal_escort_sash",
+    "name": "Royal Escort Sash",
+    "icon": true
+  },
+  "13174": {
+    "slug": "item_dark_carnival_relic_tempest_wraps",
+    "name": "Tempest Wraps",
+    "icon": true
+  },
+  "12105": {
+    "slug": "item_dark_carnival_relic_flux_repulsor",
+    "name": "Flux Capacitor",
+    "icon": true
+  },
+  "13167": {
+    "slug": "item_dark_carnival_relic_double_bubble",
+    "name": "Double Bubble",
+    "icon": true
+  },
+  "13172": {
+    "slug": "item_dark_carnival_relic_blastfire_wraith",
+    "name": "Blastfire Wraith",
+    "icon": true
+  },
+  "13173": {
+    "slug": "item_dark_carnival_relic_attunement_core",
+    "name": "Attunement Core",
+    "icon": true
+  },
+  "13037": {
+    "slug": "item_dark_carnival_relic_dezun_charm",
+    "name": "Dezun Charm",
+    "icon": true
+  },
+  "13038": {
+    "slug": "item_dark_carnival_relic_gravediggers_cloak",
+    "name": "Gravedigger's Cloak",
+    "icon": true
+  },
+  "13039": {
+    "slug": "item_dark_carnival_relic_hexbloom_orchid",
+    "name": "Hexbloom Orchid",
+    "icon": true
+  },
+  "13040": {
+    "slug": "item_dark_carnival_relic_nothl_sigil",
+    "name": "Nothl Sigil",
+    "icon": true
+  },
+  "13041": {
+    "slug": "item_dark_carnival_relic_frenzied_whistle",
+    "name": "Frenzied Whistle",
+    "icon": true
+  },
+  "13042": {
+    "slug": "item_dark_carnival_relic_imperators_regalia",
+    "name": "Imperator's Regalia",
+    "icon": true
+  },
+  "13043": {
+    "slug": "item_dark_carnival_relic_heavy_dice",
+    "name": "Heavy Dice",
+    "icon": true
+  },
+  "13044": {
+    "slug": "item_dark_carnival_relic_planeshifting_gauntlets",
+    "name": "Planeshifting Gauntlets",
+    "icon": true
+  },
+  "13204": {
+    "slug": "item_dark_carnival_relic_rampage_paws",
+    "name": "Rampage Paws",
+    "icon": true
+  },
+  "13205": {
+    "slug": "item_dark_carnival_relic_bear_scouts_sash",
+    "name": "Bear Scout's Sash",
+    "icon": true
+  },
+  "13206": {
+    "slug": "item_dark_carnival_relic_dirty_claws",
+    "name": "Dirty Claws",
+    "icon": true
+  },
+  "13207": {
+    "slug": "item_dark_carnival_relic_sharp_shredders",
+    "name": "Sharp Shredders",
+    "icon": true
+  },
+  "13187": {
+    "slug": "item_dark_carnival_relic_frostbound_compass",
+    "name": "Sadron's Fourfold Splinter",
+    "icon": true
+  },
+  "13188": {
+    "slug": "item_dark_carnival_relic_resounding_gong",
+    "name": "Buluphont's Aureal Halo",
+    "icon": true
+  },
+  "13218": {
+    "slug": "item_dark_carnival_relic_emberfall_gauntlets",
+    "name": "Gaster's Focusing Lens",
+    "icon": true
+  },
+  "13233": {
+    "slug": "item_dark_carnival_relic_meteoric_lodestone",
+    "name": "Tarak's Triune Orb",
+    "icon": true
+  },
+  "13239": {
+    "slug": "item_dark_carnival_relic_solar_mirror",
+    "name": "Sol Apex Mirror",
+    "icon": true
+  },
+  "13273": {
+    "slug": "item_dark_carnival_relic_wheel_of_fortune",
+    "name": "Wheel of Fortune",
+    "icon": true
+  },
+  "13274": {
+    "slug": "item_dark_carnival_relic_fatespinners_threads",
+    "name": "Fatespinner's Threads",
+    "icon": true
+  },
+  "13275": {
+    "slug": "item_dark_carnival_relic_pyromancers_flint",
+    "name": "Flameweaver's Spark",
+    "icon": true
+  },
+  "13276": {
+    "slug": "item_dark_carnival_relic_false_prophets_manuscripts",
+    "name": "False Prophet's Manuscripts",
+    "icon": true
+  },
+  "12784": {
+    "slug": "item_dark_carnival_relic_celestial_saddle",
+    "name": "Celestial Saddle",
+    "icon": true
+  },
+  "12919": {
+    "slug": "item_dark_carnival_relic_sanctified_shroud",
+    "name": "Sanctified Shroud",
+    "icon": true
+  },
+  "12920": {
+    "slug": "item_dark_carnival_relic_prayer_beads",
+    "name": "Prayer Beads",
+    "icon": true
+  },
+  "12923": {
+    "slug": "item_dark_carnival_relic_wizards_staff",
+    "name": "Wizard's Staff",
+    "icon": true
+  },
+  "13342": {
+    "slug": "item_dark_carnival_relic_sunbreeze_twine",
+    "name": "Sunbreeze Twine",
+    "icon": true
+  },
+  "13343": {
+    "slug": "item_dark_carnival_relic_behemoths_sinew",
+    "name": "Behemoth's Sinew",
+    "icon": true
+  },
+  "13344": {
+    "slug": "item_dark_carnival_relic_bladed_fletchettes",
+    "name": "Bladed Fletchettes",
+    "icon": true
+  },
+  "13345": {
+    "slug": "item_dark_carnival_relic_scattering_prism",
+    "name": "Scattering Prism",
+    "icon": true
+  },
+  "13358": {
+    "slug": "item_dark_carnival_relic_boomstick",
+    "name": "Boomstick",
+    "icon": true
+  },
+  "13359": {
+    "slug": "item_dark_carnival_relic_total_rebuke",
+    "name": "Total Rebuke",
+    "icon": true
+  },
+  "13360": {
+    "slug": "item_dark_carnival_relic_legion_standard",
+    "name": "Legion Standard",
+    "icon": true
+  },
+  "13361": {
+    "slug": "item_dark_carnival_relic_colosseum",
+    "name": "Colosseum",
+    "icon": true
+  }
+}

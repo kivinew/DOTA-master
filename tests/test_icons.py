@@ -87,3 +87,20 @@ def test_hero_item_prefers_english_id_to_translated_external_name():
     assert hero_item_name({'id': 1, 'name': 'Кинжал скачка'}) == 'Blink Dagger'
     assert hero_item_name({'id': 999999, 'name': 'Неизвестный предмет'}) == 'Item_999999'
     assert hero_item_name({'id': 999999, 'name': 'Unlisted Relic'}) == 'Unlisted Relic'
+
+
+def test_dark_carnival_ids_use_event_names_and_icons_not_neutral_versions():
+    assert item_name('12354') == 'Ballista'
+    assert item_img_url('12354') == '/static/items/dark_carnival/12354.png'
+    assert hero_item_name(('neutral', 12358)) == "Slyrak's Heart"
+    assert item_img_url(12358) == '/static/items/dark_carnival/12358.png'
+    assert item_name(12322) == "Watcher's Gaze"
+    assert item_tooltip('Ballista', 12354) == 'Ballista'
+
+
+def test_event_and_unknown_items_use_safe_fallbacks():
+    assert item_name(12247) == 'Item_12247'  # recipe without localized name
+    assert item_img_url(12247) == '/static/items/item_placeholder.svg'
+    assert item_name(999999) == 'Item_999999'
+    assert item_img_url(999999) == '/static/items/item_placeholder.svg'
+    assert hero_item_name({'id': 12247, 'name': 'Recipe'}) == 'Recipe'

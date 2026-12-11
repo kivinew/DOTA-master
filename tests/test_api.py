@@ -1089,3 +1089,25 @@ def test_dashboard_unknown_mode_is_safe_and_does_not_disable_filter(monkeypatch)
     assert '<script>alert(1)</script>' not in html and '&lt;script&gt;' in html
     assert 'В сохранённой истории нет игр выбранного режима' in html and '/hero/Pugna' not in html
     assert client.get('/', query_string={'game_mode': 'x' * 206}).status_code == 400
+
+
+def test_dark_carnival_item_ids_reach_match_page_from_both_sources(monkeypatch):
+    from analysis import macro_analyzer, stratz_fetcher
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
+    monkeypatch.setattr(stratz_fetcher, 'STRATZ_API_KEY', 'test-token')
+    monkeypatch.setattr(stratz_fetcher, '_graphql', lambda q, variables: {'match': {
+        'id': 123456, 'durationSeconds': 1200, 'didRadiantWin': True,
+        'players': [{'steamAccountId': webapp.ACCOUNT_ID, 'playerSlot': 0,
+                     'isRadiant': True, 'heroId': 45, 'item0Id': 12354,
+                     'neutral0Id': 12358}]}})
+    monkeypatch.setattr(macro_analyzer, 'get_match_details', lambda mid: {
+        'duration': 1200, 'radiant_win': True, 'players': [{
+            'account_id': webapp.ACCOUNT_ID, 'player_slot': 0, 'hero_id': 45,
+            'item_0': 12354, 'item_neutral': 12358}]})
+    for source in ('stratz', 'opendota'):
+        response = _client().get(f'/match/123456?source={source}')
+        html = response.get_data(as_text=True)
+        assert response.status_code == 200
+        assert '/static/items/dark_carnival/12354.png' in html
+        assert '/static/items/dark_carnival/12358.png' in html
+        assert 'Ballista' in html and 'Slyrak&#39;s Heart' in html
