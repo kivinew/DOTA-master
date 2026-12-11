@@ -122,3 +122,21 @@ def test_scoreboard_displays_separate_team_averages():
     assert 'Уровень: данные недоступны' in lineup
     assert 'class="score-metric-track"' in lineup and 'max="200"' in lineup
     assert 'Урон героям: среднее команды Radiant по доступным игрокам; n=0' in lineup
+
+
+def test_event_items_and_unknown_ids_render_in_the_inventory():
+    player = {'player_slot': 0, 'hero_id': 56, 'item_0': '12354',
+              'item_1': 999999, 'item_neutral': 12358}
+    html = _render_overview([player])
+    assert 'data-tooltip="Ballista"' in html
+    assert '/static/items/dark_carnival/12354.png' in html
+    assert 'Нейтральный предмет: Slyrak&#39;s Heart' in html
+    assert '/static/items/dark_carnival/12358.png' in html
+    assert 'Item_999999' in html and '/static/items/item_placeholder.svg' in html
+
+
+def test_neutral_item_renders_when_other_slots_are_unavailable():
+    html = _render_overview([{'player_slot': 0, 'hero_id': 56, 'items_available': False,
+                              'item_neutral': 12358}])
+    assert '/static/items/dark_carnival/12358.png' in html
+    assert 'Данные о слоте недоступны' in html

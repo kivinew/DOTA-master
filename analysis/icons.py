@@ -69,6 +69,19 @@ def _load_item_display_cache() -> dict[int, str]:
 
 _ITEM_DISPLAY_CACHE = _load_item_display_cache()
 
+
+def _load_dark_carnival_items() -> dict[int, dict]:
+    """Event IDs are distinct from similarly named standard/neutral items."""
+    path = os.path.join(PROJECT_ROOT, "data", "dark_carnival_items.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            return {int(k): v for k, v in _json.load(f).items() if isinstance(v, dict)}
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+_DARK_CARNIVAL_ITEMS = _load_dark_carnival_items()
+
 # ── Загрузка кэша описаний способностей ──────────────────────────────────────
 
 _ABILITY_DESC_CACHE: dict[int, dict] = {}
@@ -423,8 +436,12 @@ def get_item_description(item_slug: str) -> dict:
     }
 
 
-def item_tooltip(item_title: str) -> str:
+def item_tooltip(item_title: str, item_id=None) -> str:
     """Текст тултипа предмета: название, цена и описание (если есть)."""
+    # Event versions can share a name with a standard item but have different
+    # prices and effects. Do not display the standard item's tooltip for them.
+    if _item_id(item_id) in _DARK_CARNIVAL_ITEMS:
+        return _clean_text(item_title) or "Предмет"
     slug = _item_slug(item_title)
     # Отображаемые названия не всегда совпадают со slug (Blink Dagger → blink).
     # Сопоставляем по английскому имени, не используя русское название как заголовок.
@@ -560,6 +577,9 @@ NEUTRAL_ITEMS: dict[int, str] = {
 def item_name(item_id: int) -> str:
     """Человекочитаемое название предмета: из кэша отображаемых имён, нейтральный либо Item_{id}."""
     item_id = _item_id(item_id)
+    event_item = _DARK_CARNIVAL_ITEMS.get(item_id)
+    if event_item is not None:
+        return event_item.get("name") or f"Item_{item_id}"
     # Сначала проверяем кэш отображаемых имён
     name = _ITEM_DISPLAY_CACHE.get(item_id)
     if name:
@@ -575,6 +595,8 @@ def item_name(item_id: int) -> str:
 def neutral_item_name(neutral_id: int) -> str:
     """Человекочитаемое название нейтрального предмета либо Neutral_{id}."""
     neutral_id = _item_id(neutral_id)
+    if neutral_id in _DARK_CARNIVAL_ITEMS:
+        return item_name(neutral_id)
     name = NEUTRAL_ITEMS.get(neutral_id) or _ITEM_CACHE.get(neutral_id)
     if name:
         name = str(name)
@@ -589,7 +611,8 @@ def hero_item_name(item) -> str:
     """
     if isinstance(item, dict):
         item_id = _item_id(item.get("id"))
-        if item_id in _ITEM_DISPLAY_CACHE or item_id in _ITEM_CACHE or item_id in NEUTRAL_ITEMS:
+        if (item_id in _ITEM_DISPLAY_CACHE or item_id in _ITEM_CACHE or item_id in NEUTRAL_ITEMS
+                or _DARK_CARNIVAL_ITEMS.get(item_id, {}).get("name")):
             return item_name(item_id)
         name = str(item.get("name") or "").strip()
         if name and not re.search(r"[А-Яа-яЁё]", name):
@@ -612,6 +635,13 @@ def item_img_url(item_id: int) -> str:
     item_id = _item_id(item_id)
     if item_id <= 0:
         return ""
+
+    event_item = _DARK_CARNIVAL_ITEMS.get(item_id)
+    if event_item is not None:
+        icon_path = os.path.join(PROJECT_ROOT, "static", "items", "dark_carnival", f"{item_id}.png")
+        if event_item.get("icon") and os.path.isfile(icon_path):
+            return f"/static/items/dark_carnival/{item_id}.png"
+        return "/static/items/item_placeholder.svg"
 
     slug = _ITEM_CACHE.get(item_id)
     if slug:
