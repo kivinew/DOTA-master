@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}DOTA_MASTER — Статистика игр{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css', v='1') }}">{% endblock %}
 
 {% block content %}
 <section class="dashboard-hero" aria-labelledby="dashboard-title">
@@ -36,10 +37,27 @@
 
 <script src="{{ url_for('static', filename='js/fetch-source.js', v='1') }}" defer></script>
 
+<section class="dota-section dashboard-filter" aria-labelledby="dashboard-filter-heading">
+    <div class="dota-section-title" id="dashboard-filter-heading">Фильтр дашборда</div>
+    <form method="get" action="{{ url_for('index') }}" class="dashboard-filter-form">
+        <div class="dashboard-filter-field">
+            <label for="dashboard-game-mode">Тип игры</label>
+            <select id="dashboard-game-mode" name="game_mode">
+                <option value=""{% if not selected_mode %} selected{% endif %}>Все режимы</option>
+                {% for value, label in mode_options %}<option value="{{ value }}"{% if selected_mode == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                {% if selected_mode and selected_mode not in mode_options|map(attribute=0)|list %}<option value="{{ selected_mode }}" selected>{{ mode_label }}</option>{% endif %}
+            </select>
+        </div>
+        <button class="btn btn-primary" type="submit">Применить</button>
+        {% if selected_mode %}<a class="btn" href="{{ url_for('index') }}">Сбросить</a>{% endif %}
+    </form>
+    <p class="muted fs-sm dashboard-filter-note">Фильтр действует только на дашборд: статистику сохранённых игр, героев и свежие матчи. Тип игры — режим, не категория лобби или ранг. Другие страницы и загрузка не меняются.</p>
+</section>
+
 {% if stats and stats.total_games > 0 %}
 <div class="dashboard-section-heading">
-    <div><span class="eyebrow">ТВОИ ПОКАЗАТЕЛИ</span><h2>Обзор статистики</h2></div>
-    <a class="text-link" href="{{ url_for('games_page') }}">Все матчи <span aria-hidden="true">↗</span></a>
+    <div><span class="eyebrow">ТВОИ ПОКАЗАТЕЛИ · {{ mode_label }}</span><h2>Обзор статистики</h2></div>
+    <a class="text-link" href="{{ url_for('games_page') }}">Все матчи{% if selected_mode %} (без фильтра){% endif %} <span aria-hidden="true">↗</span></a>
 </div>
 <!-- Статистика -->
 <div class="stats-row">
@@ -55,13 +73,13 @@
     </div>
     <div class="stat-card kda-card">
         <div class="stat-label">Средний KDA</div>
-        <div class="stat-value {{ metric_class('kda', stats.avg_kd) }}">{{ "%.1f"|format(stats.avg_kd) }}</div>
+        <div class="stat-value {{ metric_class('kda', stats.avg_kda) }}">{{ "%.1f"|format(stats.avg_kda) }}</div>
         <div class="stat-sub">K+A / D</div>
     </div>
     <div class="stat-card">
         <div class="stat-label">Всего игр</div>
         <div class="stat-value">{{ stats.total_games }}</div>
-        <div class="stat-sub">в базе</div>
+        <div class="stat-sub">{{ 'по выбранному режиму' if selected_mode else 'в базе' }}</div>
     </div>
 </div>
 {% endif %}
@@ -73,7 +91,7 @@
     <div class="hero-grid">
         {% for h in top_heroes %}
         {% set slug = hero_slug(h.hero) %}
-        <a href="/hero/{{ h.hero }}" class="hero-card">
+        <a href="/hero/{{ h.hero }}" class="hero-card"{% if selected_mode %} title="Страница героя показывает все режимы"{% endif %}>
             <div class="hero-card-top">
                 <img class="hero-portrait"
                      src="{{ hero_img_url(h.hero) }}"
@@ -96,9 +114,10 @@
 {% endif %}
 
 <!-- Свежие матчи -->
-{% if fresh_matches and fresh_matches|length > 0 %}
+{% if fresh_matches or (selected_mode and has_live_games) %}
 <div class="dota-section">
-    <div class="dota-section-title">Свежие матчи из {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }} (последние 20)</div>
+    <div class="dota-section-title">Свежие матчи из {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }} (из последних 20)</div>
+    {% if selected_mode and not fresh_matches %}<p class="muted fs-sm">Среди последних 20 матчей нет матчей выбранного режима.</p>{% endif %}
     {% for m in fresh_matches[:10] %}
     {% set mslug = hero_slug(m.hero) %}
     <a href="/match/{{ m.match_id }}" class="match-preview-link">
@@ -126,7 +145,7 @@
     {% endfor %}
     {% if fresh_matches|length > 10 %}
     <div class="tc mt-sm">
-        <a href="/games#live" class="btn btn-primary">Все {{ fresh_matches|length }} матчей →</a>
+        <a href="/games#live" class="btn btn-primary">Свежие матчи{% if selected_mode %} без фильтра{% endif %} →</a>
     </div>
     {% endif %}
 </div>
@@ -147,15 +166,17 @@
                 {% endif %}
     </div>
     <p class="muted fs-sm mt-sm">
-        * Данные из {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }} API. GPM/XPM/last_hits могут отсутствовать.
+        * Статистика рассчитана по сохранённым играм. GPM/XPM/last_hits могут отсутствовать.
     </p>
 </div>
+{% elif selected_mode and has_saved_games %}
+<div class="dota-section"><div class="tip-box">В сохранённой истории нет игр выбранного режима. Выберите другой режим или <a href="{{ url_for('index') }}">сбросьте фильтр</a>.</div></div>
 {% else %}
 <div class="dota-section">
     <div class="tip-box warn">
         📊 <strong>В локальной базе пока нет игр.</strong><br>
-        {% if fresh_matches %}
-        Свежие матчи с OpenDota уже загружены ({{ fresh_matches|length }} шт., ниже) — в статистику они попадут после сохранения в
+        {% if has_live_games %}
+        Свежие матчи из {{ 'Stratz' if fresh_source == 'stratz' else 'OpenDota' }} уже загружены — в статистику они попадут после сохранения в
         <span class="mono">games.json</span> (автообновление делает это каждые 5 минут).
         {% else %}
         Автообновление подтянет игры с OpenDota само, пока сервер запущен. Если этого не происходит — проверьте доступ к

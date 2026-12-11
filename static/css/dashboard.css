@@ -1,0 +1,8 @@
+/* Dashboard-only, GET-based game mode filter. */
+.dashboard-filter-form { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.dashboard-filter-field { display: flex; flex-direction: column; gap: .35rem; flex: 1 1 220px; max-width: 320px; }
+.dashboard-filter-field label { color: var(--dota-text-muted); font-size: .8rem; font-weight: 600; }
+.dashboard-filter-field select { width: 100%; min-height: 40px; padding: .5rem .65rem; border: 1px solid var(--dota-input-border); border-radius: 4px; background: var(--dota-input-bg); color: var(--dota-text); font: inherit; }
+.dashboard-filter-field select:focus-visible { outline: 2px solid var(--dota-gold); outline-offset: 2px; }
+.dashboard-filter-note { margin: .75rem 0 0; line-height: 1.5; }
+@media (max-width: 480px) { .dashboard-filter-field { flex-basis: 100%; max-width: none; } }

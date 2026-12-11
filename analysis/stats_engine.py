@@ -257,13 +257,16 @@ def hero_stats(hero: str) -> dict:
     }
 
 
-def global_stats() -> dict:
-    games = _load_games()
+def global_stats(games: list[dict] | None = None) -> dict:
+    """Aggregate supplied games, or the complete stored history by default."""
+    if games is None:
+        games = _load_games()
     if not games:
         return {"total_games": 0}
     wins = [g for g in games if g["result"] == "win"]
     losses = [g for g in games if g["result"] == "loss"]
     kd_vals = [g["kills"] + g["assists"] - g["deaths"] for g in games]
+    kda_vals = [(g["kills"] + g["assists"]) / max(g["deaths"], 1) for g in games]
     rotls = [g["rotl"] for g in games]
     gpms = [g["gpm"] for g in games]
     xpms = [g["xpm"] for g in games]
@@ -297,6 +300,7 @@ def global_stats() -> dict:
         "total_losses": len(losses),
         "win_rate": round(len(wins) / len(games) * 100, 1),
         "avg_kd": round(statistics.mean(kd_vals), 2) if kd_vals else 0,
+        "avg_kda": round(statistics.mean(kda_vals), 2) if kda_vals else 0,
         "avg_gpm": round(statistics.mean(gpms), 1) if gpms else 0,
         "avg_xpm": round(statistics.mean(xpms), 1) if xpms else 0,
         "avg_lh": round(statistics.mean(lhas), 1) if lhas else 0,

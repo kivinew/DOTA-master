@@ -1012,3 +1012,80 @@ def test_stratz_draft_error_and_missing_order_are_explicit(monkeypatch):
     html = _client().get('/match/123456?source=stratz').get_data(as_text=True)
     assert 'Для некоторых событий порядок недоступен' in html
     assert 'Пик · Dire' not in html and 'Пик · Radiant' not in html
+
+
+def test_dashboard_mode_filter_updates_all_dashboard_sections(monkeypatch):
+    from copy import deepcopy
+    records = [
+        {'hero': 'Pugna', 'result': 'win', 'kills': 6, 'deaths': 2, 'assists': 9, 'gpm': 600, 'xpm': 700, 'game_mode': 23},
+        {'hero': 'Pugna', 'result': 'loss', 'kills': 2, 'deaths': 3, 'assists': 4, 'gpm': 400, 'xpm': 500, 'game_mode': 'TURBO'},
+        {'hero': 'Axe', 'result': 'win', 'kills': 2, 'deaths': 3, 'assists': 5, 'gpm': 2000, 'game_mode': '22'},
+        {'hero': 'Bane', 'result': 'loss', 'kills': 1, 'deaths': 5, 'assists': 3, 'game_mode': None},
+    ]
+    live = [
+        {'hero': 'Pugna', 'match_id': '111', 'date': '2024-01-02', 'game_mode': 'Turbo Archon [4]',
+         'result': 'win', 'K': 1, 'D': 2, 'A': 3, 'duration': '10:00', 'side': 'Radiant'},
+        {'hero': 'Axe', 'match_id': '222', 'date': '2024-01-03', 'game_mode': 'Ranked',
+         'result': 'loss', 'K': 2, 'D': 3, 'A': 4, 'duration': '20:00', 'side': 'Dire'},
+        {'hero': 'Bane', 'match_id': '333', 'date': '2024-01-04', 'game_mode': 'Mode 0',
+         'result': 'loss', 'K': 2, 'D': 3, 'A': 4, 'duration': '20:00', 'side': 'Dire'},
+    ]
+    original = deepcopy(records)
+    monkeypatch.setattr(webapp, 'get_games', lambda: records)
+    monkeypatch.setattr(webapp, 'load_fresh_matches', lambda: {'fresh_source': 'opendota', 'fresh_matches': live})
+    monkeypatch.setattr(webapp, 'set_fetch_source', lambda *_: (_ for _ in ()).throw(AssertionError('filter changed source')))
+    client = _client()
+    full = client.get('/').get_data(as_text=True)
+    assert '<option value="23">Turbo</option>' in full
+    assert '<option value="22">All Draft</option>' in full
+    assert '<option value="unknown">Режим не указан</option>' in full
+    assert 'match/111' in full and 'match/222' in full and 'match/333' in full
+    html = client.get('/?game_mode=23').get_data(as_text=True)
+    assert '<option value="23" selected>Turbo</option>' in html
+    assert '<div class="stat-label">Всего игр</div>\n        <div class="stat-value">2</div>' in html
+    assert '<div class="stat-label">Побед</div>\n        <div class="stat-value">1</div>' in html
+    assert '<div class="stat-label">Поражений</div>\n        <div class="stat-value">1</div>' in html
+    assert '4.8</div>\n        <div class="stat-sub">K+A / D</div>' in html
+    assert 'Pugna — 2 игр' not in html  # insight requires at least three games
+    assert '>500.0</span> | <strong>XPM:</strong>' in html and '>600.0</span><br>' in html
+    assert '/hero/Pugna' in html and '/hero/Axe' not in html and '/hero/Bane' not in html
+    assert 'match/111' in html and 'match/222' not in html and 'match/333' not in html
+    assert 'без фильтра' in html and '>Сбросить</a>' in html
+    draft = client.get('/?game_mode=22').get_data(as_text=True)
+    assert '/hero/Axe' in draft and '/hero/Pugna' not in draft
+    assert 'match/222' in draft and 'match/111' not in draft
+    unknown = client.get('/?game_mode=unknown').get_data(as_text=True)
+    assert '/hero/Bane' in unknown and '/hero/Pugna' not in unknown
+    assert 'match/333' in unknown and 'match/111' not in unknown
+    empty = client.get('/?game_mode=18').get_data(as_text=True)
+    assert 'В сохранённой истории нет игр выбранного режима' in empty
+    assert 'Среди последних 20 матчей нет матчей выбранного режима' in empty
+    assert 'В локальной базе пока нет игр' not in empty
+    assert records == original
+
+
+def test_dashboard_mode_filter_supports_stratz_fresh_and_separate_empty_state(monkeypatch):
+    monkeypatch.setattr(webapp, 'get_games', lambda: [])
+    monkeypatch.setattr(webapp, 'load_fresh_matches', lambda: {'fresh_source': 'stratz', 'fresh_matches': [
+        {'hero': 'Pugna', 'match_id': '111', 'date': '2024-01-01', 'game_mode': 'TURBO',
+         'result': 'win', 'K': 1, 'D': 2, 'A': 3, 'duration': '10:00', 'side': 'Radiant'},
+        {'hero': 'Axe', 'match_id': '222', 'date': '2024-01-01', 'game_mode': 22,
+         'result': 'loss', 'K': 2, 'D': 3, 'A': 4, 'duration': '20:00', 'side': 'Dire'}]})
+    html = _client().get('/?game_mode=23').get_data(as_text=True)
+    assert 'match/111' in html and 'match/222' not in html
+    assert 'В локальной базе пока нет игр' in html
+    assert 'Свежие матчи из Stratz' in html
+    assert '<option value="23" selected>Turbo</option>' in html
+
+
+def test_dashboard_unknown_mode_is_safe_and_does_not_disable_filter(monkeypatch):
+    monkeypatch.setattr(webapp, 'get_games', lambda: [
+        {'hero': 'Pugna', 'result': 'win', 'kills': 1, 'deaths': 0, 'assists': 2, 'game_mode': 23}])
+    monkeypatch.setattr(webapp, 'load_fresh_matches', lambda: {'fresh_source': 'opendota', 'fresh_matches': []})
+    client = _client()
+    response = client.get('/', query_string={'game_mode': 'text:<script>alert(1)</script>'})
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    assert '<script>alert(1)</script>' not in html and '&lt;script&gt;' in html
+    assert 'В сохранённой истории нет игр выбранного режима' in html and '/hero/Pugna' not in html
+    assert client.get('/', query_string={'game_mode': 'x' * 206}).status_code == 400

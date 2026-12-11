@@ -93,3 +93,15 @@ def test_detect_errors_flags_feeding_and_low_kda():
     assert any("смертей" in e for e in detect_errors(_game(deaths=9)))
     errs = detect_errors(_game(result="loss", kills=0, deaths=10, assists=1))
     assert any("KDA" in e for e in errs)
+
+
+def test_global_stats_can_aggregate_a_subset_without_mutating_history(isolated_games):
+    _mk('Pugna', 'win')
+    _mk('Warlock', 'loss')
+    original = list(get_games())
+    assert global_stats([]) == {'total_games': 0}
+    selected = global_stats([original[0]])
+    assert selected['total_games'] == 1 and selected['total_wins'] == 1
+    assert selected['avg_kda'] == 9.0  # (8 + 10) / 2, not K + A - D
+    assert [h['hero'] for h in selected['by_hero']] == ['Pugna']
+    assert global_stats()['total_games'] == 2 and get_games() == original
