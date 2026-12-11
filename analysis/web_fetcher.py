@@ -282,6 +282,7 @@ def get_fresh_view(account_id: str, limit: int = 20) -> list[dict]:
             "duration": f"{dur // 60}:{dur % 60:02d}",
             "side": "Radiant" if is_radiant else "Dire",
             "game_mode": _mode_label(m.get("game_mode", 0), m.get("average_rank")),
+            "game_mode_id": m.get("game_mode"),
             "date": datetime.fromtimestamp(ts, tz=LOCAL_TZ).strftime("%Y-%m-%d %H:%M") if ts else "",
         })
     return out

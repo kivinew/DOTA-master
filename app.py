@@ -654,16 +654,45 @@ def api_fetch():
 
 @app.route("/")
 def index():
-    stats = global_stats()
+    from analysis.game_modes import game_mode_label, record_game_mode
+
+    # Filter only this dashboard; the cached history and import source stay intact.
+    games = []
+    for raw in get_games():
+        game = _normalize_game_record(raw)
+        if game is not None:
+            # Не превращаем неизвестный результат старой записи в поражение.
+            game["result"] = str(raw.get("result") or "").strip().lower()
+            games.append(game)
     fresh = load_fresh_matches()
-    fresh_sorted = sorted(fresh.get("fresh_matches", []), key=lambda m: (m.get("date", ""), m.get("match_id", 0)), reverse=True)
-    top_heroes = get_top_heroes(8)
+    fresh_source = fresh.get("fresh_source", "opendota")
+    live_games = [m for m in (fresh.get("fresh_matches") or []) if isinstance(m, dict)]
+    legacy_live = fresh_source == "opendota"
+    available_modes = {record_game_mode(g) for g in games}
+    available_modes.update(record_game_mode(m, legacy_opendota_live=legacy_live) for m in live_games)
+    mode_options = sorted(((key, game_mode_label(key)) for key in available_modes),
+                          key=lambda option: (option[0] == "unknown", option[1].casefold()))
+    selected_mode = request.args.get("game_mode", "").strip()
+    if len(selected_mode) > 205:
+        return "Некорректный режим игры", 400
+    if selected_mode:
+        filtered_games = [g for g in games if record_game_mode(g) == selected_mode]
+        filtered_live = [m for m in live_games if record_game_mode(m, legacy_opendota_live=legacy_live) == selected_mode]
+    else:
+        filtered_games, filtered_live = games, live_games
+    stats = global_stats(filtered_games)
+    fresh_sorted = sorted(filtered_live, key=lambda m: (str(m.get("date") or ""), _safe_number(m.get("match_id"), 0)), reverse=True)
     return render_template("index.html",
         stats=stats,
         fresh_matches=fresh_sorted,
-        fresh_source=fresh.get("fresh_source", "opendota"),
-        top_heroes=top_heroes,
-        total_games=len(get_games()),
+        fresh_source=fresh_source,
+        top_heroes=stats.get("by_hero", [])[:8],
+        total_games=len(filtered_games),
+        has_saved_games=bool(games),
+        has_live_games=bool(live_games),
+        selected_mode=selected_mode,
+        mode_options=mode_options,
+        mode_label=game_mode_label(selected_mode) if selected_mode else "Все режимы",
         current_source=get_fetch_source(),
         stratz_enabled=bool(_cfg.STRATZ_API_KEY))
 

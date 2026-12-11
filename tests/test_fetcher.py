@@ -53,3 +53,13 @@ def test_normalize_prefers_enriched_player():
 def test_hero_name_fallback_table():
     assert get_hero_name(45) == "Pugna"
     assert get_hero_name(999999) == "Hero_999999"
+
+
+def test_opendota_fresh_view_retains_mode_id_for_filter(monkeypatch):
+    from analysis import web_fetcher
+    monkeypatch.setattr(web_fetcher, 'fetch_matches_from_web', lambda *a, **k: [{
+        'match_id': 42, 'hero_id': 45, 'player_slot': 0, 'radiant_win': True,
+        'game_mode': 22, 'average_rank': 44, 'duration': 1800, 'start_time': 1}])
+    result = web_fetcher.get_fresh_view('123', limit=1)[0]
+    assert result['game_mode'] == 'Ranked Archon [4]'
+    assert result['game_mode_id'] == 22
