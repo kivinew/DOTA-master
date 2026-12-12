@@ -8,5 +8,6 @@
     {% set actual_source = requested_source %}
     {% include "_match_source.html" %}
 </div>
+{% include "_dark_carnival.html" %}
 <div class="tip-box warn">{{ message }} Переключатель позволяет повторить запрос из другого источника.{% if requested_source == 'stratz' and not config.STRATZ_API_KEY %} Для загрузки из Stratz нужен STRATZ_API_KEY.{% endif %}</div>
 {% endblock %}

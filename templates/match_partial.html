@@ -8,6 +8,7 @@
     {% set actual_source = requested_source %}
     {% include "_match_source.html" %}
 </div>
+{% include "_dark_carnival.html" %}
 <div class="tip-box warn">Полные детали матча или данные игрока недоступны в {{ 'Stratz и OpenDota' if source == 'stratz' else 'OpenDota и Stratz' }}. Показаны только имеющиеся сведения из сохранённой записи; попробуйте открыть матч позже. Переключатель меняет ссылку и повторяет запрос деталей.{% if requested_source == 'stratz' and not config.STRATZ_API_KEY %} Для загрузки из Stratz нужен STRATZ_API_KEY.{% endif %}</div>
 <div class="dota-section">
     <div class="dota-section-title">{{ match.hero or 'Герой неизвестен' }}</div>

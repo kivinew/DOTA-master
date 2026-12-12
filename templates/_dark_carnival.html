@@ -1,0 +1,26 @@
+{% set event = load_dark_carnival_view(source_match_id) %}
+{% if event %}
+<section class="dota-section" aria-label="Статистика повтора Балагана безумия">
+    <div class="dota-section-title">Балаган безумия · данные повтора</div>
+    <p class="muted fs-sm">Локальный разбор dc_replay; это снимок последних обнаруженных данных, возможны пропуски. ID повтора указан при импорте и не проверяется парсером. Сувениры показаны отдельно от инвентаря; […] в описаниях обозначает неизвестные значения.</p>
+    <p>Сложность: {{ event.difficulty if event.difficulty is not none else '—' }} · Последний обнаруженный раунд: {{ event.max_round }}{% if event.stars %} · Звёзды по раундам: {% for star in event.stars %}{{ star if star is not none else '—' }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</p>
+    <div class="stratz-table-scroll"><table class="dota-table">
+        <thead><tr><th>Игрок повтора</th><th>Сувениры на последнем снимке</th><th>Данные игрока</th></tr></thead>
+        <tbody>{% for p in event.players %}<tr>
+            <td>{{ p.hero }} · слот {{ p.slot + 1 }}</td>
+            <td>{% for souvenir in p.souvenirs %}<span class="item-tooltip" tabindex="0" data-tooltip="{{ item_tooltip(souvenir.name, souvenir.id) }}" aria-label="{{ souvenir.name }}">
+                {% if souvenir.id %}<img class="draft-item-img" src="{{ item_img_url(souvenir.id) }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';">{% endif %} {{ souvenir.name }}{% if souvenir.level is not none %} (ур. {{ souvenir.level }}){% endif %}</span>{% if not loop.last %}, {% endif %}
+                {% else %}<span class="muted">Не обнаружены или недоступны</span>{% endfor %}</td>
+            <td>{% for label, value in p.stats %}{{ label }}: {{ value if value is not none else '—' }}{% if not loop.last %} · {% endif %}{% endfor %}
+                <details><summary>Предметы, усиления и этапы повтора</summary>
+                    <p>Последние предметы: {% for item in p['items'] %}{{ item.name }}{% if item.sockets %} (усиления: {% for s in item.sockets %}{{ s.name }}{% if s.level is not none %}, ур. {{ s.level }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}){% endif %}{% if not loop.last %}; {% endif %}{% else %}не обнаружены{% endfor %}.</p>
+                    <p>Порядок способностей (внутренние имена): {{ p.skills|join(', ') if p.skills else 'недоступен' }}.</p>
+                    <p>Снимки раундов: {% for round in p.rounds %}{{ round.round }} — уровень {{ round.level if round.level is not none else '—' }}, золото {{ round.gold if round.gold is not none else '—' }}, смерти {{ round.deaths if round.deaths is not none else '—' }}, жизни {{ round.lives if round.lives is not none else '—' }}{% if not loop.last %}; {% endif %}{% else %}недоступны{% endfor %}.</p>
+                </details>
+            </td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+{% elif match is defined and match.get('game_mode')|string == '19' %}
+<section class="dota-section"><div class="dota-section-title">Данные события</div><p class="muted">Если это матч Midway of Madness, сувениры, этапы и жизни можно добавить из локального повтора. См. инструкцию в data/DARK_CARNIVAL_ITEMS.md. Данные повтора пока не импортированы.</p></section>
+{% endif %}
