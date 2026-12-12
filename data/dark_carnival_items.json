@@ -74,7 +74,8 @@
     "name": "Scurry Tome"
   },
   "12247": {
-    "slug": "item_recipe_dc_mistwoods_striders"
+    "slug": "item_recipe_dc_mistwoods_striders",
+    "icon": "recipe"
   },
   "12248": {
     "slug": "item_dc_mistwoods_striders",
@@ -82,7 +83,8 @@
     "icon": true
   },
   "12249": {
-    "slug": "item_recipe_dc_divine_regalia"
+    "slug": "item_recipe_dc_divine_regalia",
+    "icon": "recipe"
   },
   "12250": {
     "slug": "item_dc_divine_regalia",
@@ -94,7 +96,8 @@
     "name": "Disgraced Regalia"
   },
   "12252": {
-    "slug": "item_recipe_dc_stygian_desolator"
+    "slug": "item_recipe_dc_stygian_desolator",
+    "icon": "recipe"
   },
   "12253": {
     "slug": "item_dc_stygian_desolator",
@@ -106,7 +109,8 @@
     "name": "Press the Attack Tome"
   },
   "12255": {
-    "slug": "item_recipe_dc_pyrebrand"
+    "slug": "item_recipe_dc_pyrebrand",
+    "icon": "recipe"
   },
   "12256": {
     "slug": "item_dc_pyrebrand",
@@ -118,7 +122,8 @@
     "name": "Overwhelming Odds Tome"
   },
   "12258": {
-    "slug": "item_recipe_dc_bronze_legion_gauntlets"
+    "slug": "item_recipe_dc_bronze_legion_gauntlets",
+    "icon": "recipe"
   },
   "12259": {
     "slug": "item_dc_bronze_legion_gauntlets",
@@ -130,7 +135,8 @@
     "name": "Moment of Courage Tome"
   },
   "12261": {
-    "slug": "item_recipe_dc_crusaders_sabatons"
+    "slug": "item_recipe_dc_crusaders_sabatons",
+    "icon": "recipe"
   },
   "12262": {
     "slug": "item_dc_crusaders_sabatons",
@@ -138,7 +144,8 @@
     "icon": true
   },
   "12263": {
-    "slug": "item_recipe_dc_conjurers_catalyst"
+    "slug": "item_recipe_dc_conjurers_catalyst",
+    "icon": "recipe"
   },
   "12264": {
     "slug": "item_dc_conjurers_catalyst",
@@ -146,7 +153,8 @@
     "icon": true
   },
   "13181": {
-    "slug": "item_recipe_dc_trident"
+    "slug": "item_recipe_dc_trident",
+    "icon": "recipe"
   },
   "13244": {
     "slug": "item_dc_trident",
@@ -158,7 +166,8 @@
     "name": "Acorn Shot Tome"
   },
   "12266": {
-    "slug": "item_recipe_dc_bandits_arbalest"
+    "slug": "item_recipe_dc_bandits_arbalest",
+    "icon": "recipe"
   },
   "12267": {
     "slug": "item_dc_bandits_arbalest",
@@ -170,7 +179,8 @@
     "name": "Sharpshooter Tome"
   },
   "12269": {
-    "slug": "item_recipe_dc_tomokan_ballista"
+    "slug": "item_recipe_dc_tomokan_ballista",
+    "icon": "recipe"
   },
   "12270": {
     "slug": "item_dc_tomokan_ballista",
@@ -182,7 +192,8 @@
     "name": "Bushwhack Tome"
   },
   "12272": {
-    "slug": "item_recipe_dc_ironwood_tree"
+    "slug": "item_recipe_dc_ironwood_tree",
+    "icon": "recipe"
   },
   "12273": {
     "slug": "item_dc_ironwood_tree",
@@ -194,7 +205,8 @@
     "name": "Sticky Bomb Tome"
   },
   "12275": {
-    "slug": "item_recipe_dc_cluster_bomb"
+    "slug": "item_recipe_dc_cluster_bomb",
+    "icon": "recipe"
   },
   "12276": {
     "slug": "item_dc_cluster_bomb",
@@ -207,7 +219,8 @@
   },
   "12278": {
     "slug": "item_recipe_dc_tesla_coil",
-    "name": "Tesla Coil Recipe"
+    "name": "Tesla Coil Recipe",
+    "icon": "recipe"
   },
   "12279": {
     "slug": "item_dc_tesla_coil",
@@ -216,7 +229,8 @@
   },
   "12281": {
     "slug": "item_recipe_dc_explosive_spring",
-    "name": "Explosive Spring Recipe"
+    "name": "Explosive Spring Recipe",
+    "icon": "recipe"
   },
   "12282": {
     "slug": "item_dc_explosive_spring",
@@ -229,7 +243,8 @@
   },
   "12284": {
     "slug": "item_recipe_dc_demolitionists_boots",
-    "name": "Demolitionist's Boots Recipe"
+    "name": "Demolitionist's Boots Recipe",
+    "icon": "recipe"
   },
   "12285": {
     "slug": "item_dc_demolitionists_boots",
@@ -242,7 +257,8 @@
     "icon": true
   },
   "12287": {
-    "slug": "item_recipe_dc_ofrenda"
+    "slug": "item_recipe_dc_ofrenda",
+    "icon": "recipe"
   },
   "12288": {
     "slug": "item_dc_ofrenda",
@@ -283,11 +299,13 @@
   },
   "12297": {
     "slug": "item_recipe_vampire_fangs",
-    "name": "Vampire Fangs Recipe"
+    "name": "Vampire Fangs Recipe",
+    "icon": "recipe"
   },
   "12298": {
     "slug": "item_recipe_dc_paladin_sword",
-    "name": "Paladin Sword Recipe"
+    "name": "Paladin Sword Recipe",
+    "icon": "recipe"
   },
   "12299": {
     "slug": "item_dc_paladin_sword",
@@ -296,7 +314,8 @@
   },
   "12300": {
     "slug": "item_recipe_dc_fairy_trinket",
-    "name": "Fairy's Trinket Recipe"
+    "name": "Fairy's Trinket Recipe",
+    "icon": "recipe"
   },
   "12301": {
     "slug": "item_dc_fairy_trinket",
@@ -305,7 +324,8 @@
   },
   "12302": {
     "slug": "item_recipe_dc_quickening_charm",
-    "name": "Quickening Charm Recipe"
+    "name": "Quickening Charm Recipe",
+    "icon": "recipe"
   },
   "12303": {
     "slug": "item_dc_quickening_charm",
@@ -314,7 +334,8 @@
   },
   "12304": {
     "slug": "item_recipe_dc_spell_prism",
-    "name": "Spell Prism Recipe"
+    "name": "Spell Prism Recipe",
+    "icon": "recipe"
   },
   "12305": {
     "slug": "item_dc_spell_prism",
@@ -323,7 +344,8 @@
   },
   "12306": {
     "slug": "item_recipe_dc_timeless_relic",
-    "name": "Timeless Relic Recipe"
+    "name": "Timeless Relic Recipe",
+    "icon": "recipe"
   },
   "12307": {
     "slug": "item_dc_timeless_relic",
@@ -332,7 +354,8 @@
   },
   "12308": {
     "slug": "item_recipe_pelt_of_the_old_wolf",
-    "name": "Pelt of the Old Wolf Recipe"
+    "name": "Pelt of the Old Wolf Recipe",
+    "icon": "recipe"
   },
   "12309": {
     "slug": "item_pelt_of_the_old_wolf",
@@ -340,7 +363,8 @@
   },
   "12310": {
     "slug": "item_recipe_dc_elven_tunic",
-    "name": "Elven Tunic Recipe"
+    "name": "Elven Tunic Recipe",
+    "icon": "recipe"
   },
   "12311": {
     "slug": "item_dc_elven_tunic",
@@ -385,7 +409,8 @@
   },
   "12321": {
     "slug": "item_recipe_watchers_gaze",
-    "name": "Recipe: Watcher's Gaze"
+    "name": "Recipe: Watcher's Gaze",
+    "icon": "recipe"
   },
   "12322": {
     "slug": "item_watchers_gaze",
@@ -398,11 +423,13 @@
   },
   "12324": {
     "slug": "item_recipe_wand_of_the_brine",
-    "name": "Recipe: Wand of the Brine"
+    "name": "Recipe: Wand of the Brine",
+    "icon": "recipe"
   },
   "12325": {
     "slug": "item_recipe_treads_of_ermacor",
-    "name": "Recipe: Treads of Ermacor"
+    "name": "Recipe: Treads of Ermacor",
+    "icon": "recipe"
   },
   "12326": {
     "slug": "item_treads_of_ermacor",
@@ -411,7 +438,8 @@
   },
   "12327": {
     "slug": "item_recipe_dc_vambrace",
-    "name": "Recipe: Vambrace"
+    "name": "Recipe: Vambrace",
+    "icon": "recipe"
   },
   "12328": {
     "slug": "item_dc_vambrace",
@@ -420,7 +448,8 @@
   },
   "12329": {
     "slug": "item_recipe_slippers_of_the_abyss",
-    "name": "Recipe: Slippers of the Abyss"
+    "name": "Recipe: Slippers of the Abyss",
+    "icon": "recipe"
   },
   "12330": {
     "slug": "item_slippers_of_the_abyss",
@@ -442,7 +471,8 @@
   },
   "12334": {
     "slug": "item_recipe_necronomicon_4",
-    "name": "Recipe: Book of the Dead"
+    "name": "Recipe: Book of the Dead",
+    "icon": "recipe"
   },
   "12335": {
     "slug": "item_necronomicon_4",
@@ -451,11 +481,13 @@
   },
   "12336": {
     "slug": "item_recipe_broom_handle",
-    "name": "Broom Handle Recipe"
+    "name": "Broom Handle Recipe",
+    "icon": "recipe"
   },
   "12337": {
     "slug": "item_recipe_dc_imp_claw",
-    "name": "Imp Claw Recipe"
+    "name": "Imp Claw Recipe",
+    "icon": "recipe"
   },
   "12338": {
     "slug": "item_dc_imp_claw",
@@ -464,7 +496,8 @@
   },
   "12339": {
     "slug": "item_recipe_dc_penta_edged_sword",
-    "name": "Penta-Edged Sword Recipe"
+    "name": "Penta-Edged Sword Recipe",
+    "icon": "recipe"
   },
   "12340": {
     "slug": "item_dc_penta_edged_sword",
@@ -473,7 +506,8 @@
   },
   "12341": {
     "slug": "item_recipe_dc_trickster_cloak",
-    "name": "Trickster Cloak Recipe"
+    "name": "Trickster Cloak Recipe",
+    "icon": "recipe"
   },
   "12342": {
     "slug": "item_dc_trickster_cloak",
@@ -482,7 +516,8 @@
   },
   "12343": {
     "slug": "item_recipe_dc_havoc_hammer",
-    "name": "Havoc Hammer Recipe"
+    "name": "Havoc Hammer Recipe",
+    "icon": "recipe"
   },
   "12344": {
     "slug": "item_dc_havoc_hammer",
@@ -491,7 +526,8 @@
   },
   "12345": {
     "slug": "item_recipe_dc_keen_optic",
-    "name": "Keen Optic Recipe"
+    "name": "Keen Optic Recipe",
+    "icon": "recipe"
   },
   "12346": {
     "slug": "item_dc_keen_optic",
@@ -500,7 +536,8 @@
   },
   "12347": {
     "slug": "item_recipe_dc_telescope",
-    "name": "Telescope Recipe"
+    "name": "Telescope Recipe",
+    "icon": "recipe"
   },
   "12348": {
     "slug": "item_dc_telescope",
@@ -509,7 +546,8 @@
   },
   "12349": {
     "slug": "item_recipe_dc_grove_bow",
-    "name": "Grove Bow Recipe"
+    "name": "Grove Bow Recipe",
+    "icon": "recipe"
   },
   "12350": {
     "slug": "item_dc_grove_bow",
@@ -518,7 +556,8 @@
   },
   "12351": {
     "slug": "item_recipe_dc_enchanted_quiver",
-    "name": "Enchanted Quiver Recipe"
+    "name": "Enchanted Quiver Recipe",
+    "icon": "recipe"
   },
   "12352": {
     "slug": "item_dc_enchanted_quiver",
@@ -527,7 +566,8 @@
   },
   "12353": {
     "slug": "item_recipe_dc_ballista",
-    "name": "Ballista Recipe"
+    "name": "Ballista Recipe",
+    "icon": "recipe"
   },
   "12354": {
     "slug": "item_dc_ballista",
@@ -536,7 +576,8 @@
   },
   "12355": {
     "slug": "item_recipe_dc_giants_ring",
-    "name": "Giant's Ring Recipe"
+    "name": "Giant's Ring Recipe",
+    "icon": "recipe"
   },
   "12356": {
     "slug": "item_dc_giants_ring",
@@ -545,7 +586,8 @@
   },
   "12641": {
     "slug": "item_recipe_dc_minotaur_horn",
-    "name": "Minotaur Horn Recipe"
+    "name": "Minotaur Horn Recipe",
+    "icon": "recipe"
   },
   "12657": {
     "slug": "item_dc_minotaur_horn",
@@ -554,7 +596,8 @@
   },
   "12658": {
     "slug": "item_recipe_dc_force_boots",
-    "name": "Force Boots Recipe"
+    "name": "Force Boots Recipe",
+    "icon": "recipe"
   },
   "12709": {
     "slug": "item_dc_force_boots",
@@ -563,7 +606,8 @@
   },
   "12840": {
     "slug": "item_recipe_dc_tranquil_boots",
-    "name": "Tranquil Boots Recipe"
+    "name": "Tranquil Boots Recipe",
+    "icon": "recipe"
   },
   "12852": {
     "slug": "item_dc_tranquil_boots",
@@ -572,7 +616,8 @@
   },
   "12853": {
     "slug": "item_recipe_dc_boots_of_bearing",
-    "name": "Boots of Bearing Recipe"
+    "name": "Boots of Bearing Recipe",
+    "icon": "recipe"
   },
   "12854": {
     "slug": "item_dc_boots_of_bearing",
@@ -581,7 +626,8 @@
   },
   "12717": {
     "slug": "item_recipe_dc_khanda",
-    "name": "Khanda Recipe"
+    "name": "Khanda Recipe",
+    "icon": "recipe"
   },
   "12724": {
     "slug": "item_dc_khanda",
@@ -590,7 +636,8 @@
   },
   "12752": {
     "slug": "item_recipe_dc_princes_knife",
-    "name": "Prince's Knife Recipe"
+    "name": "Prince's Knife Recipe",
+    "icon": "recipe"
   },
   "12761": {
     "slug": "item_dc_princes_knife",
@@ -599,7 +646,8 @@
   },
   "13403": {
     "slug": "item_recipe_dc_devils_will",
-    "name": "Devil's Will Recipe"
+    "name": "Devil's Will Recipe",
+    "icon": "recipe"
   },
   "13404": {
     "slug": "item_dc_devils_will",

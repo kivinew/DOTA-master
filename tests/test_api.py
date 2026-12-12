@@ -910,10 +910,10 @@ def test_match_switch_keeps_common_layout_and_player_content(monkeypatch):
     monkeypatch.setattr(webapp, 'get_fetch_source', lambda: 'opendota')
     monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
     monkeypatch.setattr(macro_analyzer, 'get_match_details', lambda mid: {
-        'match_id': mid, 'duration': 1200, 'radiant_win': True, 'radiant_score': 20,
+        'match_id': mid, 'duration': 1200, 'game_mode': 22, 'radiant_win': True, 'radiant_score': 20,
         'dire_score': 10, 'players': [dict(p) for p in players], 'picks_bans': [dict(p) for p in draft]})
     monkeypatch.setattr(stratz_fetcher, 'get_match_details', lambda mid: {
-        'match_id': mid, 'duration': 1200, 'radiant_win': True, 'players': [dict(p) for p in players],
+        'match_id': mid, 'duration': 1200, 'game_mode': 22, 'radiant_win': True, 'players': [dict(p) for p in players],
         'picks_bans': [dict(p) for p in draft]})
 
     class SectionTitles(HTMLParser):
@@ -965,8 +965,9 @@ def test_shared_match_layout_handles_missing_details_without_inventing_values(mo
         html = response.get_data(as_text=True)
         assert 'Составы и статистика игроков' in html
         assert 'Порядок пиков и баны недоступны' in html
-        assert 'Предметы недоступны' in html and 'Состав соперников недоступен' in html
-        assert 'Недостаточно данных для расчёта MVP' in html
+        assert 'Предметы недоступны' in html
+        assert 'нет проверенных рекомендаций' in html
+        assert 'Сравнение с MVP' not in html and 'Контрпик' not in html
         assert 'score-team-tag' not in html and 'title="Счёт недоступен">—' in html
 
 
