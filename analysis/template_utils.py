@@ -315,6 +315,8 @@ def register_jinja_globals(app) -> None:
     app.jinja_env.globals['translate_common_attr'] = translate_common_attr
     app.jinja_env.globals['hero_tooltip'] = hero_tooltip
     app.jinja_env.globals['item_tooltip'] = item_tooltip
+    from .dark_carnival import load_event_view
+    app.jinja_env.globals['load_dark_carnival_view'] = load_event_view
 
     # Config for templates
     from analysis import config as _cfg

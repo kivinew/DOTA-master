@@ -82,6 +82,17 @@ def _load_dark_carnival_items() -> dict[int, dict]:
 
 _DARK_CARNIVAL_ITEMS = _load_dark_carnival_items()
 
+
+def _load_souvenir_descriptions():
+    try:
+        with open(os.path.join(PROJECT_ROOT, "data", "dark_carnival_souvenir_descriptions.json"), encoding="utf-8") as f:
+            return {int(k): v for k, v in _json.load(f).items() if isinstance(v, str)}
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+_SOUVENIR_DESCRIPTIONS = _load_souvenir_descriptions()
+
 # ── Загрузка кэша описаний способностей ──────────────────────────────────────
 
 _ABILITY_DESC_CACHE: dict[int, dict] = {}
@@ -440,8 +451,17 @@ def item_tooltip(item_title: str, item_id=None) -> str:
     """Текст тултипа предмета: название, цена и описание (если есть)."""
     # Event versions can share a name with a standard item but have different
     # prices and effects. Do not display the standard item's tooltip for them.
-    if _item_id(item_id) in _DARK_CARNIVAL_ITEMS:
-        return _clean_text(item_title) or "Предмет"
+    event_id = _item_id(item_id)
+    if event_id in _DARK_CARNIVAL_ITEMS:
+        title = _clean_text(item_title) or "Предмет"
+        desc = _SOUVENIR_DESCRIPTIONS.get(event_id)
+        if not desc:
+            return title
+        # The localization uses game variables and markup. Do not guess values.
+        import html
+        desc = re.sub(r"%[a-zA-Z0-9_]+%(?:%%)?", "[…]", desc)
+        desc = html.unescape(re.sub(r"<[^>]*>", " ", desc)).replace("\\n", " ")
+        return f"{title} — {_truncate(desc, 450)} (значения […] недоступны)"
     slug = _item_slug(item_title)
     # Отображаемые названия не всегда совпадают со slug (Blink Dagger → blink).
     # Сопоставляем по английскому имени, не используя русское название как заголовок.
