@@ -7,6 +7,7 @@ from .icons import get_ability_description
 from .talents import is_talent
 from .hero_strategies import get_counter_heroes
 from .macro_analyzer import BENCHMARKS
+from .match_guidance import recommendation_kind, midway_tips
 
 
 def _number(value):
@@ -108,7 +109,7 @@ def _prepare_team_metrics(rows):
     return averages
 
 
-def prepare_match_view(details, player, hero_name):
+def prepare_match_view(details, player, hero_name, event_data=None):
     teams = {0: [], 1: []}
     for raw in details.get("players") or []:
         if not isinstance(raw, dict) or not isinstance(raw.get("player_slot"), int):
@@ -153,13 +154,20 @@ def prepare_match_view(details, player, hero_name):
     own_name = hero_name(player.get("hero_id") or 0)
     counters = [enemy_names[n.casefold()] for n in get_counter_heroes(own_name)
                 if n.casefold() in enemy_names]
+    kind = recommendation_kind(details, event_data)
     tips = []
-    if _number(player.get("gold_per_min")) and player["gold_per_min"] < BENCHMARKS["gpm"]["low"]:
-        tips.append("GPM ниже ориентира: старайтесь не терять время между волнами крипов и лагерями.")
-    if _number(player.get("xp_per_min")) and player["xp_per_min"] < BENCHMARKS["xpm"]["low"]:
-        tips.append("XPM ниже ориентира: следите за получением опыта на линии и в командных боях.")
-    if _number(player.get("deaths")) and player["deaths"] >= BENCHMARKS["deaths"]["warn"]:
-        tips.append("Много смертей: перед дракой проверяйте обзор карты и позицию соперников.")
+    if kind == 'midway':
+        tips = midway_tips(event_data, player, hero_name)
+    elif kind == 'event_unknown':
+        tips = ['Если это «Балаган безумия»: выбирайте сувениры под способности героя, проверяйте примочки и берегите жизни в комнатах.',
+                'Если это «Балаган безумия»: сравнивайте компоненты и реликвии в лавке, учитывая случайный ассортимент и стоимость перебросов.']
+    elif kind == 'competitive':
+        if _number(player.get("gold_per_min")) and player["gold_per_min"] < BENCHMARKS["gpm"]["low"]:
+            tips.append("GPM ниже ориентира: старайтесь не терять время между волнами крипов и лагерями.")
+        if _number(player.get("xp_per_min")) and player["xp_per_min"] < BENCHMARKS["xpm"]["low"]:
+            tips.append("XPM ниже ориентира: следите за получением опыта на линии и в командных боях.")
+        if _number(player.get("deaths")) and player["deaths"] >= BENCHMARKS["deaths"]["warn"]:
+            tips.append("Много смертей: перед дракой проверяйте обзор карты и позицию соперников.")
     duration = details.get("duration")
     rates = []
     if _number(duration) and duration > 0:
@@ -203,5 +211,6 @@ def prepare_match_view(details, player, hero_name):
         draft.append(entry)
     draft.sort(key=lambda p: (not isinstance(p.get("order"), int), p.get("order") if isinstance(p.get("order"), int) else 0))
     return {"teams": teams, "comparison": comparison, "contribution": contribution,
+            "recommendation_kind": kind,
             "counters": counters, "tips": tips, "our_team": our_team, "draft": draft,
             "rates": rates, "mvp": mvp, "scoreboard_averages": scoreboard_averages}

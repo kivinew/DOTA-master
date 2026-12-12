@@ -6,12 +6,12 @@ from flask import render_template
 from app import app
 
 
-def _render_overview(players, analysis=None):
+def _render_overview(players, analysis=None, game_mode=22):
     from analysis.match_view import prepare_match_view
     from analysis.macro_analyzer import _hero_name
     from analysis.talents import build_talent_tree
     player = players[0]
-    match = {'match_id': 9098079575, 'duration': 1200, 'radiant_win': True,
+    match = {'match_id': 9098079575, 'duration': 1200, 'radiant_win': True, 'game_mode': game_mode,
              'radiant_score': 24, 'dire_score': 18, 'players': players, 'picks_bans': []}
     with app.test_request_context('/match/9098079575'):
         return render_template('match_overview.html', match=match, player=player,
@@ -140,3 +140,22 @@ def test_neutral_item_renders_when_other_slots_are_unavailable():
                               'item_neutral': 12358}])
     assert '/static/items/dark_carnival/12358.png' in html
     assert 'Данные о слоте недоступны' in html
+
+
+def test_event_hides_regular_skill_and_item_notes_even_when_data_is_complete():
+    p = {'player_slot': 0, 'hero_id': 45, 'item_0': 12354, 'items_available_for_notes': True,
+         'ability_upgrades_arr': [5186]}
+    analysis = {'skill_build': {'notes': ['PvP прокачка']}, 'item_build': {'notes': ['PvP сборка']}}
+    html = _render_overview([p], analysis, game_mode=19)
+    assert 'PvP прокачка' not in html and 'PvP сборка' not in html
+    assert 'Балаган безумия: общие советы' in html
+    assert 'Контрпик' not in html
+
+
+def test_unknown_mode_does_not_receive_pvp_build_recommendations():
+    p = {'player_slot': 0, 'hero_id': 45, 'item_0': 1, 'items_available_for_notes': True,
+         'ability_upgrades_arr': [5186]}
+    html = _render_overview([p], {'skill_build': {'notes': ['PvP прокачка']},
+                                  'item_build': {'notes': ['PvP сборка']}}, game_mode=None)
+    assert 'PvP прокачка' not in html and 'PvP сборка' not in html
+    assert 'нет проверенных рекомендаций' in html

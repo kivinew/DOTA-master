@@ -658,6 +658,8 @@ def item_img_url(item_id: int) -> str:
 
     event_item = _DARK_CARNIVAL_ITEMS.get(item_id)
     if event_item is not None:
+        if event_item.get("icon") == "recipe":
+            return "/static/items/recipe.png"
         icon_path = os.path.join(PROJECT_ROOT, "static", "items", "dark_carnival", f"{item_id}.png")
         if event_item.get("icon") and os.path.isfile(icon_path):
             return f"/static/items/dark_carnival/{item_id}.png"

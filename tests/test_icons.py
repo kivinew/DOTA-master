@@ -100,7 +100,8 @@ def test_dark_carnival_ids_use_event_names_and_icons_not_neutral_versions():
 
 def test_event_and_unknown_items_use_safe_fallbacks():
     assert item_name(12247) == 'Item_12247'  # recipe without localized name
-    assert item_img_url(12247) == '/static/items/item_placeholder.svg'
+    assert item_img_url(12247) == '/static/items/recipe.png'
+    assert item_img_url(12228) == '/static/items/item_placeholder.svg'
     assert item_name(999999) == 'Item_999999'
     assert item_img_url(999999) == '/static/items/item_placeholder.svg'
     assert hero_item_name({'id': 12247, 'name': 'Recipe'}) == 'Recipe'

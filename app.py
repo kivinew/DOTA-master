@@ -889,11 +889,14 @@ def _stratz_match_page(match_id, local_match, requested_source):
     from analysis.macro_analyzer import _hero_name
     from analysis.talents import build_talent_tree
     from analysis.match_view import prepare_match_view
+    from analysis.dark_carnival import load_event_view
     from datetime import datetime, timedelta, timezone
 
     details = get_match_details(match_id)
     if not details:
         return None
+    if details.get("game_mode") is None and local_match:
+        details = dict(details, game_mode=local_match.get("game_mode_id", local_match.get("game_mode")))
     players = details.get("players") or []
     player = next((p for p in players if p.get("account_id") == ACCOUNT_ID), None)
     if player is None and local_match:
@@ -913,7 +916,7 @@ def _stratz_match_page(match_id, local_match, requested_source):
     return render_template("match_overview.html", match=details, player=player,
                            requested_source=requested_source, actual_source="stratz",
                            hero_name=_hero_name, match_date=match_date,
-                           view=prepare_match_view(details, player, _hero_name),
+                           view=prepare_match_view(details, player, _hero_name, load_event_view(match_id)),
                            talent_tree=build_talent_tree(player.get("hero_id"), player.get("ability_upgrades_arr")))
 
 
@@ -1025,10 +1028,11 @@ def match_detail_page(match_id):
     if contribution_player is None:
         contribution_player = {"hero_id": analysis.get("hero_id"), "player_slot": player_slot}
     from analysis.match_view import prepare_match_view
+    from analysis.dark_carnival import load_event_view
     view_details = dict(d or {}, match_id=match_id, picks_bans=draft_events)
     if view_details.get("game_mode") is None and local_match:
-        view_details["game_mode"] = local_match.get("game_mode")
-    view = prepare_match_view(view_details, contribution_player, _hero_name)
+        view_details["game_mode"] = local_match.get("game_mode_id", local_match.get("game_mode"))
+    view = prepare_match_view(view_details, contribution_player, _hero_name, load_event_view(match_id))
     # Рекомендации о недостающих предметах возможны только при полном инвентаре.
     contribution_player["items_available_for_notes"] = all(
         contribution_player.get(f"item_{i}") is not None for i in range(6))
