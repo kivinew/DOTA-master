@@ -124,6 +124,14 @@ def prepare_match_view(details, player, hero_name, event_data=None):
         row["items_available"] = row.get("items_available", any(row.get(f"item_{i}") is not None for i in range(6)))
         k, d, a = (row.get(key) for key in ("kills", "deaths", "assists"))
         row["kda"] = round((k + a) / max(d, 1), 1) if all(_number(v) and v >= 0 for v in (k, d, a)) else None
+        # A replay entry is associated only when both hero and slot agree.
+        row["souvenirs"] = []
+        if isinstance(event_data, dict) and row["player_slot"] in range(4):
+            matched = [entry for entry in event_data.get("players", [])
+                       if isinstance(entry, dict) and entry.get("slot") == row["player_slot"]
+                       and row["name"] and str(entry.get("hero") or "").casefold() == str(row["name"]).casefold()]
+            if len(matched) == 1 and isinstance(matched[0].get("souvenirs"), list):
+                row["souvenirs"] = matched[0]["souvenirs"]
         row["abilities"] = []
         for aid in row.get("ability_upgrades_arr") or []:
             if not isinstance(aid, int) or is_talent(aid):

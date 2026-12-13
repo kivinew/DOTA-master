@@ -18,6 +18,12 @@
         {% endif %}
     </div>
     {% else %}<span class="muted fs-xs">Предметы недоступны</span>{% endif %}
+    {% if p.souvenirs %}
+    <div class="score-souvenirs" aria-label="Сувениры {{ p.name }} из повтора">
+        <span class="muted fs-xs">Сувениры · снимок повтора</span>
+        <div class="score-souvenir-icons">{% for souvenir in p.souvenirs %}<span class="item-tooltip" tabindex="0" role="img" aria-label="{{ souvenir.name }}" data-tooltip="{{ item_tooltip(souvenir.name, souvenir.id) }}"><img class="draft-item-img" src="{{ item_img_url(souvenir.id) if souvenir.id else url_for('static', filename='items/item_placeholder.svg') }}" alt="{{ souvenir.name }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='items/item_placeholder.svg') }}';"></span>{% endfor %}</div>
+    </div>
+    {% endif %}
 {% endmacro %}
 
 {% macro metric(metric) %}

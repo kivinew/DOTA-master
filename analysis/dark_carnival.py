@@ -144,5 +144,7 @@ def load_event_view(match_id):
                             ('Золото', 'gold'), ('Ценность', 'net_worth'), ('Билеты', 'tickets'))]})
     stars = data.get('stars')
     return {'difficulty': _number(data.get('difficulty')), 'max_round': data['max_round'],
+            'parser': data.get('parser') if data.get('parser') == 'gem-dota' else 'dc_replay',
+            'match_id_verified': data.get('parser') == 'gem-dota' and data.get('match_id_verified') is True,
             'stars': [_number(s) for s in stars[:100]] if isinstance(stars, list) else [],
             'players': sorted(players, key=lambda p: p['slot'])}
