@@ -9,7 +9,7 @@ import json
 import re
 from pathlib import Path
 
-from .icons import ABILITY_SLUG_CACHE, _ABILITY_DESC_CACHE
+from .icons import ABILITY_SLUG_CACHE, _ABILITY_DESC_CACHE, _DARK_CARNIVAL_ABILITIES, get_ability_description
 
 _DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "hero_ability_names.json"
 try:
@@ -21,7 +21,7 @@ except (OSError, ValueError):
 
 def is_talent(ability_id) -> bool:
     try:
-        slug = ABILITY_SLUG_CACHE.get(int(ability_id), "")
+        slug = ABILITY_SLUG_CACHE.get(int(ability_id), "") or _DARK_CARNIVAL_ABILITIES.get(int(ability_id), {}).get("slug", "")
     except (TypeError, ValueError):
         return False
     return slug.startswith("special_bonus_")
@@ -29,7 +29,7 @@ def is_talent(ability_id) -> bool:
 
 def _name(ability_id: int, fallback: str) -> str:
     slug = ABILITY_SLUG_CACHE.get(ability_id, "")
-    name = _ABILITY_DESC_CACHE.get(slug, {}).get("dname") or fallback
+    name = get_ability_description(ability_id).get("dname") or fallback
     # Значения могут отсутствовать в локальном справочнике; не выдумываем их.
     return re.sub(r"\{[^}]+\}", "…", name) or f"Talent {ability_id}"
 

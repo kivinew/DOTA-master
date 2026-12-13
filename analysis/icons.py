@@ -249,6 +249,17 @@ def _load_item_template_cache() -> dict[str, dict]:
 _ITEM_TEMPLATE_CACHE = _load_item_template_cache()
 
 
+def _load_dark_carnival_abilities():
+    try:
+        with open(os.path.join(PROJECT_ROOT, "data", "dark_carnival_abilities.json"), encoding="utf-8") as f:
+            return {int(k): v for k, v in _json.load(f).items() if isinstance(v, dict)}
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+_DARK_CARNIVAL_ABILITIES = _load_dark_carnival_abilities()
+
+
 def get_ability_description(ability_id: int) -> dict:
     """Получить полное описание способности по ID.
 
@@ -256,6 +267,14 @@ def get_ability_description(ability_id: int) -> dict:
     Returns empty dict if not found.
     Название — английское, описание и подписи параметров — русские, если доступны.
     """
+    event = _DARK_CARNIVAL_ABILITIES.get(ability_id)
+    if event:
+        result = {}
+        if event.get("name"):
+            result["dname"] = event["name"]
+        if event.get("desc"):
+            result["desc"] = event["desc"]
+        return result
     slug = ABILITY_SLUG_CACHE.get(ability_id)
     if not slug:
         return {}
@@ -698,6 +717,14 @@ def ability_img_url(ability_id: int) -> str:
         return "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/items/aghanims_shard_lg.png"
     if ability_id == 6541:  # Moon Shard
         return "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/items/moon_shard_lg.png"
+
+    event = _DARK_CARNIVAL_ABILITIES.get(ability_id)
+    if event:
+        if event.get("icon"):
+            return f"/static/abilities/dark_carnival/{ability_id}.png"
+        if event.get("slug", "").startswith("special_bonus_"):
+            return "/static/abilities/talent_generic.svg"
+        return "/static/items/item_placeholder.svg"
 
     slug = ABILITY_SLUG_CACHE.get(ability_id)
     if slug:

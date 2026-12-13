@@ -1,0 +1,546 @@
+{
+  "12009": {
+    "slug": "muerta_supernatural_dc",
+    "name": "Supernatural",
+    "desc": "Muerta gains bonus Spell Amplification at the end of every stage in which she did not die.",
+    "icon": true
+  },
+  "12010": {
+    "slug": "legion_commander_gladiators_unite",
+    "name": "Gladiators, Unite!",
+    "desc": "Legion Commander calls her allied heroes together to fight in an arena. Anytime an allied unit within the arena gets a kill, all allied units in the arena are healed and gain bonus damage. Allies gain […] of the bonus damage Legion Commander gains. Each cast, the first […] bonus damage Legion Commander earns is permanent, and the first […] of that for each ally. Any bonus damage beyond that is temporary and lasts until the end of the stage."
+  },
+  "12011": {
+    "slug": "muerta_spectral_blast",
+    "name": "Spectral Blast",
+    "desc": "Muerta blasts spectral bullet in a cone in front of her. Impacted enemies are damaged, knocked back and become ethereal for […]s, rendering them immune to physical damage and unable to attack. The target is slowed and […] more vulnerable to magic damage.",
+    "icon": true
+  },
+  "12012": {
+    "slug": "largo_dc_catchy_lick",
+    "name": "Catchy Lick",
+    "desc": "Largo licks the targeted unit with his tongue, pulling it back a short distance, applying a basic dispel, and dealing damage if it's an enemy. Enemies dragged through by the pull take a portion of that damage and also get pulled. Killing or dispelling an effect from a target grants Largo temporary health regeneration. DISPEL TYPE: Basic Dispel",
+    "icon": true
+  },
+  "12013": {
+    "slug": "venomancer_snakekiss",
+    "name": "Snakekiss",
+    "desc": "Venomancer attaches a friendly Spawn of Aktok onto one of his allies, applying an instant heal, healing them every second and granting bonus movespeed and attack speed. While attached, every time the target or any unit controlled by the target attacks the initial heal will be applied again.",
+    "icon": true
+  },
+  "12014": {
+    "slug": "lina_dragon_slave_dc",
+    "name": "Dragon Slave",
+    "desc": "Lina channels the breath of a dragon, sending out a wave of fire that scorches every enemy in its path.",
+    "icon": true
+  },
+  "12690": {
+    "slug": "mirana_starfall_dc",
+    "name": "Starstorm",
+    "desc": "Calls down a wave of meteors to damage nearby enemy units. The closest enemy unit to Mirana in a […] radius will be struck a second time.",
+    "icon": true
+  },
+  "12987": {
+    "slug": "mirana_celestial_quiver_dc",
+    "name": "Celestial Quiver",
+    "desc": "Mirana's next attack will have bonus magic damage and item potency.",
+    "icon": true
+  },
+  "12015": {
+    "slug": "crystal_maiden_frostbite_dc",
+    "name": "Frostbite",
+    "desc": "Hurls a shard of ice at an enemy unit, encasing it in ice, prohibiting movement and attack, while dealing damage over time. Enemies the shard passes through on its way are frozen as well. Deals […]x damage to non-ancient creeps.",
+    "icon": true
+  },
+  "12016": {
+    "slug": "crystal_maiden_brilliance_aura_dc",
+    "name": "Arcane Aura",
+    "desc": "Gives mana regeneration to all friendly units on the map. Crystal Maiden passively gains mana regen amplification. Can be casted on yourself or allies to restore mana.",
+    "icon": true
+  },
+  "12017": {
+    "slug": "crystal_maiden_freezing_field_dc",
+    "name": "Freezing Field",
+    "desc": "CHANNELED - Surrounds Crystal Maiden with […] random icy explosions that slow enemies and deal massive damage. Lasts […] seconds.",
+    "icon": true
+  },
+  "12018": {
+    "slug": "crystal_maiden_freezing_field_stop_dc",
+    "name": "Stop Freezing Field",
+    "desc": "Immediately stops the Freezing Field",
+    "icon": true
+  },
+  "13073": {
+    "slug": "sniper_headshot_dc",
+    "name": "Headshot",
+    "desc": "Sniper increases his accuracy, giving him a chance to deal […] extra damage and knock back his enemies. Knockback distance increases based on how close the enemy is to Sniper. Headshots briefly slow enemy movement and attack speed by […].",
+    "icon": true
+  },
+  "12019": {
+    "slug": "sniper_take_aim_dc",
+    "name": "Take Aim",
+    "desc": "Passively increases Sniper's attack range by […]. On cast, Sniper gains increased vision, Headshot chance, and attack range. Slows you by […] for the duration and restricts your vision to a frontal cone.",
+    "icon": true
+  },
+  "12020": {
+    "slug": "sniper_assassinate_dc",
+    "name": "Assassinate",
+    "desc": "Sniper locks onto a target enemy unit and, after a short aiming duration, fires a devastating shot that deals Sniper's attack damage plus bonus damage at long range and mini-stuns the target.",
+    "icon": true
+  },
+  "12021": {
+    "slug": "shredder_whirling_death_dc",
+    "name": "Whirling Death",
+    "desc": "Timbersaw whirls extremely sharp edges, damaging enemies and destroying trees around him in an area. Whirling Death will deal bonus damage per tree destroyed. Timbersaw gains bonus attributes for each unit hit.",
+    "icon": true
+  },
+  "12046": {
+    "slug": "darkcarnival_slark_dark_pact",
+    "name": "Dark Pact",
+    "desc": "After a short delay, Slark purges most negative debuffs and deals damage to enemy units around him, healing Slark for a percentage of the damage dealt to each enemy. DISPEL TYPE: Strong Dispel",
+    "icon": true
+  },
+  "12047": {
+    "slug": "darkcarnival_slark_pounce",
+    "name": "Pounce",
+    "desc": "Slark leaps forward, attacking every enemy he comes in contact with and grabbing the first Captain he connects with. That unit is leashed, and can only move a limited distance away from Slark's landing position.",
+    "icon": true
+  },
+  "12048": {
+    "slug": "darkcarnival_slark_essence_shift",
+    "name": "Essence Shift",
+    "desc": "Slark gains 1 temporary agility every time he hits an enemy.",
+    "icon": true
+  },
+  "12049": {
+    "slug": "darkcarnival_slark_shadow_dance",
+    "name": "Shadow Dance",
+    "desc": "When activated, Slark hides himself in a cloud of shadows, becoming immune to detection. Attacking, casting spells, and using items will not reveal Slark. Additionally, Slark gains bonus movement speed and health regeneration.",
+    "icon": true
+  },
+  "12050": {
+    "slug": "darkcarnival_slark_saltwater_shiv",
+    "name": "Saltwater Shiv",
+    "desc": "Slark slices the target with his salty shiv, stealing a portion of the target's movement speed, Health Regen and Health Restoration. Creeps provide […] of the stolen attributes. These effects stack independently.",
+    "icon": true
+  },
+  "12114": {
+    "slug": "dark_seer_wall_of_replica_dc",
+    "name": "Wall of Replica",
+    "desc": "Raises a wall of warping light that slows, damages, and creates replicas of any enemy unit that crosses it. Enemy replicas serve at the Dark Seer's will. Each enemy unit is replicated only once per wall. Replicas of Captains have […] of the Captain's maximum health.",
+    "icon": true
+  },
+  "12115": {
+    "slug": "void_spirit_aether_remnant_dc",
+    "name": "Aether Remnant",
+    "desc": "Void Spirit dispatches a remnant to the target location. The remnant stands watch over the region, facing the direction of his vector. When a unit crosses its gaze, the remnant pulls in and damages all enemies around that unit. The remnant keeps pulling for the full pull duration.",
+    "icon": true
+  },
+  "12116": {
+    "slug": "void_spirit_resonant_pulse_dc",
+    "name": "Resonant Pulse",
+    "desc": "Void Spirit wraps himself in a protective shield that absorbs physical damage and emits a single damaging pulse around him. The shield gains increased damage absorption for each enemy hero or captain the pulse hits, and a smaller amount for each other unit.",
+    "icon": true
+  },
+  "12117": {
+    "slug": "void_spirit_intrinsic_edge_dc",
+    "name": "Intrinsic Edge",
+    "desc": "Void Spirit gains […] more attack damage per point of each attribute, and […] more HP regen from Strength, attack speed from Agility, and mana regen from Intelligence.",
+    "icon": true
+  },
+  "12118": {
+    "slug": "legion_commander_overwhelming_odds_dc",
+    "name": "Overwhelming Odds",
+    "desc": "Turns the foes' numbers against them, dealing a […] impact slow for […]s and damage to all enemies in the area. Damage increases with each enemy unit or hero in the area, and grants Legion Commander bonus attack speed.",
+    "icon": true
+  },
+  "13280": {
+    "slug": "legion_commander_moment_of_courage_dc",
+    "name": "Moment of Courage",
+    "desc": "When attacked a number of times, Legion Commander will counter-attack her target with bonus lifesteal. Legion Commander's own attacks also count toward the trigger.",
+    "icon": true
+  },
+  "12119": {
+    "slug": "dark_seer_vacuum_dc",
+    "name": "Vacuum",
+    "desc": "Dark Seer creates a vacuum over the target area that sucks in enemy units, disrupting them and dealing damage.",
+    "icon": true
+  },
+  "12120": {
+    "slug": "dark_seer_surge_dc",
+    "name": "Surge",
+    "desc": "Charges a target friendly unit with power, giving it a brief burst of phased movement speed, giving it max speed and unslowable status.",
+    "icon": true
+  },
+  "12121": {
+    "slug": "dark_seer_normal_punch_dc",
+    "name": "Normal Punch",
+    "desc": "Passive ability. Causes Dark Seer's next attack on any enemy unit to have True Strike, knock a replica out of the victim, damaging and stunning them based on how far Dark Seer has moved in the past […] seconds. The victim damages and knocks back every enemy it is knocked into.",
+    "icon": true
+  },
+  "12234": {
+    "slug": "axe_one_man_army_dc",
+    "name": "One Man Army",
+    "desc": "Axe gains Strength based on […] of his Armor.",
+    "icon": true
+  },
+  "12595": {
+    "slug": "axe_berserkers_call_dc",
+    "name": "Berserker's Call",
+    "desc": "Axe taunts nearby enemy units, forcing them to attack him while he gains bonus armor and attack speed during the duration.",
+    "icon": true
+  },
+  "12123": {
+    "slug": "axe_counter_helix_dc",
+    "name": "Counter Helix",
+    "desc": "After a receiving a set number of attacks or attacking enemy units , Axe will perform a helix counter attack, dealing pure damage to all nearby enemies.",
+    "icon": true
+  },
+  "12124": {
+    "slug": "axe_culling_blade_dc",
+    "name": "Culling Blade",
+    "desc": "Axe leaps forward into combat. Upon landing, Axe delivers a strike to all enemies in a small area around his position. Captains and bosses take pure damage; other enemies are killed instantly. Captains left below the execute threshold are killed. Killing an enemy grants Axe and nearby allies a temporary speed bonus.",
+    "icon": true
+  },
+  "12125": {
+    "slug": "axe_battle_hunger_dc",
+    "name": "Battle Hunger",
+    "desc": "Enrages an allied unit, healing them over time and granting them lifesteal on all damage for the duration.",
+    "icon": true
+  },
+  "12126": {
+    "slug": "invoker_cold_snap_dc",
+    "name": "Cold Snap",
+    "desc": "Invoker draws the heat from an enemy, chilling them to their very core for a duration based on the level of Quas . The enemy will take damage and be briefly frozen. Further damage taken in this state will freeze the enemy again, dealing bonus damage. The enemy can only be frozen so often, but the freeze cooldown decreases based on the level of Quas . Each freeze also freezes and damages enemies within […] radius of the target.",
+    "icon": true
+  },
+  "12127": {
+    "slug": "invoker_tornado_dc",
+    "name": "Tornado",
+    "desc": "Unleashes a fast moving tornado that picks up enemy units in its path, suspending them helplessly in the air shortly before allowing them to plummet to their doom. Travels further based on the level of Wex . Holds enemies in the air for a duration based on the level of Quas . Deals base damage plus added damage based on levels in Wex . DISPEL TYPE: Basic Dispel",
+    "icon": true
+  },
+  "12128": {
+    "slug": "invoker_emp_dc",
+    "name": "E.M.P.",
+    "desc": "Invoker builds up a charge of electromagnetic energy at a targeted location which automatically detonates after […] seconds. The detonation damages all enemies in an area based on the level of Wex , and Invoker restores […] mana for each unit hit, or […] for each Captain.",
+    "icon": true
+  },
+  "13133": {
+    "slug": "invoker_chaos_meteor_dc",
+    "name": "Chaos Meteor",
+    "desc": "Invoker pulls a flaming meteor from space onto the targeted location. Upon landing, the meteor rolls forward, constantly dealing damage based on the level of Exort , and rolling further based on the level of Wex . Units hit by the meteor will also be set on fire for a short time, receiving additional damage based on the level of Exort .",
+    "icon": true
+  },
+  "12129": {
+    "slug": "invoker_sun_strike_dc",
+    "name": "Sun Strike",
+    "desc": "Sends a catastrophic ray of fierce energy from the sun at any targeted location, incinerating all enemies standing beneath it once it reaches the earth. Deals damage based on the level of Exort . Every enemy hit takes the full damage.",
+    "icon": true
+  },
+  "12130": {
+    "slug": "techies_minefield_sign_dc",
+    "name": "Minefield Sign",
+    "desc": "Plants a warning sign at the target location. After […] second, the area within […] units becomes a minefield for […] seconds, dealing damage to enemy units every […] units they move within it.",
+    "icon": true
+  },
+  "12132": {
+    "slug": "kunkka_x_marks_the_spot_dc",
+    "name": "X Marks the Spot",
+    "desc": "Kunkka marks his position with an X and returns to it after several seconds. Kunkka can trigger the return at any time during the duration. While marked, Kunkka gains bonus movement speed and armor. When he returns, enemies along the line to the X take damage.",
+    "icon": true
+  },
+  "12133": {
+    "slug": "kunkka_return_dc",
+    "name": "Return",
+    "desc": "Returns Kunkka to the X, damaging enemies along the way.",
+    "icon": true
+  },
+  "12145": {
+    "slug": "gyrocopter_rocket_barrage_dc",
+    "name": "Rocket Barrage",
+    "desc": "Launches a salvo of rockets at nearby enemy units in a radius around the Gyrocopter. Lasts […] seconds.",
+    "icon": true
+  },
+  "13162": {
+    "slug": "gyrocopter_homing_missile_dc",
+    "name": "Homing Missile",
+    "desc": "Fires a homing missile to seek the targeted enemy unit. The missile gains speed over time, dealing damage and stunning when it impacts the target. Impacted enemies take increased damage for a limited duration.",
+    "icon": true
+  },
+  "12851": {
+    "slug": "gyrocopter_side_gunner_spawn_ability_dc",
+    "name": "Side Gunner",
+    "desc": "Gyrocopter gains […] Side Gunners that attack enemy units in a […] unit radius every […]s with his attack.",
+    "icon": true
+  },
+  "12146": {
+    "slug": "shredder_timber_chain_dc",
+    "name": "Timber Chain",
+    "desc": "Timbersaw fires a chain that embeds itself in the first tree it hits, pulling him towards it. Any enemy in the path takes damage.",
+    "icon": true
+  },
+  "12000": {
+    "slug": "shredder_reactive_armor_dc",
+    "name": "Reactive Armor",
+    "desc": "Each time Timbersaw is attacked or takes spell damage , he gains increased health regen and armor. Attacks and spell damage from Captains and Bosses grant […] stacks.",
+    "icon": true
+  },
+  "13070": {
+    "slug": "techies_reactive_tazer_dc",
+    "name": "Reactive Tazer",
+    "desc": "Techies trigger an electric charge on the target ally, giving them bonus movement speed for a short period of time. Enemies attacking the target take damage and are temporarily disarmed and get a Basic Dispel. At the end of the effect or if detonated early with the sub-ability, the charge explodes, disarming all enemies within the radius and dealing damage.",
+    "icon": true
+  },
+  "13071": {
+    "slug": "techies_reactive_tazer_stop_dc",
+    "name": "Detonate Tazer",
+    "desc": "Detonate Reactive Tazer immediately.",
+    "icon": true
+  },
+  "13011": {
+    "slug": "marci_special_delivery_dc",
+    "name": "Special Delivery",
+    "desc": "Marci summons her courier, which flies to the target location and back to her. Along the way, it deals […] damage to enemies within […] radius, breaks crates, and collects pickups, delivering them to Marci when it returns.",
+    "icon": true
+  },
+  "13124": {
+    "slug": "marci_grapple_dc",
+    "name": "Dispose",
+    "desc": "Marci grabs an allied or enemy target and throws it effortlessly behind her, damaging and slowing the unit if it's an enemy. Any enemy units in the landing area will also be damaged and slowed.",
+    "icon": true
+  },
+  "13125": {
+    "slug": "marci_grapple_throw_dc",
+    "name": "Throw",
+    "desc": "Marci throws every unit she is holding to the target location, dealing Dispose's impact damage and slow to enemies in the landing area.",
+    "icon": true
+  },
+  "13126": {
+    "slug": "marci_bodyguard_dc",
+    "name": "Bodyguard",
+    "desc": "Passively grants Marci lifesteal and bonus attack damage. When cast on an ally, she provides them with […] of her passive lifesteal and attack damage bonus. Additionally Marci creates a shared all damage barrier for herself and her partner. As Marci attacks heroes, […] of the damage dealt restores the barrier.",
+    "icon": true
+  },
+  "13031": {
+    "slug": "arc_warden_flux_dc",
+    "name": "Flux",
+    "desc": "Infuses a lone enemy unit with swirling, volatile energy, dealing damage over time and slowing the target. Nearby creeps around the target are constantly knocked back. Can target allies to heal them and increase their movement speed instead of damaging them and slowing them down. Movement speed bonus on allies is halved.",
+    "icon": true
+  },
+  "13032": {
+    "slug": "arc_warden_magnetic_field_dc",
+    "name": "Magnetic Field",
+    "desc": "Arc Warden generates a circular distortion field of magnetic energy. The Magnetic Field grants bonus attack speed and protects allied units within it by evading attacks coming from outside the field.",
+    "icon": true
+  },
+  "13036": {
+    "slug": "arc_warden_spark_wraith_dc",
+    "name": "Spark Wraith",
+    "desc": "Summons a Spark Wraith that slowly materializes and patrols a targeted area until an enemy comes within its range. Once a target has been found the wraith fuses with them, dealing magical damage and slowing the unit and enemies around it .",
+    "icon": true
+  },
+  "13030": {
+    "slug": "arc_warden_tempest_double_dc",
+    "name": "Tempest Double",
+    "desc": "Briefly refocusing its fractured elements into a single form, the Arc Warden is able to create a perfect electrical duplication of itself. The duplicate can use all of Arc Warden's current items and spells, except most consumables and items that drop on death. The duplicate has separate item and ability cooldowns. The Tempest Double loses its sense of self and fractures over time, becoming slower and less accurate.",
+    "icon": true
+  },
+  "13163": {
+    "slug": "arc_warden_summon_runes_dc",
+    "name": "Runic Infusion",
+    "desc": "Summon […] random Runes from Regeneration, Double Damage, Arcane, Haste, and Shield. The duration of these Rune buffs are decreased.",
+    "icon": true
+  },
+  "13189": {
+    "slug": "dazzle_shadow_wave_dc",
+    "name": "Shadow Wave",
+    "desc": "Sends out a bolt of power that arcs between allies, healing them while damaging any enemy units standing nearby. Dazzle is always healed by Shadow Wave. Shadow Wave can bounce to a unit multiple times in a single cast.",
+    "icon": true
+  },
+  "13247": {
+    "slug": "dazzle_nothl_projection_dc",
+    "name": "Nothl Projection",
+    "desc": "Dazzle departs his body, traveling through the Nothl Realm as an invulnerable spirit that can cast spells, attack, and use items, leaving his body behind in the world with a visible tether. While active, Dazzle's basic abilities are empowered: Poison Touch hexes enemies, Shallow Grave heals upon expiration, and Shadow Wave has reduced cooldown. The effect can be ended early, and Dazzle returns to the body at the end. Souvenirs and Augments are duplicated on Dazzle's Spirit, and his body is invisible and takes […] less damage while his spirit is away.",
+    "icon": true
+  },
+  "13169": {
+    "slug": "spirit_breaker_charge_of_darkness_dc",
+    "name": "Charge of Darkness",
+    "desc": "Spirit Breaker fixes his sight on an enemy unit and starts charging through all objects, starting at […] of the bonus speed and reaching his max speed and gaining Debuff Immunity after […]s. All enemy units passed through and the targeted unit will be hit by a Greater Bash. If the targeted unit dies, Spirit Breaker will change his target to the nearest enemy unit to that location. Does not pierce debuff immunity.",
+    "icon": true
+  },
+  "13170": {
+    "slug": "spirit_breaker_greater_bash_dc",
+    "name": "Greater Bash",
+    "desc": "Gives a chance to stun and knockback an enemy unit on an attack. Deals a percentage of movement speed as damage. Does not pierce debuff immunity.",
+    "icon": true
+  },
+  "13168": {
+    "slug": "spirit_breaker_nether_strike_dc",
+    "name": "Nether Strike",
+    "desc": "Spirit Breaker slips into the nether realm and reappears at the target location, striking all enemies within […] units. Each enemy struck is hit by a Greater Bash of the current level and takes bonus damage. Knocks back for double the normal distance. Does not pierce debuff immunity.",
+    "icon": true
+  },
+  "13190": {
+    "slug": "ursa_fury_swipes_dc",
+    "name": "Fury Swipes",
+    "desc": "Ursa's claws dig deeper wounds in the enemy, causing consecutive attacks to the same enemy to deal more damage. Stacks up to […] times. If the same target is not attacked after […] seconds, the bonus damage is lost. Stacks on bosses last […] seconds.",
+    "icon": true
+  },
+  "13235": {
+    "slug": "oracle_fortunes_end_dc",
+    "name": "Fortune's End",
+    "desc": "CHANNELED - Gathers Oracle's power into a bolt of scouring energy that, when released, damages, roots, and dispels enemies of buffs in an area around the target. If target is an ally it will only dispel debuffs. The root duration increases with channeling time. DISPEL TYPE: Basic Dispel",
+    "icon": true
+  },
+  "13250": {
+    "slug": "oracle_fates_edict_dc",
+    "name": "Fate's Edict",
+    "desc": "Oracle enraptures an ally and grants them […] incoming damage reduction. Has […] charges. Grants […] incoming damage reduction against Purifying Flames.",
+    "icon": true
+  },
+  "13251": {
+    "slug": "oracle_purifying_flames_dc",
+    "name": "Purifying Flames",
+    "desc": "Burns away impurities, dealing heavy magic damage to the target before causing them to regenerate health over time. The amount of health regenerated over its duration exceeds the amount of initial damage. Can be cast on enemies and allies.",
+    "icon": true
+  },
+  "13252": {
+    "slug": "oracle_false_promise_dc",
+    "name": "False Promise",
+    "desc": "Temporarily alters an ally's destiny, delaying any healing or damage taken until False Promise ends. Any healing that is delayed by False Promise is amplified. Removes most negative status effects and disables on initial cast. DISPEL TYPE: Strong Dispel",
+    "icon": true
+  },
+  "13253": {
+    "slug": "oracle_rain_of_destiny_dc",
+    "name": "Rain of Destiny",
+    "desc": "Brings forth rain to the target area. Enemies standing in the area receive damage and have reduced Heal Amplification. Allies in the area heal and have increased incoming Heal Amplification.",
+    "icon": true
+  },
+  "13254": {
+    "slug": "oracle_diviners_deck_dc",
+    "name": "Diviner's Deck",
+    "desc": "Oracle pulls a random Tarot Card every stage to receive its buff. Oracle always knows the next Tarot Card. Death : […] Spell Amplification The Fool : […] Increased Gold Gain The World : […] Increased Intelligence The Lovers : […] Heal Amplification The Tower : […] All Damage Barrier (regenerates after not taking damage for […]s)",
+    "icon": true
+  },
+  "12379": {
+    "slug": "keeper_of_the_light_radiant_bind_dc",
+    "name": "Solar Bind",
+    "desc": "Weakens the magical resistance of all enemies in an area , and applies a slow that increases in strength the more each target moves.",
+    "icon": true
+  },
+  "13340": {
+    "slug": "keeper_of_the_light_bright_speed_dc",
+    "name": "Bright Speed",
+    "desc": "Keeper of the Light gains […] movement speed for every […] Intelligence. Whenever Keeper of the Light moves […] distance, he leaves behind light that allows him to see […] range for […] seconds.",
+    "icon": true
+  },
+  "13336": {
+    "slug": "windrunner_gale_force_dc",
+    "name": "Gale Force",
+    "desc": "Vector Targeted. Summons a strong wind that pushes all enemies in the target area towards the target direction.",
+    "icon": true
+  },
+  "13333": {
+    "slug": "windrunner_shackleshot_dc",
+    "name": "Shackleshot",
+    "desc": "Shackles the target to all enemy units and trees in a line directly behind it. If no unit or tree is present, the stun duration is reduced to […]. All units stunned by Shackleshot take […] increased damage from all sources for […] seconds.",
+    "icon": true
+  },
+  "13334": {
+    "slug": "windrunner_powershot_dc",
+    "name": "Powershot",
+    "desc": "CHANNELED - Windranger charges her bow for up to […] second for a single powerful shot, which deals more damage the longer it is charged. The arrow damages and slows enemies' movement speed along its path. Powershot damage is not reduced after hitting enemies.",
+    "icon": true
+  },
+  "13335": {
+    "slug": "windrunner_windrun_dc",
+    "name": "Windrun",
+    "desc": "Increases movement speed and adds evasion from all physical attacks.",
+    "icon": true
+  },
+  "13338": {
+    "slug": "windrunner_focusfire_dc",
+    "name": "Focus Fire",
+    "desc": "Windranger channels the wind to gain […] additional attack speed against a single enemy unit or structure, though with a reduction to her attack damage and her Item Potency.",
+    "icon": true
+  },
+  "13337": {
+    "slug": "windrunner_focusfire_cancel_dc",
+    "name": "Focus Fire Cancel",
+    "desc": "End Whirlwind early.",
+    "icon": true
+  },
+  "13339": {
+    "slug": "windrunner_tailwind_dc",
+    "name": "Tailwind",
+    "desc": "Using an ability conjures a stacking Tailwind that gives Windranger a brief burst of movement speed. Movement speed bonus gradually starts fading halfway through the Tailwind duration. Passively increases Windranger's max movement speed.",
+    "icon": true
+  },
+  "13353": {
+    "slug": "mars_spear_dc",
+    "name": "Spear of Mars",
+    "desc": "Mars throws his legendary Spear with deadly precision, damaging each enemy unit it strikes. Every enemy it hits is skewered on the spear, up to […] Captains , pushing them back. If a skewered enemy hits a tree, building, or cliff, they will be impaled to it and stunned.",
+    "icon": true
+  },
+  "13354": {
+    "slug": "mars_gods_rebuke_dc",
+    "name": "God's Rebuke",
+    "desc": "Mars smashes enemies in front of him with his shield, knocking them back and damaging them with a critical hit based on his attack. Bonus damage is added when hitting heroes. Has True Strike.",
+    "icon": true
+  },
+  "13355": {
+    "slug": "mars_bulwark_dc",
+    "name": "Bulwark",
+    "desc": "Mars wields his massive shield to block a portion of each physical attack when hit from the front or sides. Can be toggled, granting phased movement, removing Mars's ability to attack, and locking the direction he is facing. When active, reduces movement speed and re-directs […] of the attack projectiles aimed at allies towards himself.",
+    "icon": true
+  },
+  "13356": {
+    "slug": "mars_dauntless_dc",
+    "name": "Dauntless",
+    "desc": "Mars gains […] HP Regen amplification for each enemy unit within […] radius, […] for each enemy Captain, and […] for each boss."
+  },
+  "13357": {
+    "slug": "mars_arena_of_blood_dc",
+    "name": "Arena Of Blood",
+    "desc": "After a short formation time, Mars summons an arena lined with the undead warriors of the Ash Legion, who block enemy attacks and movement. Enemies near the inside or outside edge of the arena will be attacked by spears, dealing damage and knocking them back. Allies inside the arena gain […] HP regeneration.",
+    "icon": true
+  },
+  "12996": {
+    "slug": "special_bonus_unique_mirana_solar_flare_damage",
+    "name": "+{s:bonus_max_damage_increase} Solar Flare Damage"
+  },
+  "12997": {
+    "slug": "special_bonus_unique_venomancer_snakekiss_duration",
+    "name": "+{s:bonus_duration}s Snakekiss Duration"
+  },
+  "12998": {
+    "slug": "special_bonus_unique_venomancer_snakekiss_strong_dispel",
+    "name": "Snakekiss Applies Strong Dispel"
+  },
+  "12999": {
+    "slug": "special_bonus_unique_venomancer_noxious_plague_spread_count",
+    "name": "+{s:bonus_spread_count} Noxious Plague Spread Count"
+  },
+  "13000": {
+    "slug": "special_bonus_unique_gyrocopter_homing_missile_cooldown",
+    "name": "-{s:bonus_AbilityChargeRestoreTime}s Homing Missile Cooldown"
+  },
+  "13001": {
+    "slug": "special_bonus_unique_legion_commander_gladiators_unite_initial_heal",
+    "name": "+{s:bonus_initial_max_health_heal}% Gladiators, Unite! Inital Max HP Heal"
+  },
+  "13002": {
+    "slug": "special_bonus_unique_legion_commander_gladiators_unite_bonus_damage",
+    "name": "+{s:bonus_bonus_damage_per_unit}/+{s:bonus_bonus_damage_per_captain} Gladiators, Unite! Temporary Bonus Damage on Kill"
+  },
+  "13003": {
+    "slug": "special_bonus_unique_hoodwink_sharpshooter_no_pierce_reduction",
+    "name": "Sharpshooter Has No Passthrough Damage Reduction"
+  },
+  "13005": {
+    "slug": "special_bonus_unique_largo_croak_of_genius_damage",
+    "name": "+{s:bonus_damage_portion_pct}% Croak of Genius Damage Reverb"
+  }
+}
