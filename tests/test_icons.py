@@ -105,3 +105,19 @@ def test_event_and_unknown_items_use_safe_fallbacks():
     assert item_name(999999) == 'Item_999999'
     assert item_img_url(999999) == '/static/items/item_placeholder.svg'
     assert hero_item_name({'id': 12247, 'name': 'Recipe'}) == 'Recipe'
+
+
+def test_dark_carnival_ability_identity_and_event_specific_description():
+    from analysis.icons import ability_img_url, get_ability_description
+    from analysis.talents import is_talent
+    expected = {13073: 'Headshot', 12019: 'Take Aim', 12020: 'Assassinate',
+                12014: 'Dragon Slave', 12132: 'X Marks the Spot',
+                12145: 'Rocket Barrage', 13162: 'Homing Missile'}
+    for ability_id, name in expected.items():
+        assert get_ability_description(ability_id)['dname'] == name
+        assert ability_img_url(ability_id) == f'/static/abilities/dark_carnival/{ability_id}.png'
+    assert 'returns to it' in get_ability_description(12132)['desc']
+    assert '[…]' in get_ability_description(13073)['desc']
+    assert is_talent(13000) and ability_img_url(13000).endswith('talent_generic.svg')
+    assert ability_img_url(12010).endswith('item_placeholder.svg')
+    assert get_ability_description(999999999) == {}

@@ -21,6 +21,6 @@
         </tr>{% endfor %}</tbody>
     </table></div>
 </section>
-{% elif match is defined and match.get('game_mode')|string == '19' %}
-<section class="dota-section"><div class="dota-section-title">Данные события</div><p class="muted">Если это матч Midway of Madness, сувениры, этапы и жизни можно добавить из локального повтора. См. инструкцию в data/DARK_CARNIVAL_ITEMS.md. Данные повтора пока не импортированы.</p></section>
+{% elif match is defined and match.get('game_mode')|string in ['15', '19'] %}
+<section class="dota-section"><div class="dota-section-title">Данные события</div><p class="muted">Если это матч Midway of Madness, список сувениров, этапы и жизни можно получить из локального повтора. Предмет Souvenirs в нейтральном слоте — активатор, а не список выбранных сувениров; OpenDota и Stratz не предоставляют их полный состав. См. инструкцию в data/DARK_CARNIVAL_ITEMS.md. Данные повтора пока не импортированы.</p></section>
 {% endif %}

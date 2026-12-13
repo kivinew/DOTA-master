@@ -1112,3 +1112,29 @@ def test_dark_carnival_item_ids_reach_match_page_from_both_sources(monkeypatch):
         assert '/static/items/dark_carnival/12354.png' in html
         assert '/static/items/dark_carnival/12358.png' in html
         assert 'Ballista' in html and 'Slyrak&#39;s Heart' in html
+
+
+def test_midway_event_abilities_and_souvenir_activator_on_both_sources(monkeypatch):
+    from analysis import macro_analyzer, stratz_fetcher, dark_carnival
+    monkeypatch.setattr(dark_carnival, 'load_event_view', lambda mid: None)
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
+    monkeypatch.setattr(stratz_fetcher, 'STRATZ_API_KEY', 'test-token')
+    monkeypatch.setattr(stratz_fetcher, '_graphql', lambda q, variables: {'match': {
+        'id': 123456, 'durationSeconds': 1200, 'didRadiantWin': True, 'gameMode': 19,
+        'players': [{'steamAccountId': webapp.ACCOUNT_ID, 'playerSlot': 0, 'isRadiant': True,
+                     'heroId': 35, 'neutral0Id': 12422,
+                     'abilities': [{'abilityId': 13073}, {'abilityId': 12019}, {'abilityId': 13000}]}]}})
+    monkeypatch.setattr(macro_analyzer, 'get_match_details', lambda mid: {
+        'duration': 1200, 'radiant_win': True, 'game_mode': 19, 'players': [{
+            'account_id': webapp.ACCOUNT_ID, 'player_slot': 0, 'hero_id': 35,
+            'item_neutral': 12422, 'ability_upgrades_arr': [13073, 12019, 13000]}]})
+    for source in ('stratz', 'opendota'):
+        response = _client().get(f'/match/123456?source={source}')
+        html = response.get_data(as_text=True)
+        assert response.status_code == 200
+        assert 'Headshot' in html and 'Take Aim' in html
+        assert '/static/abilities/dark_carnival/13073.png' in html
+        assert 'data-ability-id="13000"' not in html
+        assert 'Активатор сувениров (не список сувениров)' in html
+        assert 'активирует сувениры; их список здесь недоступен' in html
+        assert 'список сувениров, этапы и жизни можно получить из локального повтора' in html
