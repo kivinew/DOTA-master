@@ -119,3 +119,31 @@ def test_cli_success_with_mock_parser(tmp_path, monkeypatch, capsys):
     assert importer.main() == 0
     assert dc.load_event_view('123456')['players'][0]['hero'] == 'Axe'
     assert 'Проверьте' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('source', ['opendota', 'stratz'])
+def test_souvenirs_appear_next_to_matching_hero_only(tmp_path, monkeypatch, source):
+    import app as webapp
+    from analysis import macro_analyzer, stratz_fetcher, stats_engine
+    monkeypatch.setattr(dc, 'GAMES_DIR', str(tmp_path))
+    data = _extract()
+    data['parser'] = 'gem-dota'; data['match_id_verified'] = True
+    dc.save_extract(data)
+    monkeypatch.setattr(stats_engine, 'get_game_by_match_id', lambda mid: None)
+    details = {'match_id': 123456, 'duration': 1200, 'radiant_win': True, 'game_mode': 19,
+               'players': [{'account_id': webapp.ACCOUNT_ID, 'player_slot': 0, 'hero_id': 2},
+                           {'player_slot': 1, 'hero_id': 2}]}
+    monkeypatch.setattr(macro_analyzer, 'get_match_details', lambda mid: details)
+    monkeypatch.setattr(stratz_fetcher, 'get_match_details', lambda mid: details)
+    with webapp.app.test_client() as client:
+        html = client.get(f'/match/123456?source={source}').get_data(as_text=True)
+    scoreboard = html.split('aria-label="Составы и статистика игроков"', 1)[1].split('</section>', 1)[0]
+    assert scoreboard.count('Сувениры Axe из повтора') == 1
+    assert '/static/items/dark_carnival/12358.png' in scoreboard
+    assert 'ID прочитан из повтора' in html
+    details['players'][0]['hero_id'] = 1  # same slot but another hero
+    with webapp.app.test_client() as client:
+        html = client.get(f'/match/123456?source={source}').get_data(as_text=True)
+    scoreboard = html.split('aria-label="Составы и статистика игроков"', 1)[1].split('</section>', 1)[0]
+    assert 'Сувениры Axe из повтора' not in scoreboard
+    assert 'Балаган безумия · данные повтора' in html

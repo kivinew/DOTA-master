@@ -327,3 +327,8 @@
 .dota-table.stratz-scoreboard .score-team-average th,
 .dota-table.stratz-scoreboard .score-team-average td { background: var(--dota-bg-card); color: var(--dota-text-muted); font-size: .7rem; }
 .dota-table.stratz-scoreboard .score-team-average th { text-transform: none; letter-spacing: 0; font-weight: 600; }
+
+/* Replay souvenirs are separate from the six inventory slots and activator. */
+.score-souvenirs { max-width: 150px; margin-top: .35rem; white-space: normal; }
+.score-souvenir-icons { display: flex; flex-wrap: wrap; gap: 2px; }
+.score-souvenir-icons .item-tooltip, .score-souvenir-icons .draft-item-img { width: 28px; height: 28px; }

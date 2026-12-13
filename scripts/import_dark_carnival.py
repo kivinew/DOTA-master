@@ -21,26 +21,34 @@ def main():
     parser.add_argument('--parser', help='Путь к исполняемому файлу dc_replay (для --replay)')
     parser.add_argument('--match-id', help='ID матча для проверки JSON или разбора повтора')
     args = parser.parse_args()
-    if args.replay and (not args.parser or not args.match_id):
-        parser.error('--replay требует --parser и --match-id')
+    if args.replay and not args.match_id:
+        parser.error('--replay требует --match-id')
     try:
         if args.json:
             with open(args.json, 'rb') as f:
                 raw = f.read(MAX_EXTRACT_BYTES + 1)
-        else:
+        elif args.parser:
             result = subprocess.run([args.parser, 'extract', args.replay, args.match_id],
                                     capture_output=True, check=True, timeout=600)
             raw = result.stdout
-        if len(raw) > MAX_EXTRACT_BYTES:
-            raise ValueError('Слишком большой результат разбора')
-        data = json.loads(raw)
+        else:
+            from analysis.dark_carnival_replay import extract_replay
+            data = extract_replay(args.replay, args.match_id)
+            raw = None
+        if raw is not None:
+            if len(raw) > MAX_EXTRACT_BYTES:
+                raise ValueError('Слишком большой результат разбора')
+            data = json.loads(raw)
         if not isinstance(data, dict):
             raise ValueError('Ожидался JSON-объект с результатом разбора')
         if args.match_id and str(data.get('match_id')) != args.match_id:
             raise ValueError('ID в JSON не совпадает с указанным ID матча')
         path = save_extract(data)
         print(f'Сохранено: {path}')
-        print('Проверьте, что ID соответствует файлу повтора: парсер принимает ID как параметр.')
+        if data.get('parser') == 'gem-dota' and data.get('match_id_verified') is True:
+            print('ID проверен по данным повтора.')
+        else:
+            print('Проверьте, что ID соответствует файлу повтора: парсер принимает ID как параметр.')
     except (OSError, ValueError, TypeError, subprocess.SubprocessError) as exc:
         print(f'Не удалось импортировать разбор: {exc}', file=sys.stderr)
         return 1
