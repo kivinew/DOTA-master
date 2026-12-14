@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}DOTA_MASTER — Балаган безумия{% endblock %}
+{% block content %}
+<h1 class="page-title">🎪 Балаган безумия</h1>
+<p class="page-subtitle">Dark Carnival · Act II: Cosmic Chaos · справочник героев, сувениров, примочек и сборок</p>
+
+<section class="dota-section">
+    <div class="dota-section-title">Снимок базы · патч 7.42b</div>
+    <p>Кооперативный PvE-режим на четверых: состав команды, сувениры и предложения лавки меняются от забега к забегу. База сверена с данными клиента Dota 2, build {{ database.meta.build }}, на {{ database.meta.generated }}.</p>
+    <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Герои</div><div class="stat-value">{{ database.meta.counts.heroes }}</div></div>
+        <div class="stat-card"><div class="stat-label">Сувениры в базе</div><div class="stat-value">{{ database.meta.counts.souvenirs }}</div></div>
+        <div class="stat-card"><div class="stat-label">Реликвии / Antique</div><div class="stat-value">{{ database.meta.counts.antiques }}</div></div>
+        <div class="stat-card"><div class="stat-label">Примочки</div><div class="stat-value">{{ database.meta.counts.abilityAugments + database.meta.counts.souvenirAugments }}</div></div>
+    </div>
+    <p class="muted fs-sm">Число сувениров включает определения, которые не входят в пул; шанс получить конкретный сувенир по отдельности клиентом не опубликован. Мы не подменяем неизвестные шансы выдуманными процентами.</p>
+</section>
+
+<section class="dota-section">
+    <div class="dota-section-title">Выбери героя</div>
+    <label for="dc-hero-select">Герой в текущем забеге</label>
+    <select id="dc-hero-select" aria-label="Выбрать героя">
+        <option value="">Загрузка списка…</option>
+    </select>
+    <p id="dc-hero-summary" class="muted mt-sm" aria-live="polite">Подключаем базу…</p>
+</section>
+
+<nav class="dota-section" aria-label="Разделы справочника" id="dc-tabs">
+    <div class="dota-section-title">Справочник</div>
+    <div class="stats-row">
+        <button class="btn btn-primary" type="button" data-dc-tab="hero">Герой и пул</button>
+        <button class="btn" type="button" data-dc-tab="souvenirs">Сувениры</button>
+        <button class="btn" type="button" data-dc-tab="items">Предметы и рецепты</button>
+        <button class="btn" type="button" data-dc-tab="augments">Примочки</button>
+        <button class="btn" type="button" data-dc-tab="community">Статистика забегов</button>
+        <button class="btn" type="button" data-dc-tab="odds">Шансы и правила</button>
+    </div>
+</nav>
+
+<div id="dc-status" class="note-box" role="status">Если база не загрузилась, обновите страницу или проверьте подключение.</div>
+
+<section class="dota-section" data-dc-panel="hero">
+    <div class="dota-section-title">Пул выбранного героя</div>
+    <div id="dc-hero-detail"><p class="muted">Выберите героя, чтобы увидеть способности, предметы лавки, сувениры и доступные реликвии.</p></div>
+</section>
+
+<section class="dota-section" data-dc-panel="souvenirs" hidden>
+    <div class="dota-section-title">Сувениры выбранного героя</div>
+    <p class="muted fs-sm">Main и Flex — типы пула, а не уровни редкости. В начальном выборе появляются три карты из разных пулов. Для конкретной карты шанс не задан в доступных игровых данных.</p>
+    <label for="dc-souvenir-search">Поиск по названию или описанию</label>
+    <input id="dc-souvenir-search" type="search" maxlength="100" placeholder="Например: Frostburn Skull">
+    <div id="dc-souvenir-list" class="mt-md"></div>
+</section>
+
+<section class="dota-section" data-dc-panel="items" hidden>
+    <div class="dota-section-title">Предметы лавки и реликвии</div>
+    <p class="muted fs-sm">Обычные предметы доступны из пула героя; событийнные реликвии собираются из компонентов и рецептов. Список рецепта — маршрут сборки, не обещание появления в конкретном реролле.</p>
+    <label for="dc-item-search">Поиск по названию / компоненту</label>
+    <input id="dc-item-search" type="search" maxlength="100" placeholder="Например: Ballista">
+    <div id="dc-item-list" class="mt-md"></div>
+</section>
+
+<section class="dota-section" data-dc-panel="augments" hidden>
+    <div class="dota-section-title">Примочки</div>
+    <p class="muted fs-sm">Значения приведены по уровням из датасета клиента. Обычные примочки вставляются в свободные сокеты предметов; сувенирные усиливают соответствующий сувенир. На сложности Jester и выше могут встречаться Eldritch-модификаторы с отрицательным эффектом.</p>
+    <label for="dc-augment-search">Поиск по примочке, способности или сувениру</label>
+    <input id="dc-augment-search" type="search" maxlength="100" placeholder="Например: spell damage">
+    <div id="dc-augment-list" class="mt-md"></div>
+</section>
+
+<section class="dota-section" data-dc-panel="community" hidden>
+    <div class="dota-section-title">Статистика реальных забегов</div>
+    <p class="muted fs-sm">Снимок SweetDotaHub: обновлено на портале {{ database.communityStats.meta.sourceUpdatedAt }}. Портал сообщает о пересчёте каждые 10 минут, но этот справочник хранит датированный снимок — он не подключён к live-источнику.</p>
+    <div id="dc-community-summary"></div>
+    <div id="dc-community-detail" class="mt-md"></div>
+</section>
+
+<section class="dota-section" data-dc-panel="odds" hidden>
+    <div class="dota-section-title">Шансы, экономика и механики</div>
+    <div id="dc-odds-detail"></div>
+</section>
+
+<section class="dota-section">
+    <div class="dota-section-title">Примеры синергий из гайдов</div>
+    <ul>
+        <li><strong>Hoodwink:</strong> Conifer Caltrops усиливает Scurry; связка с длительностью Scurry, уроном и скоростью атаки помогает зачищать волны.</li>
+        <li><strong>Gyrocopter:</strong> Napalm Array и усиления Flak Cannon / Call Down поддерживают массовый урон и урон по боссам.</li>
+        <li><strong>Crystal Maiden:</strong> Arctic Coat и Frosty Locket меняют применение Freezing Field и Crystal Nova; полезно сочетать с выживаемостью.</li>
+        <li><strong>Dark Seer:</strong> защитные предметы и примочки Wall of Replica помогают переживать волны и наносить стабильный урон.</li>
+    </ul>
+    <p class="muted fs-sm">Это ориентиры из опубликованных гайдов, а не гарантированная мета или готовая универсальная сборка. Выпадение сувениров и доступность предметов зависят от пула героя, забега и обновлений игры.</p>
+</section>
+
+<section class="dota-section">
+    <div class="dota-section-title">Источники и оговорки</div>
+    <p>Основной структурированный снимок: <a href="https://github.com/stasjan11/midway-of-madness-wiki/tree/5b55959f0a7216d3a439b74251ff16f99b88e1d5" target="_blank" rel="noopener">midway-of-madness-wiki, build 7031</a>; данные построены по файлам клиента Dota 2 / GameTracking-Dota2. Динамическая статистика забегов основана на датированном снимке <a href="https://sweetdotahub.ru/balagan/" target="_blank" rel="noopener">SweetDotaHub</a>. Сводка о сувенирах и примочках сверялась с <a href="https://esport.vision/news/dota-2-midway-of-madness-souvenirs-guide" target="_blank" rel="noopener">Esport.Vision</a> и <a href="https://teamsmurf.com/dota-2-cosmic-chaos-guide/" target="_blank" rel="noopener">гайдом Team Smurf</a>. Подробное происхождение и ограничения задокументированы в `data/DARK_CARNIVAL_DATABASE.md`.</p>
+    <p class="muted fs-sm">Данные — статический снимок, а не live API. Баланс, цены и составы пулов меняются патчами. Клиентские веса и базовые шансы не гарантируют фактический шанс конкретного предмета или сувенира в отдельном забеге.</p>
+</section>
+
+<script src="{{ url_for('static', filename='js/dark-carnival.js', v='2') }}" defer></script>
+{% endblock %}
