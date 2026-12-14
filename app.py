@@ -434,6 +434,15 @@ def api_page():
     return render_template("api.html")
 
 
+@app.route("/api/dark-carnival/data", methods=["GET"])
+def api_dark_carnival_data():
+    """Serve the checked-in, versioned Midway reference dataset."""
+    from analysis.dark_carnival_database import load_database
+    response = jsonify(load_database())
+    response.headers["Cache-Control"] = "public, max-age=300"
+    return response
+
+
 @app.route("/api/games", methods=["GET"])
 def api_get_games():
     page = request.args.get("page", 1, type=int) or 1
@@ -651,6 +660,12 @@ def api_fetch():
 
 
 # ── Страницы ────────────────────────────────────────────────────────────────
+
+@app.route("/dark-carnival")
+def dark_carnival_page():
+    from analysis.dark_carnival_database import load_database
+    return render_template("dark_carnival.html", database=load_database())
+
 
 @app.route("/")
 def index():

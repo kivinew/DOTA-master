@@ -9,7 +9,7 @@ DOTA_MASTER/
 ├── requirements.txt     # Зависимости (Flask; PyYAML опционально; pytest для тестов)
 ├── start_web.bat        # Launcher сервера (UTF-8, порт 9999)
 ├── games/               # Хранилище игр: games.json + кэши fresh_matches.json / match_list.json
-├── data/                # кэши: heroes/items, ru-локализации, sample.csv
+├── data/                # кэши/справочники; Dark Carnival — снимок игрового датасета
 ├── analysis/
 │   ├── config.py            # Единый конфиг через env (DOTA_ACCOUNT_ID, PORT, ...)
 │   ├── http.py              # Единый HTTP-клиент (urllib + retry)
@@ -84,6 +84,7 @@ API: `GET /api/games?page=1&per_page=50` (пагинация, `per_page` ≤ 200
 - `http.py` — единый HTTP-клиент обоих fetcher'ов (`urllib` + retry на 429/сеть; `post_json` для GraphQL-запросов Stratz).
 - `fresh_cache.py` — TTL-кэш (60 c) свежих матчей: страницы `/` и `/games` (секция «Свежие матчи») не ждут API, протухшее отдаётся сразу с фоновым обновлением.
 - `auto_update.py` — фоновое обновление `games.json` каждые N минут, состояние в `games/.auto_update_state.json`.
+- `/dark-carnival` — справочник The Midway of Madness: 31 герой, их Main/Flex-пулы сувениров, предметы и Antique-рецепты, примочки и подтверждённые вероятности. Дополнен датированным снимком статистики забегов SweetDotaHub (победы по героям, дуэты, прокачка, инвентари победителей). Базы обслуживает `/api/dark-carnival/data`; точные шансы индивидуальных сувениров не выдумываются, а статистика портала не считается live-подключением. Подробности и ограничения — `data/DARK_CARNIVAL_DATABASE.md`.
 
 ## Запуск
 

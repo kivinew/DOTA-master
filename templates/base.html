@@ -30,6 +30,7 @@
             <a href="{{ url_for('errors_page') }}" class="nav-link{% if path.startswith('/errors') %} active{% endif %}">Ошибки</a>
             <a href="{{ url_for('macro_page') }}" class="nav-link{% if path.startswith('/macro') or path.startswith('/report') %} active{% endif %}">Анализ</a>
             <a href="{{ url_for('heroes_page') }}" class="nav-link{% if path.startswith('/heroes') %} active{% endif %}">Герои</a>
+            <a href="{{ url_for('dark_carnival_page') }}" class="nav-link{% if path.startswith('/dark-carnival') %} active{% endif %}">Dark Carnival</a>
             <a href="{{ url_for('api_page') }}" class="nav-link{% if path.startswith('/api') %} active{% endif %}">API</a>
         </nav>
         <button id="theme-toggle" class="theme-toggle" aria-label="Переключить тему" title="Переключить тему (Ctrl+Shift+T)">

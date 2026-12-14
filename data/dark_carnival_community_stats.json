@@ -1,0 +1,1616 @@
+{
+  "meta": {
+    "source": "SweetDotaHub — Балаган безумия",
+    "sourceUrl": "https://sweetdotahub.ru/balagan/",
+    "sourceUpdatedAt": "2026-12-14 19:43 MSK",
+    "retrievedOn": "2026-12-14",
+    "totalRuns": 13883689,
+    "overallWinRatePct": 44,
+    "averageWinDurationMinutes": 40,
+    "heroSampleThreshold": 69418,
+    "refreshClaim": "Портал указывает, что пересчитывает показатели каждые 10 минут.",
+    "method": "Snapshot manually transcribed from public SweetDotaHub pages. Hero win rates, partner/build signals and run counts are portal statistics, not game-file drop chances. Build/partner win rates are observational and do not prove causation. The website's live data is not fetched by this project. Winner inventory data was captured from all 31 hero profile pages; lists show the selected leading items and are not drop odds. Figures are dynamic snapshots and may not share an identical update instant. Winner inventory frequencies are captured for all 31 hero profiles. Listed percentages are the proportion of winning runs with the item in the final inventory, not drop odds. Profile sample sizes are shown only where explicitly available in the saved source capture; live portal figures may change.",
+    "sourcePages": [
+      "https://sweetdotahub.ru/balagan/",
+      "https://sweetdotahub.ru/balagan/largo/",
+      "https://sweetdotahub.ru/balagan/hoodwink/",
+      "https://sweetdotahub.ru/balagan/legion-commander/",
+      "https://sweetdotahub.ru/balagan/sniper/",
+      "https://sweetdotahub.ru/balagan/gyrocopter/",
+      "https://sweetdotahub.ru/balagan/muerta/",
+      "https://sweetdotahub.ru/balagan/axe/",
+      "https://sweetdotahub.ru/balagan/dark-seer/",
+      "https://sweetdotahub.ru/balagan/mirana/",
+      "https://sweetdotahub.ru/balagan/venomancer/",
+      "https://sweetdotahub.ru/balagan/timbersaw/",
+      "https://sweetdotahub.ru/balagan/kunkka/",
+      "https://sweetdotahub.ru/balagan/lina/",
+      "https://sweetdotahub.ru/balagan/techies/",
+      "https://sweetdotahub.ru/balagan/crystal-maiden/",
+      "https://sweetdotahub.ru/balagan/void-spirit/",
+      "https://sweetdotahub.ru/balagan/kez/",
+      "https://sweetdotahub.ru/balagan/snapfire/",
+      "https://sweetdotahub.ru/balagan/troll-warlord/",
+      "https://sweetdotahub.ru/balagan/oracle/",
+      "https://sweetdotahub.ru/balagan/windranger/",
+      "https://sweetdotahub.ru/balagan/keeper-of-the-light/",
+      "https://sweetdotahub.ru/balagan/arc-warden/",
+      "https://sweetdotahub.ru/balagan/mars/",
+      "https://sweetdotahub.ru/balagan/bex-bogg/",
+      "https://sweetdotahub.ru/balagan/dawnbreaker/",
+      "https://sweetdotahub.ru/balagan/marci/",
+      "https://sweetdotahub.ru/balagan/dazzle/",
+      "https://sweetdotahub.ru/balagan/invoker/",
+      "https://sweetdotahub.ru/balagan/ursa/",
+      "https://sweetdotahub.ru/balagan/spirit-breaker/"
+    ],
+    "profileDataCoverage": "31/31 hero profiles; regular items captured for 29 heroes, with prior regular-item and event-item snapshots retained for Largo and Hoodwink.",
+    "profileSourceCaptureDate": "2026-12-14",
+    "profileSourceUrlTemplate": "https://sweetdotahub.ru/balagan/{hero-slug}/"
+  },
+  "heroes": [
+    {
+      "id": "largo",
+      "name": "Largo",
+      "winRatePct": 51,
+      "runs": 987407,
+      "bestPartner": "Timbersaw",
+      "bestPartnerWinRatePct": 58,
+      "bestBuild": "Croak of Genius",
+      "bestBuildWinRatePct": 65
+    },
+    {
+      "id": "legion_commander",
+      "name": "Legion Commander",
+      "winRatePct": 50,
+      "runs": 4469350,
+      "bestPartner": "Largo",
+      "bestPartnerWinRatePct": 57,
+      "bestLineup": [
+        "Sniper",
+        "Dark Seer",
+        "Hoodwink"
+      ],
+      "bestLineupWinRatePct": 62,
+      "bestBuild": "Overwhelming Odds",
+      "bestBuildWinRatePct": 64
+    },
+    {
+      "id": "marci",
+      "name": "Marci",
+      "winRatePct": 49,
+      "runs": 676254,
+      "bestPartner": "Legion Commander",
+      "bestPartnerWinRatePct": 57,
+      "bestBuild": "Rebound",
+      "bestBuildWinRatePct": 64
+    },
+    {
+      "id": "dark_seer",
+      "name": "Dark Seer",
+      "winRatePct": 49,
+      "runs": 2164636,
+      "bestPartner": "Largo",
+      "bestPartnerWinRatePct": 56,
+      "bestLineup": [
+        "Sniper",
+        "Legion Commander",
+        "Hoodwink"
+      ],
+      "bestLineupWinRatePct": 62,
+      "bestBuild": "Ion Shell",
+      "bestBuildWinRatePct": 59
+    },
+    {
+      "id": "mirana",
+      "name": "Mirana",
+      "winRatePct": 48,
+      "runs": 745853,
+      "bestPartner": "Legion Commander",
+      "bestPartnerWinRatePct": 55,
+      "bestBuild": "Leap",
+      "bestBuildWinRatePct": 64
+    },
+    {
+      "id": "venomancer",
+      "name": "Venomancer",
+      "winRatePct": 48,
+      "runs": 1700220,
+      "bestPartner": "Legion Commander",
+      "bestPartnerWinRatePct": 54,
+      "bestLineup": [
+        "Sniper",
+        "Gyrocopter",
+        "Legion Commander"
+      ],
+      "bestLineupWinRatePct": 58,
+      "bestBuild": "Snakekiss",
+      "bestBuildWinRatePct": 61
+    },
+    {
+      "id": "shredder",
+      "name": "Timbersaw",
+      "winRatePct": 47,
+      "runs": 2692976,
+      "bestPartner": "Largo",
+      "bestPartnerWinRatePct": 58,
+      "bestLineup": [
+        "Sniper",
+        "Legion Commander",
+        "Hoodwink"
+      ],
+      "bestLineupWinRatePct": 59,
+      "bestBuild": "Timber Chain",
+      "bestBuildWinRatePct": 61
+    },
+    {
+      "id": "hoodwink",
+      "name": "Hoodwink",
+      "winRatePct": 47,
+      "runs": 2881316,
+      "bestPartner": "Largo",
+      "bestPartnerWinRatePct": 55,
+      "bestLineup": [
+        "Sniper",
+        "Dark Seer",
+        "Legion Commander"
+      ],
+      "bestLineupWinRatePct": 62,
+      "bestBuild": "Acorn Shot",
+      "bestBuildWinRatePct": 60
+    },
+    {
+      "id": "gyrocopter",
+      "name": "Gyrocopter",
+      "winRatePct": 46,
+      "runs": 4589699,
+      "bestPartner": "Largo",
+      "bestPartnerWinRatePct": 55,
+      "bestLineup": [
+        "Sniper",
+        "Legion Commander",
+        "Hoodwink"
+      ],
+      "bestLineupWinRatePct": 60,
+      "bestBuild": "Flak Cannon",
+      "bestBuildWinRatePct": 60
+    },
+    {
+      "id": "kunkka",
+      "name": "Kunkka",
+      "winRatePct": 46,
+      "runs": 3698141,
+      "bestPartner": "Largo",
+      "bestPartnerWinRatePct": 54,
+      "bestLineup": [
+        "Sniper",
+        "Legion Commander",
+        "Hoodwink"
+      ],
+      "bestLineupWinRatePct": 60,
+      "bestBuild": "Torrent",
+      "bestBuildWinRatePct": 64
+    },
+    {
+      "id": "lina",
+      "name": "Lina",
+      "winRatePct": 45,
+      "runs": 4449297,
+      "bestPartner": "Largo",
+      "bestPartnerWinRatePct": 54,
+      "bestLineup": [
+        "Sniper",
+        "Legion Commander",
+        "Hoodwink"
+      ],
+      "bestLineupWinRatePct": 58,
+      "bestBuild": "Dragon Slave",
+      "bestBuildWinRatePct": 59
+    },
+    {
+      "id": "sniper",
+      "name": "Sniper",
+      "winRatePct": 45,
+      "runs": 5896084,
+      "bestPartner": "Largo",
+      "bestPartnerWinRatePct": 52,
+      "bestLineup": [
+        "Dark Seer",
+        "Legion Commander",
+        "Hoodwink"
+      ],
+      "bestLineupWinRatePct": 62,
+      "bestBuild": "Take Aim",
+      "bestBuildWinRatePct": 58
+    },
+    {
+      "id": "muerta",
+      "name": "Muerta",
+      "winRatePct": 45,
+      "runs": 2501825,
+      "bestPartner": "Largo",
+      "bestPartnerWinRatePct": 52,
+      "bestLineup": [
+        "Kunkka",
+        "Gyrocopter",
+        "Legion Commander"
+      ],
+      "bestLineupWinRatePct": 60,
+      "bestBuild": "Gunslinger",
+      "bestBuildWinRatePct": 62
+    },
+    {
+      "id": "techies",
+      "name": "Techies",
+      "winRatePct": 44,
+      "runs": 565288,
+      "bestPartner": "Legion Commander",
+      "bestPartnerWinRatePct": 50,
+      "bestBuild": "Reactive Tazer",
+      "bestBuildWinRatePct": 65
+    },
+    {
+      "id": "crystal_maiden",
+      "name": "Crystal Maiden",
+      "winRatePct": 44,
+      "runs": 2049426,
+      "bestPartner": "Largo",
+      "bestPartnerWinRatePct": 53,
+      "bestLineup": [
+        "Sniper",
+        "Gyrocopter",
+        "Legion Commander"
+      ],
+      "bestLineupWinRatePct": 54,
+      "bestBuild": "Crystal Nova",
+      "bestBuildWinRatePct": 57
+    },
+    {
+      "id": "axe",
+      "name": "Axe",
+      "winRatePct": 44,
+      "runs": 3095655,
+      "bestPartner": "Largo",
+      "bestPartnerWinRatePct": 51,
+      "bestLineup": [
+        "Sniper",
+        "Legion Commander",
+        "Hoodwink"
+      ],
+      "bestLineupWinRatePct": 55,
+      "bestBuild": "Counter Helix",
+      "bestBuildWinRatePct": 54
+    },
+    {
+      "id": "void_spirit",
+      "name": "Void Spirit",
+      "winRatePct": 44,
+      "runs": 1149588,
+      "bestPartner": "Legion Commander",
+      "bestPartnerWinRatePct": 50,
+      "bestBuild": "Aether Remnant",
+      "bestBuildWinRatePct": 60
+    },
+    {
+      "id": "kez",
+      "name": "Kez",
+      "winRatePct": 43,
+      "runs": 714108,
+      "bestPartner": "Legion Commander",
+      "bestPartnerWinRatePct": 51,
+      "bestBuild": "Echo Slash",
+      "bestBuildWinRatePct": 57
+    },
+    {
+      "id": "snapfire",
+      "name": "Snapfire",
+      "winRatePct": 43,
+      "runs": 1154690,
+      "bestPartner": "Legion Commander",
+      "bestPartnerWinRatePct": 51,
+      "bestBuild": "Lil' Shredder",
+      "bestBuildWinRatePct": 58
+    },
+    {
+      "id": "troll_warlord",
+      "name": "Troll Warlord",
+      "winRatePct": 40,
+      "runs": 2805328,
+      "bestPartner": "Legion Commander",
+      "bestPartnerWinRatePct": 48,
+      "bestBuild": "Whirling Axes (Ranged)",
+      "bestBuildWinRatePct": 52
+    },
+    {
+      "id": "oracle",
+      "name": "Oracle",
+      "winRatePct": 37,
+      "runs": 183890,
+      "bestBuild": "Fortune's End",
+      "bestBuildWinRatePct": 55
+    },
+    {
+      "id": "windrunner",
+      "name": "Windranger",
+      "winRatePct": 35,
+      "runs": 902651,
+      "bestPartner": "Legion Commander",
+      "bestPartnerWinRatePct": 44,
+      "bestBuild": "Powershot",
+      "bestBuildWinRatePct": 46
+    },
+    {
+      "id": "keeper_of_the_light",
+      "name": "Keeper of the Light",
+      "winRatePct": 33,
+      "runs": 275163,
+      "bestPartner": "Sniper",
+      "bestPartnerWinRatePct": 30,
+      "bestBuild": "Illuminate",
+      "bestBuildWinRatePct": 46
+    },
+    {
+      "id": "arc_warden",
+      "name": "Arc Warden",
+      "winRatePct": 32,
+      "runs": 301331,
+      "bestPartner": "Legion Commander",
+      "bestPartnerWinRatePct": 40,
+      "bestBuild": "Spark Wraith",
+      "bestBuildWinRatePct": 46
+    },
+    {
+      "id": "mars",
+      "name": "Mars",
+      "winRatePct": 32,
+      "runs": 1064476,
+      "bestPartner": "Legion Commander",
+      "bestPartnerWinRatePct": 41,
+      "bestBuild": "Spear of Mars",
+      "bestBuildWinRatePct": 43
+    },
+    {
+      "id": "bex",
+      "name": "Bex & Bogg",
+      "winRatePct": 31,
+      "runs": 1155224,
+      "bestPartner": "Legion Commander",
+      "bestPartnerWinRatePct": 38,
+      "bestBuild": "Shriek of Shuggoth",
+      "bestBuildWinRatePct": 44
+    },
+    {
+      "id": "dawnbreaker",
+      "name": "Dawnbreaker",
+      "winRatePct": 31,
+      "runs": 471349,
+      "bestPartner": "Legion Commander",
+      "bestPartnerWinRatePct": 41,
+      "bestBuild": "Celestial Hammer",
+      "bestBuildWinRatePct": 45
+    },
+    {
+      "id": "dazzle",
+      "name": "Dazzle",
+      "winRatePct": 31,
+      "runs": 346790,
+      "bestPartner": "Legion Commander",
+      "bestPartnerWinRatePct": 40,
+      "bestBuild": "Poison Touch",
+      "bestBuildWinRatePct": 48
+    },
+    {
+      "id": "invoker",
+      "name": "Invoker",
+      "winRatePct": 28,
+      "runs": 711331,
+      "bestPartner": "Legion Commander",
+      "bestPartnerWinRatePct": 34,
+      "bestBuild": "Wex",
+      "bestBuildWinRatePct": 45
+    },
+    {
+      "id": "ursa",
+      "name": "Ursa",
+      "winRatePct": 27,
+      "runs": 534503,
+      "bestPartner": "Legion Commander",
+      "bestPartnerWinRatePct": 35,
+      "bestBuild": "Earthshock",
+      "bestBuildWinRatePct": 44
+    },
+    {
+      "id": "spirit_breaker",
+      "name": "Spirit Breaker",
+      "winRatePct": 23,
+      "runs": 600886,
+      "bestPartner": "Legion Commander",
+      "bestPartnerWinRatePct": 29,
+      "bestBuild": "Charge of Darkness",
+      "bestBuildWinRatePct": 35
+    }
+  ],
+  "bestPairs": [
+    {
+      "heroes": [
+        "Timbersaw",
+        "Largo"
+      ],
+      "winRatePct": 58,
+      "runs": 119844
+    },
+    {
+      "heroes": [
+        "Legion Commander",
+        "Marci"
+      ],
+      "winRatePct": 57,
+      "runs": 157835
+    },
+    {
+      "heroes": [
+        "Legion Commander",
+        "Largo"
+      ],
+      "winRatePct": 57,
+      "runs": 215237
+    },
+    {
+      "heroes": [
+        "Dark Seer",
+        "Largo"
+      ],
+      "winRatePct": 56,
+      "runs": 103397
+    },
+    {
+      "heroes": [
+        "Mirana",
+        "Legion Commander"
+      ],
+      "winRatePct": 55,
+      "runs": 195556
+    },
+    {
+      "heroes": [
+        "Hoodwink",
+        "Largo"
+      ],
+      "winRatePct": 55,
+      "runs": 166514
+    },
+    {
+      "heroes": [
+        "Gyrocopter",
+        "Largo"
+      ],
+      "winRatePct": 55,
+      "runs": 270010
+    },
+    {
+      "heroes": [
+        "Legion Commander",
+        "Hoodwink"
+      ],
+      "winRatePct": 54,
+      "runs": 812883
+    },
+    {
+      "heroes": [
+        "Kunkka",
+        "Largo"
+      ],
+      "winRatePct": 54,
+      "runs": 180482
+    },
+    {
+      "heroes": [
+        "Lina",
+        "Largo"
+      ],
+      "winRatePct": 54,
+      "runs": 251505
+    },
+    {
+      "heroes": [
+        "Dark Seer",
+        "Legion Commander"
+      ],
+      "winRatePct": 54,
+      "runs": 532968
+    },
+    {
+      "heroes": [
+        "Venomancer",
+        "Legion Commander"
+      ],
+      "winRatePct": 54,
+      "runs": 450590
+    },
+    {
+      "heroes": [
+        "Hoodwink",
+        "Marci"
+      ],
+      "winRatePct": 53,
+      "runs": 109481
+    },
+    {
+      "heroes": [
+        "Dark Seer",
+        "Marci"
+      ],
+      "winRatePct": 53,
+      "runs": 74722
+    },
+    {
+      "heroes": [
+        "Crystal Maiden",
+        "Largo"
+      ],
+      "winRatePct": 53,
+      "runs": 95518
+    },
+    {
+      "heroes": [
+        "Mirana",
+        "Hoodwink"
+      ],
+      "winRatePct": 52,
+      "runs": 111421
+    }
+  ],
+  "winnerItemUse": {
+    "largo": {
+      "winsSample": 502604,
+      "items": [
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 84
+        },
+        {
+          "name": "Kaya and Sange",
+          "type": "обычный предмет",
+          "winInventoryPct": 62
+        },
+        {
+          "name": "Guardian Greaves",
+          "type": "обычный предмет",
+          "winInventoryPct": 49
+        },
+        {
+          "name": "Ristul's Devotion",
+          "type": "обычный предмет",
+          "winInventoryPct": 46
+        },
+        {
+          "name": "Shiva's Guard",
+          "type": "обычный предмет",
+          "winInventoryPct": 37
+        },
+        {
+          "name": "Bloodstone",
+          "type": "обычный предмет",
+          "winInventoryPct": 33
+        },
+        {
+          "name": "Giant's Ring",
+          "type": "Antique",
+          "winInventoryPct": 12
+        },
+        {
+          "name": "Wand of the Brine",
+          "type": "Antique",
+          "winInventoryPct": 12
+        },
+        {
+          "name": "Timeless Relic",
+          "type": "Antique",
+          "winInventoryPct": 10
+        }
+      ]
+    },
+    "hoodwink": {
+      "winsSample": 1348259,
+      "items": [
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 71
+        },
+        {
+          "name": "Hydra's Breath",
+          "type": "обычный предмет",
+          "winInventoryPct": 59
+        },
+        {
+          "name": "Mjollnir",
+          "type": "обычный предмет",
+          "winInventoryPct": 58
+        },
+        {
+          "name": "Power Treads",
+          "type": "обычный предмет",
+          "winInventoryPct": 44
+        },
+        {
+          "name": "Butterfly",
+          "type": "обычный предмет",
+          "winInventoryPct": 40
+        },
+        {
+          "name": "Desolator",
+          "type": "обычный предмет",
+          "winInventoryPct": 21
+        },
+        {
+          "name": "Watcher's Gaze",
+          "type": "Antique",
+          "winInventoryPct": 33
+        },
+        {
+          "name": "Treads of Ermacor",
+          "type": "Antique",
+          "winInventoryPct": 21
+        },
+        {
+          "name": "Ballista",
+          "type": "Antique",
+          "winInventoryPct": 13
+        },
+        {
+          "name": "Spell Prism",
+          "type": "Antique",
+          "winInventoryPct": 6.6
+        },
+        {
+          "name": "Prince's Knife",
+          "type": "Antique",
+          "winInventoryPct": 4.6
+        },
+        {
+          "name": "Force Boots",
+          "type": "Antique",
+          "winInventoryPct": 4.2
+        },
+        {
+          "name": "Timeless Relic",
+          "type": "Antique",
+          "winInventoryPct": 3.1
+        },
+        {
+          "name": "Wand of the Brine",
+          "type": "Antique",
+          "winInventoryPct": 2.9
+        },
+        {
+          "name": "Telescope",
+          "type": "Antique",
+          "winInventoryPct": 2.7
+        },
+        {
+          "name": "Khanda",
+          "type": "Antique",
+          "winInventoryPct": 2.4
+        },
+        {
+          "name": "Trickster Cloak",
+          "type": "Antique",
+          "winInventoryPct": 2.3
+        },
+        {
+          "name": "Book of the Dead",
+          "type": "Antique",
+          "winInventoryPct": 1.1
+        },
+        {
+          "name": "Apex",
+          "type": "Antique",
+          "winInventoryPct": 0.8
+        }
+      ]
+    },
+    "legion_commander": {
+      "items": [
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 49
+        },
+        {
+          "name": "Assault Cuirass",
+          "type": "обычный предмет",
+          "winInventoryPct": 50
+        }
+      ]
+    },
+    "sniper": {
+      "items": [
+        {
+          "name": "Hydra's Breath",
+          "type": "обычный предмет",
+          "winInventoryPct": 68
+        },
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 65
+        }
+      ]
+    },
+    "gyrocopter": {
+      "items": [
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 58
+        },
+        {
+          "name": "Satanic",
+          "type": "обычный предмет",
+          "winInventoryPct": 52
+        }
+      ]
+    },
+    "muerta": {
+      "items": [
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 83
+        },
+        {
+          "name": "Mjollnir",
+          "type": "обычный предмет",
+          "winInventoryPct": 74
+        }
+      ]
+    },
+    "axe": {
+      "items": [
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 67
+        },
+        {
+          "name": "Shiva's Guard",
+          "type": "обычный предмет",
+          "winInventoryPct": 40
+        },
+        {
+          "name": "Ristul's Devotion",
+          "type": "обычный предмет",
+          "winInventoryPct": 38
+        },
+        {
+          "name": "Assault Cuirass",
+          "type": "обычный предмет",
+          "winInventoryPct": 37
+        },
+        {
+          "name": "Sabatons of Mordiggian",
+          "type": "обычный предмет",
+          "winInventoryPct": 36
+        },
+        {
+          "name": "Crimson Guard",
+          "type": "обычный предмет",
+          "winInventoryPct": 30
+        }
+      ]
+    },
+    "dark_seer": {
+      "items": [
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 58
+        },
+        {
+          "name": "Shiva's Guard",
+          "type": "обычный предмет",
+          "winInventoryPct": 46
+        },
+        {
+          "name": "Ristul's Devotion",
+          "type": "обычный предмет",
+          "winInventoryPct": 40
+        },
+        {
+          "name": "Octarine Core",
+          "type": "обычный предмет",
+          "winInventoryPct": 38
+        },
+        {
+          "name": "Kaya and Sange",
+          "type": "обычный предмет",
+          "winInventoryPct": 32
+        },
+        {
+          "name": "Guardian Greaves",
+          "type": "обычный предмет",
+          "winInventoryPct": 31
+        }
+      ]
+    },
+    "mirana": {
+      "items": [
+        {
+          "name": "Hydra's Breath",
+          "type": "обычный предмет",
+          "winInventoryPct": 48
+        },
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 48
+        },
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 39
+        },
+        {
+          "name": "Mjollnir",
+          "type": "обычный предмет",
+          "winInventoryPct": 38
+        },
+        {
+          "name": "Butterfly",
+          "type": "обычный предмет",
+          "winInventoryPct": 32
+        }
+      ]
+    },
+    "venomancer": {
+      "items": [
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 58
+        },
+        {
+          "name": "Octarine Core",
+          "type": "обычный предмет",
+          "winInventoryPct": 51
+        },
+        {
+          "name": "Bloodstone",
+          "type": "обычный предмет",
+          "winInventoryPct": 26
+        },
+        {
+          "name": "Guardian Greaves",
+          "type": "обычный предмет",
+          "winInventoryPct": 25
+        },
+        {
+          "name": "Shiva's Guard",
+          "type": "обычный предмет",
+          "winInventoryPct": 22
+        },
+        {
+          "name": "Hydra's Breath",
+          "type": "обычный предмет",
+          "winInventoryPct": 20
+        }
+      ]
+    },
+    "shredder": {
+      "items": [
+        {
+          "name": "Kaya and Sange",
+          "type": "обычный предмет",
+          "winInventoryPct": 58
+        },
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 53
+        },
+        {
+          "name": "Shiva's Guard",
+          "type": "обычный предмет",
+          "winInventoryPct": 49
+        },
+        {
+          "name": "Guardian Greaves",
+          "type": "обычный предмет",
+          "winInventoryPct": 49
+        },
+        {
+          "name": "Octarine Core",
+          "type": "обычный предмет",
+          "winInventoryPct": 35
+        },
+        {
+          "name": "Bloodstone",
+          "type": "обычный предмет",
+          "winInventoryPct": 34
+        }
+      ]
+    },
+    "kunkka": {
+      "items": [
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 65
+        },
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 42
+        },
+        {
+          "name": "Octarine Core",
+          "type": "обычный предмет",
+          "winInventoryPct": 41
+        },
+        {
+          "name": "Ristul's Devotion",
+          "type": "обычный предмет",
+          "winInventoryPct": 36
+        },
+        {
+          "name": "Sabatons of Mordiggian",
+          "type": "обычный предмет",
+          "winInventoryPct": 34
+        },
+        {
+          "name": "Shiva's Guard",
+          "type": "обычный предмет",
+          "winInventoryPct": 30
+        }
+      ]
+    },
+    "lina": {
+      "items": [
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 47
+        },
+        {
+          "name": "Hydra's Breath",
+          "type": "обычный предмет",
+          "winInventoryPct": 45
+        },
+        {
+          "name": "Mjollnir",
+          "type": "обычный предмет",
+          "winInventoryPct": 40
+        },
+        {
+          "name": "Satanic",
+          "type": "обычный предмет",
+          "winInventoryPct": 36
+        },
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 32
+        }
+      ]
+    },
+    "techies": {
+      "items": [
+        {
+          "name": "Octarine Core",
+          "type": "обычный предмет",
+          "winInventoryPct": 59
+        },
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 49
+        },
+        {
+          "name": "Guardian Greaves",
+          "type": "обычный предмет",
+          "winInventoryPct": 29
+        },
+        {
+          "name": "Bloodstone",
+          "type": "обычный предмет",
+          "winInventoryPct": 26
+        },
+        {
+          "name": "Shiva's Guard",
+          "type": "обычный предмет",
+          "winInventoryPct": 21
+        },
+        {
+          "name": "Wind Waker",
+          "type": "обычный предмет",
+          "winInventoryPct": 19
+        }
+      ]
+    },
+    "crystal_maiden": {
+      "items": [
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 76
+        },
+        {
+          "name": "Octarine Core",
+          "type": "обычный предмет",
+          "winInventoryPct": 45
+        },
+        {
+          "name": "Shiva's Guard",
+          "type": "обычный предмет",
+          "winInventoryPct": 31
+        },
+        {
+          "name": "Kaya and Sange",
+          "type": "обычный предмет",
+          "winInventoryPct": 30
+        },
+        {
+          "name": "Guardian Greaves",
+          "type": "обычный предмет",
+          "winInventoryPct": 22
+        },
+        {
+          "name": "Bloodstone",
+          "type": "обычный предмет",
+          "winInventoryPct": 21
+        }
+      ]
+    },
+    "void_spirit": {
+      "items": [
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 60
+        },
+        {
+          "name": "Octarine Core",
+          "type": "обычный предмет",
+          "winInventoryPct": 49
+        },
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 36
+        },
+        {
+          "name": "Power Treads",
+          "type": "обычный предмет",
+          "winInventoryPct": 31
+        },
+        {
+          "name": "Parasma",
+          "type": "обычный предмет",
+          "winInventoryPct": 24
+        }
+      ]
+    },
+    "kez": {
+      "items": [
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 66
+        },
+        {
+          "name": "Satanic",
+          "type": "обычный предмет",
+          "winInventoryPct": 46
+        },
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 44
+        },
+        {
+          "name": "Butterfly",
+          "type": "обычный предмет",
+          "winInventoryPct": 43
+        },
+        {
+          "name": "Power Treads",
+          "type": "обычный предмет",
+          "winInventoryPct": 34
+        },
+        {
+          "name": "Desolator",
+          "type": "обычный предмет",
+          "winInventoryPct": 24
+        }
+      ]
+    },
+    "snapfire": {
+      "items": [
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 74
+        },
+        {
+          "name": "Hydra's Breath",
+          "type": "обычный предмет",
+          "winInventoryPct": 59
+        },
+        {
+          "name": "Satanic",
+          "type": "обычный предмет",
+          "winInventoryPct": 41
+        },
+        {
+          "name": "Mjollnir",
+          "type": "обычный предмет",
+          "winInventoryPct": 40
+        },
+        {
+          "name": "Power Treads",
+          "type": "обычный предмет",
+          "winInventoryPct": 32
+        },
+        {
+          "name": "Phase Boots",
+          "type": "обычный предмет",
+          "winInventoryPct": 24
+        }
+      ]
+    },
+    "troll_warlord": {
+      "items": [
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 52
+        },
+        {
+          "name": "Satanic",
+          "type": "обычный предмет",
+          "winInventoryPct": 46
+        },
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 41
+        },
+        {
+          "name": "Butterfly",
+          "type": "обычный предмет",
+          "winInventoryPct": 34
+        },
+        {
+          "name": "Mjollnir",
+          "type": "обычный предмет",
+          "winInventoryPct": 29
+        },
+        {
+          "name": "Sange and Yasha",
+          "type": "обычный предмет",
+          "winInventoryPct": 27
+        }
+      ]
+    },
+    "oracle": {
+      "items": [
+        {
+          "name": "Octarine Core",
+          "type": "обычный предмет",
+          "winInventoryPct": 61
+        },
+        {
+          "name": "Guardian Greaves",
+          "type": "обычный предмет",
+          "winInventoryPct": 44
+        },
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 42
+        },
+        {
+          "name": "Wind Waker",
+          "type": "обычный предмет",
+          "winInventoryPct": 32
+        },
+        {
+          "name": "Aether Lens",
+          "type": "обычный предмет",
+          "winInventoryPct": 17
+        },
+        {
+          "name": "Eul's Scepter of Divinity",
+          "type": "обычный предмет",
+          "winInventoryPct": 10
+        }
+      ]
+    },
+    "windrunner": {
+      "items": [
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 76
+        },
+        {
+          "name": "Hydra's Breath",
+          "type": "обычный предмет",
+          "winInventoryPct": 61
+        },
+        {
+          "name": "Power Treads",
+          "type": "обычный предмет",
+          "winInventoryPct": 51
+        },
+        {
+          "name": "Mjollnir",
+          "type": "обычный предмет",
+          "winInventoryPct": 47
+        },
+        {
+          "name": "Satanic",
+          "type": "обычный предмет",
+          "winInventoryPct": 40
+        },
+        {
+          "name": "Monkey King Bar",
+          "type": "обычный предмет",
+          "winInventoryPct": 21
+        }
+      ]
+    },
+    "keeper_of_the_light": {
+      "items": [
+        {
+          "name": "Octarine Core",
+          "type": "обычный предмет",
+          "winInventoryPct": 54
+        },
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 48
+        },
+        {
+          "name": "Wind Waker",
+          "type": "обычный предмет",
+          "winInventoryPct": 33
+        },
+        {
+          "name": "Ristul's Devotion",
+          "type": "обычный предмет",
+          "winInventoryPct": 25
+        },
+        {
+          "name": "Guardian Greaves",
+          "type": "обычный предмет",
+          "winInventoryPct": 18
+        },
+        {
+          "name": "Bloodstone",
+          "type": "обычный предмет",
+          "winInventoryPct": 13
+        }
+      ],
+      "winsSample": 94419
+    },
+    "arc_warden": {
+      "items": [
+        {
+          "name": "Power Treads",
+          "type": "обычный предмет",
+          "winInventoryPct": 63
+        },
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 57
+        },
+        {
+          "name": "Hydra's Breath",
+          "type": "обычный предмет",
+          "winInventoryPct": 56
+        },
+        {
+          "name": "Mjollnir",
+          "type": "обычный предмет",
+          "winInventoryPct": 51
+        },
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 32
+        },
+        {
+          "name": "Satanic",
+          "type": "обычный предмет",
+          "winInventoryPct": 31
+        }
+      ],
+      "winsSample": 100243
+    },
+    "mars": {
+      "items": [
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 74
+        },
+        {
+          "name": "Ristul's Devotion",
+          "type": "обычный предмет",
+          "winInventoryPct": 53
+        },
+        {
+          "name": "Sabatons of Mordiggian",
+          "type": "обычный предмет",
+          "winInventoryPct": 34
+        },
+        {
+          "name": "Assault Cuirass",
+          "type": "обычный предмет",
+          "winInventoryPct": 23
+        },
+        {
+          "name": "Shiva's Guard",
+          "type": "обычный предмет",
+          "winInventoryPct": 19
+        },
+        {
+          "name": "Phase Boots",
+          "type": "обычный предмет",
+          "winInventoryPct": 19
+        }
+      ],
+      "winsSample": 348452
+    },
+    "bex": {
+      "items": [
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 57
+        },
+        {
+          "name": "Octarine Core",
+          "type": "обычный предмет",
+          "winInventoryPct": 41
+        },
+        {
+          "name": "Shiva's Guard",
+          "type": "обычный предмет",
+          "winInventoryPct": 30
+        },
+        {
+          "name": "Ristul's Devotion",
+          "type": "обычный предмет",
+          "winInventoryPct": 24
+        },
+        {
+          "name": "Bloodstone",
+          "type": "обычный предмет",
+          "winInventoryPct": 23
+        },
+        {
+          "name": "Guardian Greaves",
+          "type": "обычный предмет",
+          "winInventoryPct": 21
+        }
+      ],
+      "winsSample": 367225
+    },
+    "dawnbreaker": {
+      "items": [
+        {
+          "name": "Sabatons of Mordiggian",
+          "type": "обычный предмет",
+          "winInventoryPct": 38
+        },
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 37
+        },
+        {
+          "name": "Ristul's Devotion",
+          "type": "обычный предмет",
+          "winInventoryPct": 37
+        },
+        {
+          "name": "Assault Cuirass",
+          "type": "обычный предмет",
+          "winInventoryPct": 36
+        },
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 34
+        },
+        {
+          "name": "Sange and Yasha",
+          "type": "обычный предмет",
+          "winInventoryPct": 24
+        }
+      ],
+      "winsSample": 153060
+    },
+    "marci": {
+      "items": [
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 69
+        },
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 65
+        },
+        {
+          "name": "Sabatons of Mordiggian",
+          "type": "обычный предмет",
+          "winInventoryPct": 40
+        },
+        {
+          "name": "Satanic",
+          "type": "обычный предмет",
+          "winInventoryPct": 38
+        },
+        {
+          "name": "Sange and Yasha",
+          "type": "обычный предмет",
+          "winInventoryPct": 29
+        },
+        {
+          "name": "Ristul's Devotion",
+          "type": "обычный предмет",
+          "winInventoryPct": 28
+        }
+      ],
+      "winsSample": 337421
+    },
+    "dazzle": {
+      "items": [
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 72
+        },
+        {
+          "name": "Octarine Core",
+          "type": "обычный предмет",
+          "winInventoryPct": 65
+        },
+        {
+          "name": "Guardian Greaves",
+          "type": "обычный предмет",
+          "winInventoryPct": 38
+        },
+        {
+          "name": "Wind Waker",
+          "type": "обычный предмет",
+          "winInventoryPct": 24
+        },
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 16
+        },
+        {
+          "name": "Aether Lens",
+          "type": "обычный предмет",
+          "winInventoryPct": 15
+        }
+      ],
+      "winsSample": 112214
+    },
+    "invoker": {
+      "items": [
+        {
+          "name": "Octarine Core",
+          "type": "обычный предмет",
+          "winInventoryPct": 54
+        },
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 53
+        },
+        {
+          "name": "Power Treads",
+          "type": "обычный предмет",
+          "winInventoryPct": 28
+        },
+        {
+          "name": "Wind Waker",
+          "type": "обычный предмет",
+          "winInventoryPct": 21
+        },
+        {
+          "name": "Shiva's Guard",
+          "type": "обычный предмет",
+          "winInventoryPct": 21
+        },
+        {
+          "name": "Starforge",
+          "type": "обычный предмет",
+          "winInventoryPct": 16
+        }
+      ],
+      "winsSample": 207733
+    },
+    "ursa": {
+      "items": [
+        {
+          "name": "Daedalus",
+          "type": "обычный предмет",
+          "winInventoryPct": 51
+        },
+        {
+          "name": "Satanic",
+          "type": "обычный предмет",
+          "winInventoryPct": 46
+        },
+        {
+          "name": "Battle Fury",
+          "type": "обычный предмет",
+          "winInventoryPct": 35
+        },
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 33
+        },
+        {
+          "name": "Sange and Yasha",
+          "type": "обычный предмет",
+          "winInventoryPct": 26
+        },
+        {
+          "name": "Butterfly",
+          "type": "обычный предмет",
+          "winInventoryPct": 24
+        }
+      ],
+      "winsSample": 149776
+    },
+    "spirit_breaker": {
+      "items": [
+        {
+          "name": "Aghanim's Scepter",
+          "type": "обычный предмет",
+          "winInventoryPct": 69
+        },
+        {
+          "name": "Octarine Core",
+          "type": "обычный предмет",
+          "winInventoryPct": 45
+        },
+        {
+          "name": "Sabatons of Mordiggian",
+          "type": "обычный предмет",
+          "winInventoryPct": 41
+        },
+        {
+          "name": "Phase Boots",
+          "type": "обычный предмет",
+          "winInventoryPct": 33
+        },
+        {
+          "name": "Ristul's Devotion",
+          "type": "обычный предмет",
+          "winInventoryPct": 25
+        },
+        {
+          "name": "Wind Waker",
+          "type": "обычный предмет",
+          "winInventoryPct": 22
+        }
+      ],
+      "winsSample": 145716
+    }
+  }
+}
