@@ -6,15 +6,37 @@
 
 - 31 доступный герой: атрибут, роли, стоимость разблокировки, набор способностей, изменения режима, обычный пул предметов, список реликвий и Main/Flex-пулы сувениров.
 - 186 записей сувениров, включая эффекты и примочки. Включены определения, которые не входят в выпадающие пулы; смотрите геройские списки `main` и `flex`, а не только общее число.
-- 35 Antique-реликвий с доступными рецептами/маршрутами и ценами из снимка.
+- 35 Antique-реликвий с доступными рецептами/маршрутами и ценами из снимка. Для всех 35 записей указано число сокровищ (`sockets`), сверенное с каталогом `/antiques` на dotaantiques.com.
 - 569 примочек способностей, 238 примочек сувениров, общие и Eldritch-эффекты.
 - Основные игровые параметры, магазин, базовые шансы аффиксов и веса ограниченного предложения.
 
 В исходной базе используются английские названия предметов, если локализация неполная. Описания и числовые значения приведены как извлечены из клиентских данных; патч может изменить их. Роли и рекомендуемые синергии не означают гарантированный результат забега.
 
+## Иконки
+
+Локальные PNG — основной источник: `static/items/dark_carnival/` (по числовому ID или slug) и `static/abilities/dark_carnival/`. Для Antique и souvenir сначала ищется локальный файл по числовому ID из `dark_carnival_items.json`; дальше — `static/items/dark_carnival/<slug>.png` (например `curse-whistle.png`). Для реликвий дополнительно работает общий резолвер обычных предметов, поэтому `Broom Handle` и `Vampire Fangs` берут `static/items/<slug>.png`. Если локального файла нет, в `icon_url` попадает внешняя ссылка `https://dotaantiques.com/images/...` (для реликвий — `/images/items/<slug>.png`, для сувениров — `/images/souvenirs/<slug>.png`); такие записи помечены в каталоге, а при недоступности внешней сети UI заменяет изображение на локальный placeholder.
+
+Все 35 реликвий и все 186 сувениров резолвятся в локальные PNG. У реликвий это 33 файла в `static/items/dark_carnival/` (по числовому ID или slug: `apex.png`, `arcanist-s-armor.png`, `vermillion-robe.png`, `vindicator-s-axe.png`, `wand-of-the-brine.png`) плюс 2 обычных предмета в `static/items/` (`broom_handle.png`, `vampire_fangs.png`). У сувениров — 178 файлов по числовому ID и 8 по slug: `bloated_bilesac`, `curse_whistle`, `engorgers_orb`, `fertile_wraps`, `gleaming_hammer`, `pulsar_explosion`, `solar_battery`, `sunward_armor`. Тринадцать файлов отсутствовали в исходном снимке DOTA_MASTER (8 сувениров и 5 реликвий: Apex, Arcanist's Armor, Vermillion Robe, Vindicator's Axe, Wand of the Brine), поэтому раньше записи падали на внешний URL. Они восстановлены из того же извлечения текстур клиента, что и остальные иконки (в `stasjan11/midway-of-madness-wiki`, `assets/items/dark_carnival_relic_<slug>_png.png` и `dc_<slug>_png.png`, commit `5b55959f`): для `adepts_talon` такой файл совпадает с локальным `12438.png` байт в байт, то есть это тот же вид ресурса, а не чужая работа.
+
+Иконка сувенира выбирается через `souvenir_icon()`: функция принимает запись справочника с slug-идентификатором, числовой `id` из снимка повтора и запись без `id`, но с `slug`. Поэтому сувениры без числового ID больше не теряют изображение — раньше в `match_overview.html` они уходили в `item_img_url(None)`, а в каталоге показывались внешние URL.
+
+Для обычных shop items используется общий резолвер `item_img_url()` (локальный `static/items/<slug>.png`, затем CDN клиента). Для примочек способностей — `ability_img_url()`; если иконки способности нет, показывается отдельный placeholder примочки, а не чужое изображение.
+
+`icon: true` в `dark_carnival_items.json` — метаданные события, а не гарантия наличия файла; наличие файла проверяется по файловой системе. Новые изображения не выдумываются и не заменяются чужими, если локальный вариант отсутствует.
+
+У семи примочек способностей Bex (`bex_cosmic_horrors`, `bex_eldritch_grasp`, `bex_engorge`, `bex_howling_mass`, `bex_madness`, `bex_shriek`, `bex_tendril`) в клиентских данных нет ни метаданных способности, ни иконки — для них показывается отдельный placeholder примочки. Для `dawnbreaker_break_of_dawn_dc` и `dawnbreaker_luminosity_dc` используется иконка базовой способности (CDN клиента) как ближайший по смыслу вариант; это не событийная иконка.
+
+## Сверка пулов
+
+Для Axe и Legion Commander состав `antiqueIds`, `items`, `main` и `flex` сверен с геройскими страницами dotaantiques.com (`/heroes/axe/llms.txt`, `/heroes/legion-commander/llms.txt`): 12/12 и 14/14 реликвий, 12/12 и 13/13 предметов лавки и совпадающие Main/Flex-списки.
+
+Для Troll Warlord (`/heroes/troll-warlord/llms.txt`) в пуле лавки не хватал Falcon Blade (1 125 gold) — он добавлен, теперь предметов 18 как на сайте. В пуле реликвий сайт перечисляет 11 позиций, локальный снимок — 12: дополнительно присутствует Prince's Knife. Из-за принципа «сайт — дополнение, а не единственный источник правды» запись не удалена; это единственное известное расхождение состава реликвий.
+
+Число сокровищ для всех 35 записей сверено отдельно с каталогом `/antiques`: 28 реликвий и 7 промежуточных частей.
+
 ## Источники и метод
 
-Основная структурированная выборка и описание разбора игровых файлов: [stasjan11/midway-of-madness-wiki](https://github.com/stasjan11/midway-of-madness-wiki), commit [`5b55959f0a7216d3a439b74251ff16f99b88e1d5`](https://github.com/stasjan11/midway-of-madness-wiki/tree/5b55959f0a7216d3a439b74251ff16f99b88e1d5). В исходном README указаны данные локального клиента и GameTracking-Dota2: `npc_items_custom.txt`, `npc_items_relics.txt`, `npc_items_affixes.txt`, `npc_items_souvenir_affixes.txt`, `dark_carnival_game_mode.vdata`, `dark_carnival_game_mode_item_pool.vdata`, локализация режима, достижений и благословений. Мы не переносили чужой интерфейс или ассеты; изображения страницы используют уже имеющиеся локальные файлы проекта.
+Основная структурированная выборка и описание разбора игровых файлов: [stasjan11/midway-of-madness-wiki](https://github.com/stasjan11/midway-of-madness-wiki), commit [`5b55959f0a7216d3a439b74251ff16f99b88e1d5`](https://github.com/stasjan11/midway-of-madness-wiki/tree/5b55959f0a7216d3a439b74251ff16f99b88e1d5). В исходном README указаны данные локального клиента и GameTracking-Dota2: `npc_items_custom.txt`, `npc_items_relics.txt`, `npc_items_affixes.txt`, `npc_items_souvenir_affixes.txt`, `dark_carnival_game_mode.vdata`, `dark_carnival_game_mode_item_pool.vdata`, локализация режима, достижений и благословений. Мы не переносили чужой интерфейс или ассеты. Изображения страницы сначала ищутся в уже имеющихся локальных файлах проекта; внешние URL используются только как резервная опция для записей, у которых локальной иконки в снимке нет.
 
 Для практических пояснений к сувенирам и примочкам также использованы [Esport.Vision — сувениры и примочки](https://esport.vision/news/dota-2-midway-of-madness-souvenirs-guide), [Team Smurf — обзор режима](https://teamsmurf.com/dota-2-cosmic-chaos-guide/) и [Midway of Madness Compendium](https://midwaymadness.org/). Это вторичные источники сообщества, не официальная таблица Valve.
 

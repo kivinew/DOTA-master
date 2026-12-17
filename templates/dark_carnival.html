@@ -32,6 +32,7 @@
         <button class="btn" type="button" data-dc-tab="souvenirs">Сувениры</button>
         <button class="btn" type="button" data-dc-tab="items">Предметы и рецепты</button>
         <button class="btn" type="button" data-dc-tab="augments">Примочки</button>
+        <button class="btn" type="button" data-dc-tab="catalog">Каталог иконок</button>
         <button class="btn" type="button" data-dc-tab="community">Статистика забегов</button>
         <button class="btn" type="button" data-dc-tab="odds">Шансы и правила</button>
     </div>
@@ -68,6 +69,21 @@
     <div id="dc-augment-list" class="mt-md"></div>
 </section>
 
+<section class="dota-section" data-dc-panel="catalog" hidden>
+    <div class="dota-section-title">Каталог иконок</div>
+    <p class="muted fs-sm">Все иконки, которые доступны в этой сборке: предметы лавки, реликвии, сувениры и примочки. Локальные файлы имеют приоритет; внешние URL используются только как резервная опция.</p>
+    <label for="dc-catalog-search">Поиск по названию</label>
+    <input id="dc-catalog-search" type="search" maxlength="100" placeholder="Например: Frostburn Skull">
+    <div class="stats-row mt-sm" role="group" aria-label="Фильтр каталога">
+        <button class="btn btn-primary" type="button" data-dc-catalog-filter="all" aria-pressed="true">Все</button>
+        <button class="btn" type="button" data-dc-catalog-filter="items" aria-pressed="false">Предметы лавки</button>
+        <button class="btn" type="button" data-dc-catalog-filter="antiques" aria-pressed="false">Реликвии</button>
+        <button class="btn" type="button" data-dc-catalog-filter="souvenirs" aria-pressed="false">Сувениры</button>
+        <button class="btn" type="button" data-dc-catalog-filter="augments" aria-pressed="false">Примочки</button>
+    </div>
+    <div id="dc-catalog-list" class="mt-md"></div>
+</section>
+
 <section class="dota-section" data-dc-panel="community" hidden>
     <div class="dota-section-title">Статистика реальных забегов</div>
     <p class="muted fs-sm">Снимок SweetDotaHub: обновлено на портале {{ database.communityStats.meta.sourceUpdatedAt }}. Портал сообщает о пересчёте каждые 10 минут, но этот справочник хранит датированный снимок — он не подключён к live-источнику.</p>
@@ -97,5 +113,5 @@
     <p class="muted fs-sm">Данные — статический снимок, а не live API. Баланс, цены и составы пулов меняются патчами. Клиентские веса и базовые шансы не гарантируют фактический шанс конкретного предмета или сувенира в отдельном забеге.</p>
 </section>
 
-<script src="{{ url_for('static', filename='js/dark-carnival.js', v='2') }}" defer></script>
+<script src="{{ url_for('static', filename='js/dark-carnival.js', v='3') }}" defer></script>
 {% endblock %}

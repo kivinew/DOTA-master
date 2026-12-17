@@ -317,6 +317,9 @@ def register_jinja_globals(app) -> None:
     app.jinja_env.globals['item_tooltip'] = item_tooltip
     from .dark_carnival import load_event_view
     app.jinja_env.globals['load_dark_carnival_view'] = load_event_view
+    from .dark_carnival_icons import match_item_icon, souvenir_icon
+    app.jinja_env.globals['souvenir_icon'] = souvenir_icon
+    app.jinja_env.globals['match_item_icon'] = match_item_icon
 
     # Config for templates
     from analysis import config as _cfg

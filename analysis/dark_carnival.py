@@ -20,7 +20,8 @@ def _safe_name(value):
 
 def _named_item(slug):
     item_id = _ITEM_BY_SLUG.get(slug)
-    return {'id': item_id, 'name': item_name(item_id) if item_id else slug}
+    return {'id': item_id, 'slug': slug,
+            'name': item_name(item_id) if item_id else slug}
 
 
 def _match_id(value):

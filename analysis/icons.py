@@ -679,9 +679,23 @@ def item_img_url(item_id: int) -> str:
     if event_item is not None:
         if event_item.get("icon") == "recipe":
             return "/static/items/recipe.png"
+
+        # The metadata's ``icon`` flag is not authoritative: it can be absent
+        # even when an extracted/local texture exists. Prefer the actual file.
         icon_path = os.path.join(PROJECT_ROOT, "static", "items", "dark_carnival", f"{item_id}.png")
-        if event_item.get("icon") and os.path.isfile(icon_path):
+        if os.path.isfile(icon_path):
             return f"/static/items/dark_carnival/{item_id}.png"
+
+        # Some event relics are only represented by a slug in the database.
+        # Reuse their local slug texture when no numeric texture is present.
+        slug = str(event_item.get("slug") or "")
+        prefix = "item_dark_carnival_relic_"
+        if slug.startswith(prefix):
+            local_slug = slug[len(prefix):].replace("_", "-")
+            slug_path = os.path.join(PROJECT_ROOT, "static", "items", "dark_carnival", f"{local_slug}.png")
+            if os.path.isfile(slug_path):
+                return f"/static/items/dark_carnival/{local_slug}.png"
+
         return "/static/items/item_placeholder.svg"
 
     slug = _ITEM_CACHE.get(item_id)
