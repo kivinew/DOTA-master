@@ -1,10 +1,12 @@
 (() => {
   'use strict';
 
-  const state = { data: null, hero: null, tab: 'hero' };
+  const state = { data: null, hero: null, tab: 'hero', catalogFilter: 'all' };
   const byId = (id) => document.getElementById(id);
   const select = byId('dc-hero-select');
   const status = byId('dc-status');
+  const PLACEHOLDER_ICON = '/static/items/item_placeholder.svg';
+  const AUGMENT_ICON = '/static/items/augment_placeholder.svg';
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
@@ -27,10 +29,27 @@
     return Number.isFinite(Number(value)) ? `${Number(value).toLocaleString('ru-RU')} золота` : 'цена не указана';
   }
 
+  function antiquePrice(item) {
+    if (item && item.cost) return item.cost;
+    if (item && item.totalCost != null) return item.totalCost;
+    return null;
+  }
+
   function statsSummary(stats) {
     if (Array.isArray(stats)) return stats.map((entry) => `${plain(entry.label || entry.key)}: ${plain(entry.value)}`).join(' · ');
     if (stats && typeof stats === 'object') return Object.entries(stats).map(([key, value]) => `${plain(key)}: ${plain(value)}`).join(' · ');
     return '';
+  }
+
+  function iconSrc(item, fallback) {
+    const url = item && (item.icon_url || item.icon);
+    return url || fallback || PLACEHOLDER_ICON;
+  }
+
+  function iconImg(item, label, fallback) {
+    const src = iconSrc(item, fallback);
+    const remote = /^https?:/i.test(src);
+    return `<img class="draft-item-img" src="${esc(src)}" alt="${esc(label || '')}" loading="lazy"${remote ? ' referrerpolicy="no-referrer"' : ''} onerror="this.onerror=null;this.src='${esc(PLACEHOLDER_ICON)}'">`;
   }
 
   function setStatus(text, error) {
@@ -57,6 +76,7 @@
     if (tab === 'souvenirs') renderSouvenirs();
     if (tab === 'items') renderItems();
     if (tab === 'augments') renderAugments();
+    if (tab === 'catalog') renderCatalog();
     if (tab === 'community') renderCommunity();
     if (tab === 'odds') renderOdds();
   }
@@ -98,7 +118,7 @@
       const stats = statsSummary(augment.stats);
       return `<li>${esc(augment.name || item.name)}${stats ? ` — ${esc(stats)}` : ''}</li>`;
     }).join('');
-    return `<article class="match-preview"><h3>${esc(item.nameRu || item.name)} <span class="muted fs-sm">(${esc(item.name)})</span></h3>
+    return `<article class="match-preview"><h3>${iconImg(item, item.name)} ${esc(item.nameRu || item.name)} <span class="muted fs-sm">(${esc(item.name)})</span></h3>
       <p><span class="error-pill">${esc(label)}</span></p>
       <p>${esc(plain(item.descRu || item.desc) || 'Описание отсутствует в снимке.')}</p>
       ${augmentText ? `<details><summary>Примочки сувенира (${(item.augments || []).length})</summary><ul>${augmentText}</ul></details>` : ''}
@@ -135,13 +155,16 @@
       const recipeText = (item.alternatives || []).map(routeText).join(' ');
       return `${item.name} ${item.id} ${recipeText} ${plain(item.desc || '')}`.toLocaleLowerCase().includes(query);
     });
-    const shopHTML = shopItems.map((item) => `<tr><td>${esc(item.name)}</td><td>${esc(money(item.cost))}</td></tr>`).join('');
+    const shopHTML = shopItems.map((item) => `<tr><td>${iconImg(item, item.name)} ${esc(item.name)}</td><td>${esc(money(item.cost))}</td></tr>`).join('');
     const antiquesHTML = antiques.map((item) => {
       const routes = (item.alternatives || []).map((route, index) => `<li>Маршрут ${index + 1}: ${esc(routeText(route))}</li>`).join('');
       const recipe = item.recipe ? `<li>${esc(item.recipe.name || 'Рецепт')}: ${esc(money(item.recipe.cost))}</li>` : '';
       const desc = plain(item.desc || '');
-      return `<article class="match-preview"><h3>${esc(item.name)} <span class="muted fs-sm">${esc(money(item.totalCost == null ? item.cost : item.totalCost))}</span></h3>
-        <p>Слоты примочек: ${esc(item.sockets == null ? 'см. данные предмета' : item.sockets)}${item.category ? ` · ${esc(item.category)}` : ''}</p>
+      const sockets = item.sockets == null ? 'слоты не указаны' : `${item.sockets} слотов`;
+      const components = item.totalCost != null && item.cost && item.totalCost !== item.cost ? `Сумма компонентов: ${money(item.totalCost)}` : '';
+      return `<article class="match-preview"><h3>${iconImg(item, item.name)} ${esc(item.name)} <span class="muted fs-sm">${esc(money(antiquePrice(item)))}</span></h3>
+        <p>Слоты примочек: ${esc(sockets)}${item.category ? ` · ${esc(item.category)}` : ''}</p>
+        ${components ? `<p class="muted fs-sm">${esc(components)}</p>` : ''}
         <details><summary>Рецепт и свойства</summary>${routes || recipe ? `<ul>${routes}${recipe}</ul>` : '<p class="muted">Маршрут не указан.</p>'}<p>${esc(desc)}</p></details></article>`;
     }).join('');
     byId('dc-item-list').innerHTML = `<h3>Обычные предметы лавки <span class="muted fs-sm">(${shopItems.length} / ${(hero.items || []).length})</span></h3>
@@ -149,8 +172,8 @@
       <h3>Доступные герою реликвии / Antique <span class="muted fs-sm">(${antiques.length} / ${(hero.antiqueIds || []).length})</span></h3>${antiquesHTML || '<p class="muted">Для героя не найдено реликвий в снимке.</p>'}`;
   }
 
-  function augmentCard(name, desc, detail, kind) {
-    return `<article class="match-preview"><h3>${esc(name)} <span class="muted fs-sm">${esc(kind || '')}</span></h3>
+  function augmentCard(name, desc, detail, kind, icon) {
+    return `<article class="match-preview"><h3>${iconImg(icon, name, AUGMENT_ICON)}${esc(name)} <span class="muted fs-sm">${esc(kind || '')}</span></h3>
       ${desc ? `<p>${esc(plain(desc))}</p>` : ''}${detail ? `<p class="muted fs-sm">${esc(detail)}</p>` : ''}</article>`;
   }
 
@@ -160,7 +183,7 @@
     const query = (byId('dc-augment-search').value || '').trim().toLocaleLowerCase();
     const cards = [];
     (state.data.abilityAugments[hero.id] || []).forEach((augment) => {
-      cards.push({name: augment.name || augment.abilityName || augment.id, desc: '', detail: statsSummary(augment.stats), kind: `Способность · ${augment.abilityName || ''}`});
+      cards.push({name: augment.name || augment.abilityName || augment.id, desc: '', detail: statsSummary(augment.stats), kind: `Способность · ${augment.abilityName || ''}`, icon: augment});
     });
     const heroSouvenirs = [...(hero.main || []), ...(hero.flex || [])];
     const seenSouvenirs = new Set();
@@ -169,16 +192,92 @@
       seenSouvenirs.add(item.id);
       (item.augments || []).forEach((augment) => {
         const stats = statsSummary(augment.stats);
-        cards.push({name: augment.name || item.name, desc: '', detail: stats, kind: `Сувенир · ${item.nameRu || item.name}`});
+        cards.push({name: augment.name || item.name, desc: '', detail: stats, kind: `Сувенир · ${item.nameRu || item.name}`, icon: item});
       });
     });
     const general = state.data.generalAugments || {};
     ['socket', 'eventNpc', 'eldritch', 'tools'].forEach((group) => (general[group] || []).forEach((augment) => {
-      cards.push({name: augment.name || augment.id, desc: augment.desc || '', detail: augment.stats ? Object.entries(augment.stats).map(([key, value]) => `${key}: ${value}`).join(' · ') : '', kind: group === 'eldritch' ? 'Eldritch' : group === 'eventNpc' ? 'Событийная' : group === 'tools' ? 'Инструмент' : 'Общая'});
+      cards.push({name: augment.name || augment.id, desc: augment.desc || '', detail: augment.stats ? Object.entries(augment.stats).map(([key, value]) => `${key}: ${value}`).join(' · ') : '', kind: group === 'eldritch' ? 'Eldritch' : group === 'eventNpc' ? 'Событийная' : group === 'tools' ? 'Инструмент' : 'Общая', icon: null});
     }));
     const matches = cards.filter((card) => `${card.name} ${card.kind} ${plain(card.desc)} ${card.detail}`.toLocaleLowerCase().includes(query));
     byId('dc-augment-list').innerHTML = `<p class="muted fs-sm">Для выбранного героя: ${((state.data.abilityAugments[hero.id] || []).length)} модификаторов способностей, сувенирные и общие эффекты. Примочки показаны по уровням из набора данных.</p>
-      ${matches.length ? matches.map((card) => augmentCard(card.name, card.desc, card.detail, card.kind)).join('') : '<p class="muted">Совпадений нет.</p>'}`;
+      ${matches.length ? matches.map((card) => augmentCard(card.name, card.desc, card.detail, card.kind, card.icon)).join('') : '<p class="muted">Совпадений нет.</p>'}`;
+  }
+
+  function catalogEntries() {
+    if (!state.data) return [];
+    const entries = [];
+    const itemById = new Map();
+    const itemHeroes = new Map();
+    state.data.heroes.forEach((hero) => {
+      (hero.items || []).forEach((item) => {
+        if (!itemById.has(item.id)) itemById.set(item.id, item);
+        if (!itemHeroes.has(item.id)) itemHeroes.set(item.id, new Set());
+        itemHeroes.get(item.id).add(hero.id);
+      });
+    });
+    itemById.forEach((item, id) => {
+      const count = itemHeroes.get(id) ? itemHeroes.get(id).size : 0;
+      entries.push({category: 'items', id: item.id, name: item.name, icon: item, detail: `${money(item.cost)} · ${count} ${count === 1 ? 'герой' : 'героев'}`});
+    });
+    (state.data.antiques || []).forEach((item) => {
+      const sockets = item.sockets == null ? 'слоты не указаны' : `${item.sockets} слотов`;
+      entries.push({category: 'antiques', id: item.id, name: item.name, icon: item, detail: `${sockets} · ${money(antiquePrice(item))}`});
+    });
+    (state.data.souvenirs || []).forEach((item) => {
+      const pools = [];
+      if ((item.main || []).length) pools.push('Main');
+      if ((item.flex || []).length) pools.push('Flex');
+      entries.push({category: 'souvenirs', id: item.id, name: item.name, nameRu: item.nameRu, icon: item, detail: pools.join(' · ') || 'общий'});
+    });
+    const seenAugments = new Set();
+    Object.values(state.data.abilityAugments || {}).forEach((augments) => {
+      (augments || []).forEach((augment) => {
+        if (!augment.id || seenAugments.has(augment.id)) return;
+        seenAugments.add(augment.id);
+        entries.push({category: 'augments', id: augment.id, name: augment.name || augment.abilityName || augment.id, icon: augment, detail: `Способность · ${augment.abilityName || ''}`, stats: statsSummary(augment.stats)});
+      });
+    });
+    (state.data.souvenirs || []).forEach((souvenir) => {
+      (souvenir.augments || []).forEach((augment) => {
+        if (!augment.id || seenAugments.has(augment.id)) return;
+        seenAugments.add(augment.id);
+        entries.push({category: 'augments', id: augment.id, name: augment.name || souvenir.name, icon: souvenir, detail: `Сувенир · ${souvenir.nameRu || souvenir.name}`, stats: statsSummary(augment.stats)});
+      });
+    });
+    const general = state.data.generalAugments || {};
+    const groupLabels = {socket: 'Общая', eventNpc: 'Событийная', eldritch: 'Eldritch', tools: 'Инструмент'};
+    ['socket', 'eventNpc', 'eldritch', 'tools'].forEach((group) => {
+      (general[group] || []).forEach((augment) => {
+        if (!augment.id || seenAugments.has(augment.id)) return;
+        seenAugments.add(augment.id);
+        entries.push({category: 'augments', id: augment.id, name: augment.name || augment.id, icon: null, detail: groupLabels[group] || group, stats: augment.stats ? Object.entries(augment.stats).map(([key, value]) => `${key}: ${value}`).join(' · ') : ''});
+      });
+    });
+    return entries;
+  }
+
+  function renderCatalog() {
+    if (!state.data) return;
+    const list = byId('dc-catalog-list');
+    if (!list) return;
+    const search = byId('dc-catalog-search');
+    const query = search && search.value ? search.value.trim().toLocaleLowerCase() : '';
+    const entries = catalogEntries().filter((entry) => {
+      if (state.catalogFilter !== 'all' && entry.category !== state.catalogFilter) return false;
+      if (!query) return true;
+      const haystack = `${entry.name || ''} ${entry.nameRu || ''} ${entry.detail || ''} ${entry.stats || ''}`.toLocaleLowerCase();
+      return haystack.includes(query);
+    });
+    if (!entries.length) {
+      list.innerHTML = '<p class="muted">Совпадений нет.</p>';
+      return;
+    }
+    list.innerHTML = entries.map((entry) => {
+      const ru = entry.category === 'souvenirs' && entry.nameRu ? ` <span class="muted fs-sm">(${esc(entry.nameRu)})</span>` : '';
+      const stats = entry.stats ? `<p class="muted fs-sm">${esc(entry.stats)}</p>` : '';
+      return `<article class="match-preview"><h3>${iconImg(entry.icon, entry.name, entry.category === 'augments' ? AUGMENT_ICON : undefined)} ${esc(entry.name)}${ru}</h3><p class="muted fs-sm">${esc(entry.detail)}</p>${stats}</article>`;
+    }).join('');
   }
 
   function renderCommunity() {
@@ -253,6 +352,19 @@
     byId('dc-souvenir-search').addEventListener('input', renderSouvenirs);
     byId('dc-item-search').addEventListener('input', renderItems);
     byId('dc-augment-search').addEventListener('input', renderAugments);
+    document.querySelectorAll('[data-dc-catalog-filter]').forEach((button) => {
+      button.addEventListener('click', () => {
+        state.catalogFilter = button.getAttribute('data-dc-catalog-filter') || 'all';
+        document.querySelectorAll('[data-dc-catalog-filter]').forEach((candidate) => {
+          const active = candidate === button;
+          candidate.classList.toggle('btn-primary', active);
+          candidate.setAttribute('aria-pressed', String(active));
+        });
+        renderCatalog();
+      });
+    });
+    const catalogSearch = byId('dc-catalog-search');
+    if (catalogSearch) catalogSearch.addEventListener('input', renderCatalog);
 
     fetch('/api/dark-carnival/data', {headers: {Accept: 'application/json'}})
       .then((response) => {
@@ -277,6 +389,7 @@
     if (state.tab === 'souvenirs') renderSouvenirs();
     if (state.tab === 'items') renderItems();
     if (state.tab === 'augments') renderAugments();
+    if (state.tab === 'catalog') renderCatalog();
     if (state.tab === 'community') renderCommunity();
     if (state.tab === 'odds') renderOdds();
   }
