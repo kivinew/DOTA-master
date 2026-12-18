@@ -147,6 +147,9 @@ from analysis.auto_update import (
     start_auto_update,
     stop_auto_update,
     get_auto_update_status,
+    start_github_updater,
+    stop_github_updater,
+    get_github_updater_status,
 )
 
 
@@ -572,6 +575,21 @@ def api_fresh_matches():
 @app.route("/api/auto-update/status", methods=["GET"])
 def api_auto_update_status():
     return jsonify({"status": "success", "data": get_auto_update_status()})
+
+@app.route("/api/github-updater/status", methods=["GET"])
+def api_github_updater_status():
+    return jsonify({"status": "success", "data": get_github_updater_status()})
+
+@app.route("/api/github-updater/start", methods=["POST"])
+def api_github_updater_start():
+    interval = request.form.get("interval", request.args.get("interval"), type=int) or 3600
+    start_github_updater(interval_seconds=interval)
+    return jsonify({"status": "success", "message": "GitHub updater запущен"})
+
+@app.route("/api/github-updater/stop", methods=["POST"])
+def api_github_updater_stop():
+    stopped = stop_github_updater()
+    return jsonify({"status": "success", "stopped": stopped})
 
 @app.route("/api/auto-update/start", methods=["POST"])
 def api_auto_update_start():
@@ -1098,8 +1116,9 @@ def main():
     print(f"  В сети:     http://<ваш-ip>:{port}")
     print(f"  Статистика: {len(get_games())} игр в базе")
     print(f"  Портреты:   https://cdn.opendota.com/heroes/")
-    print(f"  Автообновление: каждые {AUTO_UPDATE_INTERVAL} сек (account_id={DEFAULT_ACCOUNT_ID})")
-    print(f"{'='*55}\n")
+    print(f"  Автообновление матчей: каждые {AUTO_UPDATE_INTERVAL} сек (account_id={DEFAULT_ACCOUNT_ID})")
+    print(f"  GitHub updater: каждые 3600 сек (проверка обновлений репозитория)")
+    print(f"{'='*55}\\n")
 
     # Запустить автообновление в фоне
     start_auto_update(
@@ -1107,6 +1126,9 @@ def main():
         interval_seconds=AUTO_UPDATE_INTERVAL,
         max_matches=100,
     )
+
+    # Запустить GitHub updater (проверка раз в час)
+    start_github_updater(interval_seconds=3600)
 
     # Запуск через run_simple (без click-баннера, чтобы избежать краша click на Windows)
     run_simple(

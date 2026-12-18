@@ -15,6 +15,7 @@ import threading
 import time
 import logging
 import tempfile
+import subprocess
 from datetime import datetime
 
 from .web_fetcher import fetch_and_save
@@ -438,5 +439,180 @@ def get_auto_update_status() -> dict:
             "last_update": state.get("last_update"),
             "games_added": state.get("games_added", 0),
             "run_count": state.get("run_count", 0),
+        }
+    return {"running": False}
+
+
+# ── GitHub репозиторий: проверка обновлений и перезапуск ────────────────────────
+
+class GitHubUpdaterThread(threading.Thread):
+    """
+    Фоновый поток, который каждые `interval_seconds` секунд
+    проверяет GitHub на наличие новых коммитов.
+    Если найдены — делает `git pull --ff-only` и перезапускает сервер.
+    """
+
+    def __init__(
+        self,
+        interval_seconds: int = 3600,  # 1 час
+        repo_path: str | None = None,
+        daemon: bool = True,
+    ):
+        super().__init__(daemon=daemon)
+        self.interval_seconds = interval_seconds
+        self.repo_path = repo_path or _PROJECT_ROOT
+        self._stop_event = threading.Event()
+        self.last_check: datetime | None = None
+        self._run_count: int = 0
+
+    def run(self):
+        logger.info(
+            f"Запуск GitHub updater (интервал={self.interval_seconds}с, repo={self.repo_path})"
+        )
+        while not self._stop_event.is_set():
+            try:
+                self._do_check()
+            except Exception as e:
+                logger.error(f"Ошибка проверки GitHub: {e}")
+            self._stop_event.wait(self.interval_seconds)
+        logger.info("GitHub updater остановлен.")
+
+    def _do_check(self):
+        """Проверить наличие новых коммитов и обновить при необходимости."""
+        self._run_count += 1
+        self.last_check = datetime.now()
+
+        # 1. git fetch
+        try:
+            result = subprocess.run(
+                ["git", "fetch", "origin"],
+                cwd=self.repo_path,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=30,
+            )
+            if result.returncode != 0:
+                logger.warning(f"git fetch failed: {result.stderr.strip()}")
+                return
+        except subprocess.TimeoutExpired:
+            logger.warning("git fetch timeout")
+            return
+        except Exception as e:
+            logger.warning(f"git fetch error: {e}")
+            return
+
+        # 2. Проверить, есть ли новые коммиты
+        try:
+            result = subprocess.run(
+                ["git", "rev-list", "--left-right", "--count", "HEAD...origin/master"],
+                cwd=self.repo_path,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=10,
+            )
+            if result.returncode != 0:
+                logger.warning(f"git rev-list failed: {result.stderr.strip()}")
+                return
+
+            output = result.stdout.strip()
+            parts = output.split()
+            if len(parts) != 2:
+                logger.warning(f"unexpected git rev-list output: {output}")
+                return
+
+            behind = int(parts[1])
+            if behind == 0:
+                logger.info("GitHub: обновлений нет")
+                return
+
+            logger.info(f"GitHub: найдено {behind} новых коммитов, делаем pull...")
+        except Exception as e:
+            logger.warning(f"git rev-list error: {e}")
+            return
+
+        # 3. git pull --ff-only
+        try:
+            result = subprocess.run(
+                ["git", "pull", "--ff-only", "origin", "master"],
+                cwd=self.repo_path,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=60,
+            )
+            if result.returncode != 0:
+                logger.error(f"git pull failed: {result.stderr.strip()}")
+                return
+            logger.info(f"GitHub: pull успешен: {result.stdout.strip()}")
+        except Exception as e:
+            logger.error(f"git pull error: {e}")
+            return
+
+        # 4. Перезапуск сервера — выходим из процесса, systemd/start_web.bat поднимет заново
+        logger.info("GitHub: перезапуск сервера...")
+        os._exit(0)  # жёсткий выход, внешний процесс (start_web.bat, systemd, Docker) поднимет заново
+
+    def stop(self):
+        """Остановить поток."""
+        logger.info("Остановка GitHub updater...")
+        self._stop_event.set()
+
+
+# Глобальный экземпляр потока
+_GITHUB_UPDATER_THREAD: GitHubUpdaterThread | None = None
+
+
+def start_github_updater(
+    interval_seconds: int = 3600,
+    repo_path: str | None = None,
+) -> GitHubUpdaterThread | None:
+    """
+    Запустить периодическую проверку GitHub на обновления.
+    Если уже запущен — возвращает None.
+    """
+    global _GITHUB_UPDATER_THREAD
+    if _GITHUB_UPDATER_THREAD is not None and _GITHUB_UPDATER_THREAD.is_alive():
+        logger.warning("GitHub updater уже запущен, пропуск")
+        return None
+
+    try:
+        interval_seconds = int(interval_seconds)
+    except (TypeError, ValueError):
+        interval_seconds = 3600
+
+    t = GitHubUpdaterThread(interval_seconds=interval_seconds, repo_path=repo_path)
+    t.start()
+    _GITHUB_UPDATER_THREAD = t
+    return t
+
+
+def stop_github_updater() -> bool:
+    """Остановить проверку GitHub. Возвращает True если было остановлено."""
+    global _GITHUB_UPDATER_THREAD
+    t = _GITHUB_UPDATER_THREAD
+    _GITHUB_UPDATER_THREAD = None
+    if t is not None and t.is_alive():
+        t.stop()
+        t.join(timeout=10)
+        return True
+    logger.warning("Поток GitHub updater не найден")
+    return False
+
+
+def get_github_updater_status() -> dict:
+    """Вернуть текущий статус GitHub updater."""
+    t = _GITHUB_UPDATER_THREAD
+    if t is not None and t.is_alive():
+        return {
+            "running": True,
+            "interval_seconds": t.interval_seconds,
+            "repo_path": t.repo_path,
+            "last_check": t.last_check.isoformat() if t.last_check else None,
+            "run_count": t._run_count,
         }
     return {"running": False}
