@@ -29,6 +29,13 @@ def test_hero_150_renders_as_bex_with_the_correct_portrait_slug():
     assert 'Hero_150' not in html
 
 
+def test_bex_portrait_uses_a_local_asset_and_renders_resolved_name():
+    html = _render_overview([{'player_slot': 0, 'hero_id': 150, 'kills': 1,
+                              'deaths': 2, 'assists': 3}])
+    assert 'src="/static/heroes/bex.png"' in html
+    assert 'alt="Bex"' in html and 'Hero_150' not in html
+
+
 def test_match_detail_score_lives_in_team_header():
     player = {'player_slot': 0, 'hero_id': 74, 'kills': 4, 'deaths': 2, 'assists': 10,
               'item_0': 1953, 'item_1': 1}

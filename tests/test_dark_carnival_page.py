@@ -48,6 +48,16 @@ def test_dark_carnival_data_endpoint_returns_reference_dataset():
     assert payload["communityStats"]["meta"]["profileDataCoverage"].startswith("31/31")
 
 
+def test_every_souvenir_icon_is_served_from_local_static_storage():
+    data = load_database()
+    client = webapp.app.test_client()
+    for souvenir in data["souvenirs"]:
+        path = souvenir["icon_url"]
+        response = client.get(path)
+        assert response.status_code == 200, (souvenir["name"], path)
+        assert response.mimetype == "image/png", (souvenir["name"], path)
+
+
 def test_antique_sockets_and_icon_urls_are_exposed():
     data = load_database()
     sockets = {antique["id"]: antique.get("sockets") for antique in data["antiques"]}
