@@ -471,6 +471,7 @@ def get_hero_name(hero_id: int) -> str:
         137: "Primal Beast",
         138: "Muerta",
         145: "Kez",
+        150: "Bex",
         155: "Largo",
     }
     return HERO_TABLE.get(hero_id, f"Hero_{hero_id}")
