@@ -21,6 +21,14 @@ def _render_overview(players, analysis=None, game_mode=22):
             opendota_analysis=analysis)
 
 
+def test_hero_150_renders_as_bex_with_the_correct_portrait_slug():
+    html = _render_overview([{'player_slot': 0, 'hero_id': 150, 'kills': 1,
+                              'deaths': 2, 'assists': 3}])
+    assert 'hero_bex.png' in html or '/heroes/bex.png' in html
+    assert 'alt="Bex"' in html and '>Bex</span>' in html
+    assert 'Hero_150' not in html
+
+
 def test_match_detail_score_lives_in_team_header():
     player = {'player_slot': 0, 'hero_id': 74, 'kills': 4, 'deaths': 2, 'assists': 10,
               'item_0': 1953, 'item_1': 1}

@@ -905,18 +905,15 @@ def analyze_all_matches(match_ids: list[int] = None, max_matches: int = 20,
 # ── Утилиты ──────────────────────────────────────────────────────────────────
 
 def _hero_name(hero_id: int) -> str:
-    """Получить имя героя по ID из кэша."""
-    cache_path = os.path.join("data", "heroes_cache.json")
-    if os.path.exists(cache_path):
-        with open(cache_path, "r", encoding="utf-8") as f:
-            cache = json.load(f)
-        if isinstance(cache, list):
-            for h in cache:
-                if h.get("id") == hero_id:
-                    return h.get("localized_name", h.get("name", f"Hero_{hero_id}"))
-        elif isinstance(cache, dict):
-            return cache.get(str(hero_id), f"Hero_{hero_id}")
-    return f"Hero_{hero_id}"
+    """Resolve hero IDs through the shared cache and embedded fallback table."""
+    try:
+        normalized_id = int(hero_id)
+    except (TypeError, ValueError):
+        return f"Hero_{hero_id}"
+    if normalized_id <= 0:
+        return f"Hero_{hero_id}"
+    from .fetcher import get_hero_name
+    return get_hero_name(normalized_id)
 
 
 def get_recent_match_ids(account_id: int = ACCOUNT_ID, limit: int = 20) -> list[int]:

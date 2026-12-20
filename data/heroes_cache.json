@@ -1748,6 +1748,21 @@
     "legs": 2
   },
   {
+    "id": 150,
+    "name": "npc_dota_hero_bex",
+    "localized_name": "Bex",
+    "primary_attr": "int",
+    "attack_type": "Ranged",
+    "roles": [
+      "Support",
+      "Disabler",
+      "Initiator",
+      "Pusher",
+      "Durable"
+    ],
+    "legs": 2
+  },
+  {
     "id": 155,
     "name": "npc_dota_hero_largo",
     "localized_name": "Largo",

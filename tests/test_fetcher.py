@@ -52,7 +52,18 @@ def test_normalize_prefers_enriched_player():
 
 def test_hero_name_fallback_table():
     assert get_hero_name(45) == "Pugna"
+    assert get_hero_name(150) == "Bex"
     assert get_hero_name(999999) == "Hero_999999"
+
+
+def test_macro_hero_name_uses_shared_fallback_for_bex():
+    from analysis.macro_analyzer import _hero_name
+    assert _hero_name(150) == "Bex"
+
+
+def test_open_dota_match_with_hero_150_is_named_bex():
+    match = normalize_open_dota_match(_raw(hero_id=150, hero_name=""), None)
+    assert match["hero"] == "Bex"
 
 
 def test_opendota_fresh_view_retains_mode_id_for_filter(monkeypatch):
