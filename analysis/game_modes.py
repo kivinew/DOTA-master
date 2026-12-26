@@ -16,6 +16,8 @@ _LABEL_TO_ID = {_words(label): str(mode_id) for mode_id, label in GAME_MODES.ite
 _LABEL_TO_ID.update({
     "ap": "1", "cm": "2", "rd": "3", "sd": "4", "ar": "5",
     "all draft": "22", "ranked all pick": "22", "turbo": "23",
+    # Старые английские подписи (до переименования в "режим"/"ивент").
+    "captains mode": "2", "reverse captains mode": "8", "event": "19",
 })
 _UNKNOWN = {"", "0", "unknown", "unknown mode", "none", "null", "n/a", "неизвестно", "—", "-"}
 
@@ -38,11 +40,12 @@ def game_mode_key(value, *, legacy_opendota_live=False):
     if text.isascii() and text.isdigit():
         return str(int(text))
     if legacy_opendota_live:
-        match = re.fullmatch(r"(turbo|ranked|normal|coop|mode \d+)(?: (?:herald|guardian|crusader|archon|legend) \[\d+\])?", normalized)
+        match = re.fullmatch(r"(turbo|ranked|normal|coop|mode \d+|режим \d+)(?: (?:herald|guardian|crusader|archon|legend) \[\d+\])?", normalized)
         if match:
             label = match.group(1)
-            if label.startswith("mode "):
-                return str(int(label[5:])) if int(label[5:]) else "unknown"
+            if label.startswith("mode ") or label.startswith("режим "):
+                number = int(label.split()[-1])
+                return str(number) if number else "unknown"
             return {"turbo": "23", "ranked": "22", "normal": "1", "coop": "4"}[label]
     normalized = re.sub(r"^dota gamemode ", "", normalized)
     if normalized in _LABEL_TO_ID:

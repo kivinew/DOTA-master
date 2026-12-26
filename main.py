@@ -77,7 +77,7 @@ def cmd_add(args):
     last_hits = int(input("Last Hits (число): ") or 0)
     gpm = float(input("GPM (число): ") or 0)
     xpm = float(input("XPM (число): ") or 0)
-    game_mode = input("Game Mode (например cm, lrd, lance, etc.): ").strip() or ""
+    game_mode = input("Режим игры (например cm, lrd, lance, etc.): ").strip() or ""
     draft_allies = input("Союзные герои (через запятую): ").strip() or ""
     draft_enemies = input("Вражеские герои (через запятую): ").strip() or ""
     notes = input("Заметки (описание ошибок, мысли): ").strip() or ""
