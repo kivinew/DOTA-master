@@ -1,3 +1,4 @@
+import pytest
 # -*- coding: utf-8 -*-
 """Тесты analysis/stats_engine.py: хранилище, агрегация, детектор ошибок."""
 
@@ -92,6 +93,19 @@ def test_detect_errors_flags_known_low_rotl():
 def test_detect_errors_flags_feeding_and_low_kda():
     assert any("смертей" in e for e in detect_errors(_game(deaths=9)))
     errs = detect_errors(_game(result="loss", kills=0, deaths=10, assists=1))
+    assert any("KDA" in e for e in errs)
+
+
+@pytest.mark.parametrize('mode', ['19', 19, 'Mode 19', 'Ивент'])
+def test_detect_errors_skips_low_kda_in_event_mode(mode):
+    # В ивенте нет PvP: крипы и боссы не считаются, низкий KDA не ошибка
+    errs = detect_errors(_game(result="loss", kills=0, deaths=10, assists=1, game_mode=mode))
+    assert not any("KDA" in e for e in errs)
+
+
+def test_detect_errors_still_flags_low_kda_in_custom_mode():
+    # Кастом (15) — обычный PvP, KDA по-прежнему проверяется
+    errs = detect_errors(_game(result="loss", kills=0, deaths=10, assists=1, game_mode='15'))
     assert any("KDA" in e for e in errs)
 
 

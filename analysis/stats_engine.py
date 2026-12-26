@@ -309,6 +309,21 @@ def global_stats(games: list[dict] | None = None) -> dict:
     }
 
 
+def _is_event_game(game: dict) -> bool:
+    """True для игр в режиме ивента (ID 19), где нет PvP.
+
+    В ивент-режиме убийства крипов и боссов не считаются PvP-убийствами,
+    поэтому KDA не отражает игру и не помечается как ошибка.
+    Кастомные игры (15) сюда не входят: там обычный PvP.
+    """
+    from .game_modes import record_game_mode
+
+    try:
+        return record_game_mode(game, legacy_opendota_live=True) == "19"
+    except Exception:
+        return False
+
+
 def detect_errors(game: dict) -> list[str]:
     """Пометить критические ошибки, не падая на неполных старых записях."""
     if not isinstance(game, dict):
@@ -332,8 +347,10 @@ def detect_errors(game: dict) -> list[str]:
     gpm = metric("gpm", "GPM")
     xpm = metric("xpm", "XPM")
     result = str(game.get("result") or "").strip().lower()
-    # KDA < 0.5 и проигрыш — попадает в неэффективные игры
-    if d > 0 and (k + a) / d < 0.5 and result == "loss":
+    # KDA < 0.5 и проигрыш — попадает в неэффективные игры.
+    # В режиме ивента нет PvP: убийства крипов и боссов не считаются,
+    # поэтому низкий KDA там не помечаем как ошибку.
+    if not _is_event_game(game) and d > 0 and (k + a) / d < 0.5 and result == "loss":
         errors.append(f"Низкий KDA ({round((k+a)/d, 2)}) в проигравшей игре — выбывание из фокуса")
     # RoTL < 10 — почти отсутствие работы на линии.
     # rotl == 0 означает «нет данных» (OpenDota его не отдаёт, fetcher пишет 0.0),

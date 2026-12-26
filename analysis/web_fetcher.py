@@ -220,8 +220,8 @@ _MEDALS = {1: "Herald", 2: "Guardian", 3: "Crusader", 4: "Archon", 5: "Legend"}
 
 
 def _mode_label(game_mode: int, avg_rank) -> str:
-    """Короткая подпись моды: 'Turbo Archon [4]'."""
-    base = {23: "Turbo", 22: "Ranked", 1: "Normal", 4: "Coop"}.get(game_mode, f"Mode {game_mode}")
+    """Короткая подпись режима: 'Turbo Archon [4]'."""
+    base = {23: "Turbo", 22: "Ranked", 1: "Normal", 4: "Coop"}.get(game_mode, f"Режим {game_mode}")
     try:
         r = int(avg_rank)
         medal = _MEDALS.get(r // 10, "")

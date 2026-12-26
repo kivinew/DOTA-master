@@ -147,13 +147,13 @@ HERO_SLUG_MAP: Dict[str, str] = {
 
 GAME_MODES = {
     1: "All Pick",
-    2: "Captains Mode",
+    2: "Режим капитанов",
     3: "Random Draft",
     4: "Single Draft",
     5: "All Random",
     6: "Intro",
     7: "Diretide",
-    8: "Reverse Captains Mode",
+    8: "Обратный режим капитанов",
     9: "Greeviling",
     10: "Tutorial",
     11: "Mid Only",
@@ -164,7 +164,7 @@ GAME_MODES = {
     16: "Captains Draft",
     17: "Balanced Draft",
     18: "Ability Draft",
-    19: "Event",
+    19: "Ивент",
     20: "All Random Deathmatch",
     21: "1v1 Mid",
     22: "All Draft",
@@ -203,7 +203,7 @@ def game_mode_name(gm) -> str:
     if isinstance(gm, str) and not gm.isdigit():
         return gm
     try:
-        return GAME_MODES.get(int(gm), f"Mode {gm}")
+        return GAME_MODES.get(int(gm), f"Режим {gm}")
     except (ValueError, TypeError):
         return str(gm)
 
