@@ -1,0 +1,48 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dota-master",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+
+  // Static files: built from ../static by `npm run build:assets`.
+  // /static/** (CSS, JS, portraits, item icons) and /data/** (reference JSON)
+  // are served straight from Cloudflare's CDN edge.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "none"
+  },
+
+  // Background match sync replaces the Flask auto-update thread.
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+
+  "vars": {
+    "DOTA_ACCOUNT_ID": "41099157",
+    "DOTA_STEAM_ID64": "76561198001364885",
+    "DOTA_MAX_MATCHES": "50",
+    "DOTA_UPDATE_INTERVAL": "300"
+  },
+
+  // Create the database once:
+  //   npx wrangler d1 create dota-master
+  // then paste the returned database_id here.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dota-master",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Optional secrets (never commit them):
+  //   npx wrangler secret put STRATZ_API_KEY
+  //   npx wrangler secret put DOTA_MASTER_SECRET
+  //   npx wrangler secret put SYNC_TOKEN   # protects POST /api/fetch
+}
