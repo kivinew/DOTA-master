@@ -80,4 +80,6 @@ jobs:
         run: npm run deploy
 
       - name: Smoke test the deployment
-        run: node scripts/smoke.mjs https://dota-master.workers.dev
+        # Set the repository variable WORKER_URL if your workers.dev subdomain
+        # differs from the default (Settings → Secrets and variables → Actions → Variables).
+        run: node scripts/smoke.mjs "${{ vars.WORKER_URL || 'https://dota-master.workers.dev' }}"

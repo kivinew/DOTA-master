@@ -94,13 +94,22 @@ node scripts/smoke.mjs                  # 21 проверка по запуще�
 
 ## Деплой на Cloudflare
 
-Нужен аккаунт Cloudflare (бесплатного плана достаточно) и `npx wrangler login`.
+**Где выполнять:** в обычном терминале на своём компьютере (PowerShell / bash), в папке
+`cloudflare` вашего клона репозитория. В браузере, в чате или в CI-песочнице Arena
+деплой не запускается: `wrangler deploy` требует вашей авторизации в Cloudflare и
+доступа к `api.cloudflare.com`.
+
+Нужен аккаунт Cloudflare (бесплатного плана достаточно) и Node.js 18+.
 
 ```bash
+git clone https://github.com/kivinew/DOTA-master.git
+cd DOTA-master && git checkout arena/1cd38ceb-dota-master
 cd cloudflare
 npm install
+npx wrangler login          # откроет браузер, привяжет этот компьютер к аккаунту
 
-# 1. Создать D1 и вставить database_id в wrangler.jsonc
+# 1. Создать D1 и вставить выданный database_id в wrangler.jsonc
+#    (поле d1_databases[0].database_id, сейчас там нули-заглушка)
 npx wrangler d1 create dota-master
 
 # 2. Схема
@@ -116,6 +125,23 @@ npx wrangler secret put SYNC_TOKEN         # защита POST /api/fetch и /ap
 # 5. Сборка ассетов и деплой
 npm run deploy
 ```
+
+> **Существующая история матчей.** `npm run db:seed:remote` читает `../games/games.json`,
+> а этот файл в git не хранится (правило из `AGENTS.md`). Поэтому для переноса своей базы
+> запускайте команды из того клона, где `games/games.json` уже есть, или скопируйте файл
+> в `games/` перед сидом. Без него база останется пустой — её наполнит крон из OpenDota.
+
+### Вариант без локального терминала: GitHub Actions
+
+В репозитории есть `.github/workflows/cloudflare.yml`. Добавьте в GitHub
+`Settings → Secrets and variables → Actions`:
+
+* Secrets: `CLOUDFLARE_API_TOKEN` (шаблон «Edit Cloudflare Workers»), `CLOUDFLARE_ACCOUNT_ID`;
+* Variables: `WORKER_URL` (необязательно, по умолчанию `https://dota-master.workers.dev`).
+
+После этого каждый пуш в `master`, затрагивающий `cloudflare/`, `static/` или `data/`,
+проходит typecheck + parity-тест и деплоится. Первый деплой всё равно требует
+`wrangler d1 create` (или создания D1 в панели Cloudflare) и `database_id` в `wrangler.jsonc`.
 
 После деплоя:
 
