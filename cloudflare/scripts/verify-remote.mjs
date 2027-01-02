@@ -6,12 +6,19 @@
  * на домен выкладывается папка `templates/` из Flask-версии: тогда `/` отдаёт
  * сырой Jinja (`{% extends "base.html" %}`), а `/api/*` и `/healthz` — 404.
  *
- * Usage: node scripts/verify-remote.mjs https://dota-master.kivinew.workers.dev
+ * Usage: node scripts/verify-remote.mjs https://dota-master.kivinew.workers.dev [--strict]
+ *
+ * Проверки, зависящие от внешнего сервиса (Stratz), по умолчанию считаются
+ * предупреждениями: падение Stratz не значит «сайт сломан». С `--strict` они
+ * тоже валят прогон.
  */
-const base = (process.argv[2] ?? "https://dota-master.kivinew.workers.dev").replace(/\/$/, "");
+const args = process.argv.slice(2);
+const strict = args.includes("--strict");
+const base = (args.find((arg) => !arg.startsWith("--")) ?? "https://dota-master.kivinew.workers.dev").replace(/\/$/, "");
 
 const results = [];
-const add = (name, ok, detail) => results.push({ name, ok, detail });
+const add = (name, ok, detail, options = {}) =>
+  results.push({ name, ok, detail, soft: Boolean(options.soft) });
 
 async function get(path) {
   const started = Date.now();
@@ -95,6 +102,7 @@ if (diagJson?.stratz) {
     "Stratz: пробный запрос",
     probe.ok === true,
     probe.ok ? `${probe.ms} ms, player=${probe.player ?? "?"}` : String(probe.error ?? "нет данных"),
+    { soft: true },
   );
 } else {
   add("Stratz: блок диагностики", false, "/api/diagnose не отдал stratz — на сайте старая версия Worker'а");
@@ -102,12 +110,17 @@ if (diagJson?.stratz) {
 
 const width = Math.max(...results.map((row) => row.name.length));
 for (const row of results) {
-  console.log(`${row.ok ? "✅" : "❌"} ${row.name.padEnd(width)}  ${row.detail}`);
+  const icon = row.ok ? "✅" : row.soft && !strict ? "⚠️" : "❌";
+  console.log(`${icon} ${row.name.padEnd(width)}  ${row.detail}`);
 }
-const failed = results.filter((row) => !row.ok);
+const failed = results.filter((row) => !row.ok && !(row.soft && !strict));
+const warned = results.filter((row) => !row.ok && row.soft && !strict);
+if (warned.length) {
+  console.log(`\n⚠️ ${warned.length} предупреждение(я): внешний сервис (Stratz) не ответил — сайт при этом здоров.`);
+}
 console.log(
   failed.length
     ? `\n${failed.length} проверка(и) не прошли — сайт ${base} работает не так, как ожидается.`
-    : `\nВсе ${results.length} проверок прошли: ${base} — это Worker с D1 и Stratz.`,
+    : `\nВсе ${results.length - warned.length} проверок прошли: ${base} — это Worker с D1${warned.length ? " (Stratz не проверен)" : " и Stratz"}.`,
 );
 process.exit(failed.length ? 1 : 0);
