@@ -30,7 +30,13 @@ import {
   invalidateFreshCache,
   opendotaApiKey,
 } from "./lib/opendota";
-import { graphql, hasStratzToken, invalidateStratzFresh, stratzMatchDetails } from "./lib/stratz";
+import {
+  graphql,
+  hasStratzToken,
+  inspectStratzToken,
+  invalidateStratzFresh,
+  stratzMatchDetails,
+} from "./lib/stratz";
 import {
   getAutoUpdateStatus,
   getFetchSource,
@@ -619,8 +625,11 @@ async function route(
       },
       stratz: {
         token_present: hasStratzToken(env),
+        token: inspectStratzToken(env),
         probe: await (async () => {
-          if (!hasStratzToken(env)) return { ok: false, error: "STRATZ_API_KEY не задан" };
+          if (!hasStratzToken(env)) {
+            return { ok: false, error: "STRATZ_API_KEY не задан", ...(inspectStratzToken(env).hint ? { hint: inspectStratzToken(env).hint } : {}) };
+          }
           const probe = await graphql(
             `query { player(steamAccountId: ${Number(accountId)}) { steamAccountId } }`,
             {},
