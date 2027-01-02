@@ -8,6 +8,7 @@
     "dev": "npm run build:assets && wrangler dev",
     "deploy": "npm run build:assets && wrangler deploy",
     "typecheck": "tsc --noEmit",
+    "doctor": "node scripts/check-config.mjs",
     "db:migrate:local": "wrangler d1 migrations apply dota-master --local",
     "db:migrate:remote": "wrangler d1 migrations apply dota-master --remote",
     "db:seed:local": "node scripts/build-assets.mjs && node scripts/seed.mjs --local",

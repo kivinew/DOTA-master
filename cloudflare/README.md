@@ -112,6 +112,9 @@ npx wrangler login          # откроет браузер, привяжет э
 #    (поле d1_databases[0].database_id, сейчас там нули-заглушка)
 npx wrangler d1 create dota-master
 
+# 1b. Проверить конфиг (binding DB, реальный database_id, один блок D1)
+npm run doctor
+
 # 2. Схема
 npm run db:migrate:remote
 
@@ -240,7 +243,25 @@ cloudflare/
 * **`OpenDota не отвечает`** — проверьте `/api/auto-update/status` (`recent_runs[].error`)
   и доступ к `api.opendota.com`; нужен `curl`-доступ из Worker'а, прокси не требуется.
 * **`database_id` ошибка при деплое** — выполните `npx wrangler d1 create dota-master`
-  и вставьте выданный id в `wrangler.jsonc`.
+  и вставьте выданный id в `wrangler.jsonc`. Проверка: `npm run doctor`.
+* **Два блока в `d1_databases`** (например, после `wrangler d1 create` или настройки из
+  панели) — нужен **ровно один**, с `"binding": "DB"`: код обращается к базе как
+  `env.DB`, поэтому биндинг с другим именем (`dota_master`, `DB_2`, …) он не увидит.
+  Дублирование id во второй блок ничего не исправляет — блок надо удалить:
+
+  ```jsonc
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dota-master",
+      "database_id": "<ваш-id>",      // из `npx wrangler d1 create` или панели Cloudflare
+      "migrations_dir": "migrations"
+    }
+  ],
+  ```
+
+  `npm run doctor` проверяет это автоматически (и заодно заглушку `0000…`,
+  `migrations_dir`, наличие `public/`, `triggers.crons`).
 * **404 на `/static/...`** — забыли `npm run build:assets` (папка `public/` генерируется).
 * **Хочу другой домен** — `wrangler.jsonc → routes`, либо добавьте Custom Domain в
   панели Cloudflare; код от домена не зависит.
