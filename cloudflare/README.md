@@ -120,6 +120,7 @@ npx wrangler d1 create dota-master
 
 # 1b. Проверить конфиг (binding DB, реальный database_id, один блок D1)
 npm run doctor
+npm run verify:remote https://dota-master.kivinew.workers.dev   # проверка задеплоенного сайта
 
 # 2. Схема
 npm run db:migrate:remote
@@ -188,6 +189,19 @@ npm run deploy
 1. `https://stratz.com/api` → войти через Steam → скопировать токен.
 2. `npx wrangler secret put STRATZ_API_KEY` (в папке `cloudflare`).
 3. `npm run deploy` (секрет подхватывается новым деплоем).
+
+Секрет можно задать и в панели, без терминала: Worker `dota-master` → **Settings** →
+**Variables and Secrets** → **Add** → тип **Secret** → имя `STRATZ_API_KEY` → значение →
+Save/Deploy. Имя чувствительно к регистру: ровно `STRATZ_API_KEY`.
+
+Проверить, что секрет есть (значения Cloudflare не показывает никогда):
+
+```bash
+npx wrangler secret list          # → [ { "name": "STRATZ_API_KEY", "type": "secret_text" } ]
+```
+
+Для локального `npm run dev` секрет кладут в файл `cloudflare/.dev.vars`
+(`STRATZ_API_KEY=...`, в git не попадает — файл в `.gitignore`).
 
 ```bash
 # проверить, что Worker реально видит Stratz
@@ -273,6 +287,48 @@ cloudflare/
 └── public/                  # генерируется, в git не попадает
 ```
 
+## Две автоматизации деплоя — выберите одну
+
+Деплой может запускаться из двух мест, и это частая причина «сайт сломался сам»:
+
+1. **GitHub Actions** (`.github/workflows/cloudflare.yml`) — secrets `CLOUDFLARE_API_TOKEN`,
+   `CLOUDFLARE_ACCOUNT_ID`, variable `WORKER_URL`; деплой идёт только с `master`.
+2. **Cloudflare Workers Builds** (панель: Worker → Settings → Build → Connect Git) —
+   Cloudflare сам собирает и деплоит на каждый пуш; это отдельная настройка, GitHub
+   о ней не знает.
+
+Держите включённой только одну. Если обе — они перезаписывают одну и ту же версию
+Worker'а, а падение одной маскируется успехом другой.
+
+### Настройки Cloudflare Workers Builds (если используете их)
+
+В диалоге **Connect to a repository** полей всего четыре, и «Root directory» среди них
+**нет** — команды выполняются в корне репозитория. Поэтому путь в `cloudflare/`
+прописывается прямо в командах.
+
+| Поле | Значение |
+|---|---|
+| Git account | `kivinew` |
+| Repository | `kivinew/DOTA-master` ← именно этот репозиторий |
+| Production branch | `master` (не `main` — в этом репозитории такой ветки нет) |
+| Build command | `cd cloudflare && npm ci && npm run build:assets` |
+| Deploy command | `cd cloudflare && npx wrangler deploy` |
+
+Почему так:
+
+* без `npm ci` в сборке не будет `wrangler` и `esbuild` (`node_modules` в git не лежат);
+* `npm run build:assets` собирает `cloudflare/public/` из `../static` и `../data` — без
+  этого шага деплой упадёт на «assets directory not found»;
+* `cd cloudflare` обязателен: `wrangler.jsonc`, `src/` и `package.json` живут там.
+
+Если подключить другой репозиторий (например, случайный `cloudflare_workers`) или ветку
+`main`, Cloudflare выложит на домен чужое содержимое: типичный симптом — `/` отдаёт
+сырой `{% extends "base.html" %}`, а `/healthz` и `/api/*` — 404. Проверка:
+`npm run verify:remote https://<сайт>`.
+
+Откат такого деплоя — в панели: Worker → Deployments → выбрать предыдущую версию → Rollback.
+Секреты (`STRATZ_API_KEY` и другие) живут на Worker'е и переживают и деплой, и откат.
+
 ## Траблшутинг
 
 * **`/` показывает «В базе пока нет игр»** — база пустая: подождите крон (5 минут),
@@ -305,6 +361,30 @@ cloudflare/
   матчах `game_mode: 19` (ивент/Dark Carnival), где OpenDota отдаёт `kills: 0`,
   `assists: 0` и большие `last_hits`. Как и Flask-версия, страница ошибок не помечает
   такие игры низким KDA (`_is_event_game` → `isEventGame`).
+* **`/api/diagnose` отвечает `{"status":"error","message":"Not found"}`** — Worker живой, но
+  на нём старая сборка (маршрут появился вместе с Stratz-портом). Проверка версии:
+  `curl.exe -s https://<сайт>/healthz` → в `features` должны быть `stratz` и `diagnose`.
+  Лечение: `git pull` → `cd cloudflare` → `npm run deploy` (или передеплой из CI).
+* **PowerShell: `curl` — это алиас `Invoke-WebRequest`** и он падает с «WebException» на
+  любом HTTP-коде ≥ 400, пряча тело ответа. Используйте `curl.exe -s <url>` (родной curl
+  из Windows 10+) или `Invoke-RestMethod <url>`.
+* **Сайт показывает `{% extends "base.html" %}` или «сырой» текст шаблона** — задеплоены
+  ассеты из Flask-каталога `templates/`, а не Worker. Обычно это ошибка `Root directory`
+  в Cloudflare Workers Builds: подключён чужой репозиторий/ветка или неверные команды
+  сборки (см. раздел «Две автоматизации деплоя»). Быстрый диагноз:
+  `npm run verify:remote https://<сайт>` — он проверяет `/`, `/healthz`, `/api/stats`,
+  `/api/diagnose` и прямо пишет «в ответе сырой Jinja». Лечение: исправить настройки
+  сборки, откатить версию в панели → Deployments → Rollback, затем передеплоить.
+* **После `git pull` `database_id` снова заглушка `00000000-…`** — в репозитории лежит
+  именно заглушка, а ваш настоящий id жил только локально. Заглушка ломает и `npm run deploy`,
+  и CI-шаг с миграциями. Возьмите id один раз (панель: D1 → `dota-master` → Database ID,
+  либо `npx wrangler d1 list`), вставьте в `wrangler.jsonc` и **закоммитьте** — id базы не
+  секрет (без вашего аккаунта он бесполезен) и больше не будет теряться при обновлениях:
+  ```bash
+  # после правки wrangler.jsonc
+  npm run doctor          # должно быть «ошибок нет»
+  git add wrangler.jsonc && git commit -m "cloudflare: реальный database_id D1"
+  ```
 * **`database_id` ошибка при деплое** — выполните `npx wrangler d1 create dota-master`
   и вставьте выданный id в `wrangler.jsonc`. Проверка: `npm run doctor`.
 * **Два блока в `d1_databases`** (например, после `wrangler d1 create` или настройки из

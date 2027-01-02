@@ -113,5 +113,7 @@ export interface Env {
   DOTA_MASTER_SECRET?: string;
   SYNC_TOKEN?: string;
   STRATZ_API_KEY?: string;
+  /** Необязательная метка сборки (показывается в /healthz). */
+  BUILD?: string;
   OPENDOTA_API_KEY?: string;
 }
