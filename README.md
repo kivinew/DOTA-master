@@ -32,6 +32,7 @@ DOTA_MASTER/
 ├── templates/
 │   ├── base.html        # Общий каркас страниц: шапка, меню, подвал
 │   └── *.html           # Страницы (расширяют base.html, своего CSS не содержат)
+├── cloudflare/          # Деплой на Cloudflare Workers + D1 (см. cloudflare/README.md)
 ├── reports/             # Сгенерированные отчёты (Markdown / HTML)
 └── README.md
 ```
@@ -187,6 +188,36 @@ Get-Content .\games\fresh_matches.json -Encoding UTF8
 # или
 [IO.File]::ReadAllText($p, [Text.Encoding]::UTF8)
 # для записи лога: cmd /c "python app.py > server.log 2>&1"
+```
+
+## Запуск на Cloudflare (serverless)
+
+Кроме локального Flask-сервера проект собирается и деплоится на Cloudflare:
+**Workers** (HTML + JSON API), **D1** (вместо `games/games.json`), **Workers Assets**
+(вместо `static/`) и **Cron Trigger** каждые 5 минут (вместо фонового автообновления).
+Домен не обязателен — сайт доступен на `https://<имя>.workers.dev`.
+
+```bash
+cd cloudflare
+npm install
+npm run build:assets        # ../static + ../data -> public/
+npm run db:migrate:local    # схема D1 локально
+npm run db:seed:local       # перенос games/games.json в D1 (если файл есть)
+npm run dev                 # http://localhost:8787
+
+# деплой (нужен аккаунт Cloudflare)
+npx wrangler d1 create dota-master   # id -> database_id в wrangler.jsonc
+npm run db:migrate:remote && npm run db:seed:remote && npm run deploy
+```
+
+Портированы дашборд, игры, ошибки, анализ, герои, Dark Carnival, матч-обзор и весь
+JSON API (`/api/games`, `/api/stats`, `/api/errors`, `/api/macro`, `/api/fetch`, …).
+Отличия и ограничения (Stratz-источник, GitHub updater, упрощённый `/match/<id>`)
+описаны в `cloudflare/README.md`. Логика статистики портирована на TypeScript и
+сверяется с Python автотестом:
+
+```bash
+cd cloudflare && node scripts/parity-test.mjs   # TS vs analysis/stats_engine.py
 ```
 
 ## Зависимости

@@ -25,6 +25,7 @@
 - `scripts/import_matches.py` — единый импорт (`--fresh`, `--csv`, `--json`) через `stats_engine.merge_games`
 - `tests/` — pytest, хранилище изолируется в tmp (`isolated_games`); запуск: `python -m pytest tests/ -q`
 - `start_web.bat` — launcher сервера; `server.log` — лог; `test_fetcher.py` — ручная проверка fetcher
+- `cloudflare/` — параллельный деплой на Cloudflare Workers: `src/index.ts` (роутер/страницы/API), `src/lib/{db,stats,opendota,sync,layout,format,refdata}.ts`, `src/pages/*.ts` (порты `templates/*.html`), `migrations/0001_init.sql` (D1: `games`, `settings`, `match_cache`, `sync_runs`), `scripts/{build-assets,seed,parity-test,smoke}.mjs`, `fixtures/demo-games.json`. Подробности — `cloudflare/README.md`
 
 ## Команды
 
@@ -57,6 +58,14 @@ start_web.bat                      # или: python app.py  -> http://localhost:
 6. **Windows-специфика в `app.py`.** Не удалять `_SafeStderr`/патч colorama и `_is_process_running` (tasklist) — без них краш на Windows (`os.kill(pid,0)` и colorama с перенаправленным stderr не работают). Те же причины: запуск через `run_simple`, не `app.run`.
 7. **Пути.** `app.py` делает `os.chdir` в корень проекта — относительные пути (`games/`, `data/`, `static/`) резолвятся оттуда. В `main.py` и `scripts/*.py` добавлен `sys.path.insert` корня — сохранять.
 8. **Безопасность в `app.py`.** Security headers (CSP, X-Frame-Options, etc.), rate limiting на `/api/*` (in-memory), input validation helpers (`sanitize_string`, `validate_*`). Не убирать без замены.
+
+8. **Cloudflare-версия.** Логику статистики держать синхронной с Python: после правок
+   `cloudflare/src/lib/stats.ts` запускать `cd cloudflare && node scripts/parity-test.mjs`
+   (сверяет `global_stats`, `detect_errors`, `analyze_hero_factors` с
+   `analysis/stats_engine.py` и `analysis/hero_strategies.py`) и `npm run typecheck`.
+   Ассеты (`cloudflare/public/`) генерируются `npm run build:assets` — в git не коммитить.
+   Секреты (`SYNC_TOKEN`, `STRATZ_API_KEY`) — только `wrangler secret put`, не в `wrangler.jsonc`.
+   После правок `static/` или `data/*.json` пересобирать ассеты перед `npm run deploy`.
 
 ## Чего не делать
 

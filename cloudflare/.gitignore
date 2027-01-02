@@ -1,0 +1,7 @@
+# Generated from ../static + ../data by scripts/build-assets.mjs
+public/
+# Wrangler local state (D1 sqlite, caches)
+.wrangler/
+node_modules/
+*.log
+.env

@@ -1,0 +1,25 @@
+{
+  "name": "dota-master-cloudflare",
+  "private": true,
+  "description": "Cloudflare Workers + D1 deployment for DOTA_MASTER (formerly Flask on port 9999)",
+  "type": "module",
+  "scripts": {
+    "build:assets": "node scripts/build-assets.mjs",
+    "dev": "npm run build:assets && wrangler dev",
+    "deploy": "npm run build:assets && wrangler deploy",
+    "dry-run": "npm run build:assets && wrangler deploy --dry-run",
+    "typecheck": "tsc --noEmit",
+    "doctor": "node scripts/check-config.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply dota-master --local",
+    "db:migrate:remote": "wrangler d1 migrations apply dota-master --remote",
+    "db:seed:local": "node scripts/build-assets.mjs && node scripts/seed.mjs --local",
+    "db:seed:remote": "node scripts/seed.mjs --remote",
+    "smoke": "node scripts/smoke.mjs",
+    "parity:stratz": "node scripts/stratz-parity.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.0.0"
+  }
+}
