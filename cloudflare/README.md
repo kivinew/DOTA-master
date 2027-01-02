@@ -198,6 +198,7 @@ curl      https://<сайт>/api/auto-update/status
 ## Эксплуатация
 
 ```bash
+npm run dry-run                       # сборка + проверка бандла без деплоя (офлайн)
 npx wrangler tail                     # логи в реальном времени
 npx wrangler deployments list         # история версий
 npx wrangler rollback                 # откат на предыдущий деплой
@@ -262,6 +263,24 @@ cloudflare/
 
   `npm run doctor` проверяет это автоматически (и заодно заглушку `0000…`,
   `migrations_dir`, наличие `public/`, `triggers.crons`).
+* **Каждая команда печатает баннер `` `cf` 1.0 is now Cloudflare's recommended default CLI ``** —
+  это информационный нотис самого Wrangler (`init_wrangler_banner`), на деплой не влияет.
+  Печатается только в интерактивном терминале (stderr TTY) либо когда Wrangler считает
+  сессию агентской, поэтому в CI его нет. Отключается переменной окружения:
+
+  ```powershell
+  $env:WRANGLER_HIDE_BANNER = "true"   # только эта сессия
+  setx WRANGLER_HIDE_BANNER "true"     # навсегда (новый терминал)
+  ```
+
+  ```bash
+  export WRANGLER_HIDE_BANNER=true     # macOS/Linux, можно в ~/.zshrc
+  ```
+
+  Ставить `cf` и запускать `cf migrate` не требуется: проект, скрипты и CI настроены на
+  Wrangler. `cf migrate` переписывает конфиг в новый формат, после чего разойдутся
+  `wrangler.jsonc`, `npm run doctor`, README и workflow — если экспериментировать, то
+  `npx cf migrate --dry-run` на отдельной ветке.
 * **404 на `/static/...`** — забыли `npm run build:assets` (папка `public/` генерируется).
 * **Хочу другой домен** — `wrangler.jsonc → routes`, либо добавьте Custom Domain в
   панели Cloudflare; код от домена не зависит.
