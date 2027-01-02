@@ -10,6 +10,7 @@
     "dry-run": "npm run build:assets && wrangler deploy --dry-run",
     "typecheck": "tsc --noEmit",
     "doctor": "node scripts/check-config.mjs",
+    "verify:remote": "node scripts/verify-remote.mjs",
     "db:migrate:local": "wrangler d1 migrations apply dota-master --local",
     "db:migrate:remote": "wrangler d1 migrations apply dota-master --remote",
     "db:seed:local": "node scripts/build-assets.mjs && node scripts/seed.mjs --local",

@@ -120,6 +120,7 @@ npx wrangler d1 create dota-master
 
 # 1b. Проверить конфиг (binding DB, реальный database_id, один блок D1)
 npm run doctor
+npm run verify:remote https://dota-master.kivinew.workers.dev   # проверка задеплоенного сайта
 
 # 2. Схема
 npm run db:migrate:remote
@@ -273,6 +274,37 @@ cloudflare/
 └── public/                  # генерируется, в git не попадает
 ```
 
+## Две автоматизации деплоя — выберите одну
+
+Деплой может запускаться из двух мест, и это частая причина «сайт сломался сам»:
+
+1. **GitHub Actions** (`.github/workflows/cloudflare.yml`) — secrets `CLOUDFLARE_API_TOKEN`,
+   `CLOUDFLARE_ACCOUNT_ID`, variable `WORKER_URL`; деплой идёт только с `master`.
+2. **Cloudflare Workers Builds** (панель: Worker → Settings → Build → Connect Git) —
+   Cloudflare сам собирает и деплоит на каждый пуш; это отдельная настройка, GitHub
+   о ней не знает.
+
+Держите включённой только одну. Если обе — они перезаписывают одну и ту же версию
+Worker'а, а падение одной маскируется успехом другой.
+
+### Настройки Cloudflare Workers Builds (если используете их)
+
+| Поле | Значение |
+|---|---|
+| Repository | `kivinew/DOTA-master` |
+| Production branch | `master` |
+| Root directory | `cloudflare` |
+| Build command | `npm run build:assets` |
+| Deploy command | `npx wrangler deploy` |
+| Node version | `22` |
+
+`Root directory` обязателен: `wrangler.jsonc`, `src/` и `package.json` лежат в `cloudflare/`.
+Если указать корень репозитория (или оставить пустым), сборка возьмёт не тот каталог
+и на домен попадёт не Worker, а Flask-шаблоны — сайт начнёт показывать сырой
+`{% extends "base.html" %}` и отдавать 404 на `/api/*`. Проверка: `npm run verify:remote`.
+
+Откат такого деплоя — в панели: Worker → Deployments → выбрать предыдущую версию → Rollback.
+
 ## Траблшутинг
 
 * **`/` показывает «В базе пока нет игр»** — база пустая: подождите крон (5 минут),
@@ -305,6 +337,12 @@ cloudflare/
   матчах `game_mode: 19` (ивент/Dark Carnival), где OpenDota отдаёт `kills: 0`,
   `assists: 0` и большие `last_hits`. Как и Flask-версия, страница ошибок не помечает
   такие игры низким KDA (`_is_event_game` → `isEventGame`).
+* **Сайт показывает `{% extends "base.html" %}` или «сырой» текст шаблона** — задеплоены
+  ассеты из Flask-каталога `templates/`, а не Worker. Обычно это ошибка `Root directory`
+  в Cloudflare Workers Builds (см. раздел «Две автоматизации деплоя»). Быстрый диагноз:
+  `npm run verify:remote https://<сайт>` — он проверяет `/`, `/healthz`, `/api/stats`,
+  `/api/diagnose` и прямо пишет «в ответе сырой Jinja». Лечение: исправить настройки
+  сборки, откатить версию в панели → Deployments → Rollback, затем передеплоить.
 * **`database_id` ошибка при деплое** — выполните `npx wrangler d1 create dota-master`
   и вставьте выданный id в `wrangler.jsonc`. Проверка: `npm run doctor`.
 * **Два блока в `d1_databases`** (например, после `wrangler d1 create` или настройки из
