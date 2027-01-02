@@ -263,6 +263,10 @@ cloudflare/
 
   `npm run doctor` проверяет это автоматически (и заодно заглушку `0000…`,
   `migrations_dir`, наличие `public/`, `triggers.crons`).
+* **`npm error Missing script: "dry-run"` / `"doctor"`** — локальный клон отстаёт от ветки:
+  скрипты появились в коммитах `9920401` (`doctor`) и `231f235` (`dry-run`).
+  `git pull origin arena/1cd38ceb-dota-master`, затем `npm run` покажет актуальный список.
+  Проверка версии: `git log --oneline -1`.
 * **Каждая команда печатает баннер `` `cf` 1.0 is now Cloudflare's recommended default CLI ``** —
   это информационный нотис самого Wrangler (`init_wrangler_banner`), на деплой не влияет.
   Печатается только в интерактивном терминале (stderr TTY) либо когда Wrangler считает
