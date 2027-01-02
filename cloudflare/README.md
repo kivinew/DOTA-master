@@ -337,6 +337,13 @@ Worker'а, а падение одной маскируется успехом д
   матчах `game_mode: 19` (ивент/Dark Carnival), где OpenDota отдаёт `kills: 0`,
   `assists: 0` и большие `last_hits`. Как и Flask-версия, страница ошибок не помечает
   такие игры низким KDA (`_is_event_game` → `isEventGame`).
+* **`/api/diagnose` отвечает `{"status":"error","message":"Not found"}`** — Worker живой, но
+  на нём старая сборка (маршрут появился вместе с Stratz-портом). Проверка версии:
+  `curl.exe -s https://<сайт>/healthz` → в `features` должны быть `stratz` и `diagnose`.
+  Лечение: `git pull` → `cd cloudflare` → `npm run deploy` (или передеплой из CI).
+* **PowerShell: `curl` — это алиас `Invoke-WebRequest`** и он падает с «WebException» на
+  любом HTTP-коде ≥ 400, пряча тело ответа. Используйте `curl.exe -s <url>` (родной curl
+  из Windows 10+) или `Invoke-RestMethod <url>`.
 * **Сайт показывает `{% extends "base.html" %}` или «сырой» текст шаблона** — задеплоены
   ассеты из Flask-каталога `templates/`, а не Worker. Обычно это ошибка `Root directory`
   в Cloudflare Workers Builds (см. раздел «Две автоматизации деплоя»). Быстрый диагноз:

@@ -43,8 +43,15 @@ try {
 add(
   "GET /healthz",
   health.status === 200 && healthJson?.status === "healthy",
-  health.status === 200 ? JSON.stringify(healthJson ?? health.body.slice(0, 80)) : `${health.error ?? `HTTP ${health.status}`}`,
+  health.status === 200
+    ? `${healthJson?.version ?? "?"}, features: ${(healthJson?.features ?? []).join(", ") || "—"}`
+    : `${health.error ?? `HTTP ${health.status}`}`,
 );
+if (health.status === 200 && Array.isArray(healthJson?.features)) {
+  for (const feature of ["stratz", "diagnose"]) {
+    add(`/healthz умеет ${feature}`, healthJson.features.includes(feature), healthJson.features.includes(feature) ? "ok" : "старая сборка Worker'а");
+  }
+}
 
 const source = await get("/api/fetch-source");
 let sourceJson = null;

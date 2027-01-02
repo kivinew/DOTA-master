@@ -493,7 +493,15 @@ async function route(
   /* ── JSON API ───────────────────────────────────────────────────────────── */
 
   if (path === "/healthz") {
-    return json({ status: "healthy", service: "DOTA_MASTER", version: "1.0" });
+    // `features` — быстрый способ понять, какая версия Worker'а задеплоена:
+    // если нужного пункта нет, на сайте старая сборка (см. npm run verify:remote).
+    return json({
+      status: "healthy",
+      service: "DOTA_MASTER",
+      version: "1.1",
+      features: ["stratz", "diagnose", "fetch-source", "auto-update"],
+      build: env.BUILD ?? null,
+    });
   }
 
   if (path === "/api/dark-carnival/data") {
