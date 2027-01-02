@@ -24,8 +24,71 @@ interface EnvLike {
   STRATZ_API_KEY?: string;
 }
 
+/**
+ * Токен Stratz копируют из браузера, поэтому в секрете часто оказываются
+ * кавычки, `Bearer ` или переносы строк — из-за них API отвечает 401/403.
+ * Чистим такие артефакты, чтобы не «винить» правильный токен.
+ */
+export function sanitizeStratzToken(raw: unknown): string {
+  let value = String(raw ?? "").replace(/^\uFEFF/, "");
+  value = value.trim();
+  if (
+    (value.startsWith('"') && value.endsWith('"')) ||
+    (value.startsWith("'") && value.endsWith("'"))
+  ) {
+    value = value.slice(1, -1).trim();
+  }
+  value = value.replace(/^Bearer\s+/i, "").trim();
+  return value.replace(/\s+/g, "").slice(0, 4096);
+}
+
+export interface StratzTokenInfo {
+  present: boolean;
+  length: number;
+  raw_length: number;
+  sanitized: boolean;
+  had_quotes: boolean;
+  had_bearer_prefix: boolean;
+  had_inner_whitespace: boolean;
+  had_outer_whitespace: boolean;
+  looks_like_jwt: boolean;
+  hint: string | null;
+}
+
+/** Диагностика токена без раскрытия его значения. */
+export function inspectStratzToken(env?: EnvLike): StratzTokenInfo {
+  const raw = String(env?.STRATZ_API_KEY ?? "");
+  const trimmed = raw.trim();
+  const cleaned = sanitizeStratzToken(raw);
+  const hadQuotes =
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"));
+  const hadBearerPrefix = /^Bearer\s+/i.test(trimmed.replace(/^["']|["']$/g, ""));
+  const hadInnerWhitespace = /\s/.test(trimmed);
+  const hadOuterWhitespace = raw !== trimmed;
+  const looksLikeJwt = cleaned.startsWith("eyJ") && cleaned.split(".").length === 3;
+  let hint: string | null = null;
+  if (!cleaned) hint = "STRATZ_API_KEY пуст — токен не задан";
+  else if (!looksLikeJwt)
+    hint =
+      "токен не похож на токен Stratz (обычно начинается с «eyJ» и состоит из трёх частей через точку) — " +
+      "проверьте, что скопирован именно Token со страницы stratz.com/api";
+  return {
+    present: cleaned.length > 0,
+    length: cleaned.length,
+    raw_length: raw.length,
+    sanitized: hadQuotes || hadBearerPrefix || hadInnerWhitespace || hadOuterWhitespace,
+    had_quotes: hadQuotes,
+    had_bearer_prefix: hadBearerPrefix,
+    had_inner_whitespace: hadInnerWhitespace,
+    had_outer_whitespace: hadOuterWhitespace,
+    looks_like_jwt: looksLikeJwt,
+    hint,
+  };
+}
+
 export function stratzToken(env?: EnvLike): string {
-  return String(env?.STRATZ_API_KEY ?? "").trim();
+  return sanitizeStratzToken(env?.STRATZ_API_KEY);
 }
 
 export function hasStratzToken(env?: EnvLike): boolean {
@@ -42,6 +105,9 @@ export interface StratzResult {
 /**
  * POST a GraphQL query. Mirrors http.post_json: retry on 429/5xx, stop on 401
  * (bad/absent token) and on GraphQL-level errors in the body.
+ *
+ * On 401/403 the request is retried once with an identifying User-Agent: STRATZ
+ * sits behind a WAF, and a rejected UA looks exactly like a rejected token.
  */
 export async function graphql(
   query: string,
@@ -59,6 +125,8 @@ export async function graphql(
   };
   if (!token) return { data: null, diag };
 
+  const userAgents = [PRIMARY_USER_AGENT, FALLBACK_USER_AGENT];
+
   for (let attempt = 0; attempt < retries; attempt += 1) {
     const started = Date.now();
     try {
@@ -67,7 +135,7 @@ export async function graphql(
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
-          "User-Agent": "STRATZ_API",
+          "User-Agent": userAgents[0],
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ query, variables }),
@@ -89,7 +157,18 @@ export async function graphql(
         continue;
       }
       if (response.status === 401 || response.status === 403) {
-        diag.error = `HTTP ${response.status}: неверный или просроченный STRATZ_API_KEY`;
+        // Same token, different UA: isolates a WAF/UA rejection from a bad token.
+        let retried: StratzResult | null = null;
+        if (attempt === 0 && text.trim().length > 0) {
+          retried = await graphqlWithUserAgent(query, variables, token, userAgents[1], started);
+          if (retried.diag.ok) return retried;
+        }
+        const body = retried?.diag.body_prefix ?? text;
+        diag = {
+          ...(retried?.diag ?? diag),
+          ok: false,
+          error: describeAuthFailure(response.status, body),
+        };
         return { data: null, diag };
       }
       if (!response.ok) {
@@ -126,6 +205,86 @@ export async function graphql(
     }
   }
   return { data: null, diag };
+}
+
+const PRIMARY_USER_AGENT = "STRATZ_API";
+const FALLBACK_USER_AGENT = "DOTA_MASTER/1.0 (+https://github.com/kivinew/DOTA-master)";
+
+/** One-shot POST with an explicit User-Agent (used to classify 401/403). */
+async function graphqlWithUserAgent(
+  query: string,
+  variables: Record<string, unknown>,
+  token: string,
+  userAgent: string,
+  startedAt: number,
+): Promise<StratzResult> {
+  try {
+    const response = await fetch(STRATZ_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "User-Agent": userAgent,
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ query, variables }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+    const text = await response.text();
+    const diag: FetchDiagnostics = {
+      url: STRATZ_ENDPOINT,
+      status: response.status,
+      ok: response.ok,
+      ms: Date.now() - startedAt,
+      body_prefix: text.slice(0, 240),
+      retry_after: response.headers.get("retry-after"),
+      cf_ray: response.headers.get("cf-ray"),
+    };
+    if (!response.ok) return { data: null, diag };
+    const payload = JSON.parse(text);
+    if (payload?.errors?.length) {
+      return {
+        data: null,
+        diag: {
+          ...diag,
+          ok: false,
+          error: "GraphQL: " + payload.errors.map((e: any) => String(e?.message ?? e)).join("; ").slice(0, 300),
+        },
+      };
+    }
+    return { data: payload?.data ?? null, diag };
+  } catch (error) {
+    return {
+      data: null,
+      diag: {
+        url: STRATZ_ENDPOINT,
+        status: null,
+        ok: false,
+        ms: Date.now() - startedAt,
+        error: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
+      },
+    };
+  }
+}
+
+/** Понятное объяснение отказа по авторизации: токен это или WAF. */
+export function describeAuthFailure(status: number, body: string): string {
+  const raw = String(body ?? "");
+  const snippet = raw.replace(/\s+/g, " ").trim().slice(0, 160);
+  const looksHtml = /^\s*<(!doctype|html|head|body)/i.test(raw);
+  if (looksHtml) {
+    return `HTTP ${status}: ответ не от Stratz API (похоже на WAF/бот-защиту Cloudflare) — ${snippet}`;
+  }
+  let reason = "";
+  try {
+    const parsed = JSON.parse(raw);
+    reason = String(parsed?.errors?.[0]?.message ?? parsed?.message ?? parsed?.error ?? "");
+  } catch {
+    /* not JSON */
+  }
+  const detail = (reason || snippet || "без тела ответа").slice(0, 160);
+  if (status === 401) return `HTTP 401: Stratz не принял токен — ${detail}`;
+  return `HTTP 403: Stratz отклонил запрос (токен или доступ) — ${detail}`;
 }
 
 /* ── queries ─────────────────────────────────────────────────────────────── */

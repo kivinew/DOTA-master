@@ -47,6 +47,9 @@ jobs:
       - name: Parity with the Python engine
         run: node scripts/parity-test.mjs
 
+      - name: Stratz client parity + error handling
+        run: npm run parity:stratz
+
   deploy:
     name: Deploy Worker
     needs: verify

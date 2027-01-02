@@ -90,7 +90,7 @@ node scripts/seed.mjs --local --json fixtures/demo-games.json
 ```bash
 npm run typecheck                       # tsc --noEmit
 node scripts/parity-test.mjs            # сверка TS-агрегации с analysis/stats_engine.py
-node scripts/stratz-parity.mjs          # сверка нормализации Stratz с analysis/stratz_fetcher.py
+npm run parity:stratz                   # нормализация Stratz vs analysis/stratz_fetcher.py + обработка 401/403/429
 node scripts/smoke.mjs                  # 21 проверка по запущенному серверу
 ```
 
@@ -282,8 +282,18 @@ cloudflare/
   последнюю попытку синка (`last_sync_debug`, поле `provider`). Частые варианты:
   * `stratz.token_present: false` — не задан `STRATZ_API_KEY` (см. выше), сайт работает
     только на истории из D1;
-  * `status: 401` — токен Stratz неверный/просрочен: перевыпустите на `stratz.com/api`
-    и снова `npx wrangler secret put STRATZ_API_KEY`;
+  * `status: 401`/`403` — Stratz не принял токен. `/api/diagnose` → `stratz.token`
+    показывает длину токена и подсказку (`hint`), а `probe.error`/`body_prefix` — что
+    именно ответил Stratz. Частые причины:
+    * в секрет попали кавычки, `Bearer ` или перенос строки — код такие артефакты
+      вычищает сам (`token.sanitized: true`), но лучше переписать секрет начисто:
+      `npx wrangler secret put STRATZ_API_KEY` и вставить токен одной строкой;
+    * скопирован не тот ключ (`token.looks_like_jwt: false` — токен Stratz начинается
+      с `eyJ` и состоит из трёх частей через точку);
+    * `probe.error` содержит «WAF/бот-защиту» — это ответ Cloudflare перед Stratz,
+      а не отказ токена; клиент повторяет запрос с другим `User-Agent`
+      (`DOTA_MASTER/1.0 …`) и обычно проходит;
+    * токен отозван/перевыпущен — создайте новый на `stratz.com/api`;
   * `status: 429` — лимит запросов, подождите пару минут (клиент делает retry с паузой);
   * `ok: true`, но `added: 0` — данные пришли, матчи уже есть в D1: смотрите `sync_runs`
     (`wrangler d1 execute dota-master --remote --command "SELECT * FROM sync_runs"`).

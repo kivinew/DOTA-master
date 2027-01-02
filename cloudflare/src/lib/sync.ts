@@ -24,6 +24,7 @@ import {
 import {
   getPlayerMatches,
   hasStratzToken,
+  inspectStratzToken,
   invalidateStratzFresh,
   loadStratzFresh,
 } from "./stratz";
@@ -116,9 +117,11 @@ export async function runSync(
     await invalidateStratzFresh(env.DB);
 
     // An empty response with a failed request is an error, not "no new games".
+    const rejected = source === "stratz" && (diag?.status === 401 || diag?.status === 403);
+    const hint = rejected ? inspectStratzToken(env).hint : null;
     const apiError =
       !games.length && diag && !diag.ok
-        ? (diag.error ?? `HTTP ${diag.status ?? "network error"}`)
+        ? [diag.error ?? `HTTP ${diag.status ?? "network error"}`, hint].filter(Boolean).join(" · ")
         : !games.length && !diag
           ? "источник недоступен"
           : null;
