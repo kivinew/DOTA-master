@@ -20,30 +20,98 @@ export const FRESH_CACHE_TTL_SECONDS = 60;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Requests are bounded so a slow API degrades a page instead of hanging it. */
-const REQUEST_TIMEOUT_MS = 6000;
+const REQUEST_TIMEOUT_MS = 8000;
 
-export async function fetchJson(url: string, retries = 2): Promise<any> {
-  let lastError: unknown = null;
-  for (let attempt = 0; attempt < retries; attempt += 1) {
+/** OpenDota accepts an optional key that lifts the shared per-IP rate limit. */
+export function opendotaApiKey(env?: { OPENDOTA_API_KEY?: string }): string {
+  return String(env?.OPENDOTA_API_KEY ?? "").trim();
+}
+
+export function withApiKey(url: string, env?: { OPENDOTA_API_KEY?: string }): string {
+  const key = opendotaApiKey(env);
+  if (!key) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}api_key=${encodeURIComponent(key)}`;
+}
+
+export interface FetchDiagnostics {
+  url: string;
+  status: number | null;
+  ok: boolean;
+  ms: number;
+  error?: string;
+  body_prefix?: string;
+  retry_after?: string | null;
+  cf_ray?: string | null;
+}
+
+/**
+ * Fetch JSON and keep the transport details. OpenDota rate-limits per IP and
+ * Cloudflare Workers share egress IPs, so a silent [] hid real 429s before.
+ */
+export async function fetchJsonDetailed(
+  url: string,
+  options: { retries?: number; env?: { OPENDOTA_API_KEY?: string } } = {},
+): Promise<{ data: any; diag: FetchDiagnostics }> {
+  const attempts = options.retries ?? 3;
+  let diag: FetchDiagnostics = { url, status: null, ok: false, ms: 0 };
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const started = Date.now();
     try {
-      const response = await fetch(url, {
+      const response = await fetch(withApiKey(url, options.env), {
         headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
         cf: { cacheTtl: 0 },
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
+      const text = await response.text();
+      diag = {
+        url,
+        status: response.status,
+        ok: response.ok,
+        ms: Date.now() - started,
+        body_prefix: text.slice(0, 240),
+        retry_after: response.headers.get("retry-after"),
+        cf_ray: response.headers.get("cf-ray"),
+      };
+      if (response.ok) {
+        try {
+          return { data: JSON.parse(text), diag };
+        } catch {
+          diag.error = "invalid JSON";
+          return { data: null, diag };
+        }
+      }
+      diag.error =
+        response.status === 429
+          ? "429 Too Many Requests — OpenDota лимитирует по IP (у Workers общий IP). Добавьте секрет OPENDOTA_API_KEY."
+          : `HTTP ${response.status}`;
       if (response.status === 429 || response.status >= 500) {
-        lastError = new Error(`OpenDota ${response.status}`);
-        await sleep(400 * (attempt + 1));
+        const retryAfter = Number(response.headers.get("retry-after") ?? 0);
+        await sleep(Math.min(2000, retryAfter ? retryAfter * 1000 : 600 * (attempt + 1)));
         continue;
       }
-      if (!response.ok) throw new Error(`OpenDota ${response.status}`);
-      return await response.json();
+      return { data: null, diag };
     } catch (error) {
-      lastError = error;
-      await sleep(400 * (attempt + 1));
+      diag = {
+        url,
+        status: null,
+        ok: false,
+        ms: Date.now() - started,
+        error: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
+      };
+      await sleep(600 * (attempt + 1));
     }
   }
-  throw lastError instanceof Error ? lastError : new Error("OpenDota request failed");
+  return { data: null, diag };
+}
+
+export async function fetchJson(
+  url: string,
+  retries = 2,
+  env?: { OPENDOTA_API_KEY?: string },
+): Promise<any> {
+  const { data, diag } = await fetchJsonDetailed(url, { retries, env });
+  if (diag.ok) return data;
+  throw new Error(diag.error ?? `OpenDota request failed (${diag.status ?? "network"})`);
 }
 
 interface HeroBundleLike {
@@ -65,30 +133,53 @@ function sideOf(playerSlot: number): boolean {
   return playerSlot >= 0 && playerSlot <= 4;
 }
 
-/** /players/{id}/recentMatches plus the catch-up query (fetch_matches_from_web). */
-export async function fetchMatchesFromWeb(accountId: string, maxExtra = 30): Promise<any[]> {
-  const recent = await fetchJson(`${API}/players/${accountId}/recentMatches`).catch(() => null);
-  if (!Array.isArray(recent) || !recent.length) {
-    return (await fetchFallbackMatches(accountId, maxExtra)) ?? [];
-  }
-  const sorted = [...recent].sort((a, b) => (b.start_time ?? 0) - (a.start_time ?? 0));
-  const newest = Number(sorted[0]?.start_time ?? 0);
-  const ageMinutes = newest ? (Date.now() / 1000 - newest) / 60 : 999;
-  if (ageMinutes > 30) {
-    const extra = (await fetchFallbackMatches(accountId, maxExtra)) ?? [];
-    const known = new Set(sorted.map((match) => match.match_id));
-    for (const match of extra) if (!known.has(match.match_id)) sorted.push(match);
-  }
-  return sorted;
+export interface RecentMatchesResult {
+  matches: any[];
+  diag: FetchDiagnostics;
 }
 
-async function fetchFallbackMatches(accountId: string, maxExtra = 30): Promise<any[]> {
+/** /players/{id}/recentMatches plus the catch-up query (fetch_matches_from_web). */
+export async function fetchMatchesFromWeb(
+  accountId: string,
+  maxExtra = 30,
+  env?: { OPENDOTA_API_KEY?: string },
+): Promise<RecentMatchesResult> {
+  const primary = await fetchJsonDetailed(`${API}/players/${accountId}/recentMatches`, { env });
+  let matches: any[] = Array.isArray(primary.data) ? [...primary.data] : [];
+  let diag = primary.diag;
+
+  if (matches.length) {
+    matches.sort((a, b) => (b.start_time ?? 0) - (a.start_time ?? 0));
+    const newest = Number(matches[0]?.start_time ?? 0);
+    const ageMinutes = newest ? (Date.now() / 1000 - newest) / 60 : 999;
+    if (ageMinutes > 30) {
+      const extra = await fetchFallbackMatches(accountId, maxExtra, env);
+      const known = new Set(matches.map((match) => match.match_id));
+      for (const match of extra.matches) if (!known.has(match.match_id)) matches.push(match);
+    }
+    return { matches, diag };
+  }
+
+  // recentMatches failed or was empty — try the paginated endpoint before
+  // reporting a problem, and keep whichever diagnostics came first.
+  const fallback = await fetchFallbackMatches(accountId, maxExtra, env);
+  if (fallback.matches.length) return { matches: fallback.matches, diag: fallback.diag };
+  if (!primary.diag.ok) return { matches: [], diag: primary.diag };
+  return { matches: [], diag: fallback.diag.ok ? primary.diag : fallback.diag };
+}
+
+async function fetchFallbackMatches(
+  accountId: string,
+  maxExtra = 30,
+  env?: { OPENDOTA_API_KEY?: string },
+): Promise<RecentMatchesResult> {
   const limit = Math.min(Math.max(1, maxExtra), 100);
-  const data = await fetchJson(
+  const { data, diag } = await fetchJsonDetailed(
     `${API}/players/${accountId}/matches?limit=${limit}&sort=start_time`,
-  ).catch(() => null);
-  if (!Array.isArray(data)) return [];
-  return [...data].sort((a, b) => (b.start_time ?? 0) - (a.start_time ?? 0));
+    { env },
+  );
+  if (!Array.isArray(data)) return { matches: [], diag };
+  return { matches: [...data].sort((a, b) => (b.start_time ?? 0) - (a.start_time ?? 0)), diag };
 }
 
 /** Normalize a list-endpoint match (parse_match_from_web). */
@@ -155,8 +246,13 @@ export async function freshView(
   accountId: string,
   bundle: HeroBundleLike | null,
   limit = 20,
+  env?: { OPENDOTA_API_KEY?: string },
 ): Promise<FreshMatch[]> {
-  const raw = (await fetchMatchesFromWeb(accountId, 10)).slice(0, limit);
+  const result = await fetchMatchesFromWeb(accountId, 10, env);
+  if (!result.matches.length && !result.diag.ok) {
+    throw new Error(result.diag.error ?? `OpenDota HTTP ${result.diag.status ?? "network"}`);
+  }
+  const raw = result.matches.slice(0, limit);
   const now = Date.now();
   return raw
     .filter((match) => match && match.match_id)
@@ -199,7 +295,11 @@ export async function loadFreshMatches(
   db: D1Database,
   accountId: string,
   bundle: HeroBundleLike | null,
-  options: { refresh?: boolean; waitUntil?: (promise: Promise<unknown>) => void } = {},
+  options: {
+    refresh?: boolean;
+    waitUntil?: (promise: Promise<unknown>) => void;
+    env?: { OPENDOTA_API_KEY?: string };
+  } = {},
 ): Promise<FreshPayload> {
   const key = "fresh_cache_opendota";
   const cached = await getSetting(db, key);
@@ -219,12 +319,12 @@ export async function loadFreshMatches(
   // Stale-while-revalidate (analysis/fresh_cache.py): with a cached payload the
   // page is served immediately and the refresh happens after the response.
   if (parsed && !options.refresh && options.waitUntil) {
-    options.waitUntil(refreshFreshCache(db, accountId, bundle, key));
+    options.waitUntil(refreshFreshCache(db, accountId, bundle, key, options.env));
     return { ...parsed, live: false };
   }
 
   try {
-    const matches = await freshView(accountId, bundle, 20);
+    const matches = await freshView(accountId, bundle, 20, options.env);
     const payload: FreshPayload = {
       fresh_matches: matches,
       account_id: accountId,
@@ -253,9 +353,10 @@ async function refreshFreshCache(
   accountId: string,
   bundle: HeroBundleLike | null,
   key: string,
+  env?: { OPENDOTA_API_KEY?: string },
 ): Promise<void> {
   try {
-    const matches = await freshView(accountId, bundle, 20);
+    const matches = await freshView(accountId, bundle, 20, env);
     await setJsonSetting(db, key, {
       fresh_matches: matches,
       account_id: accountId,

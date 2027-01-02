@@ -9,6 +9,7 @@ import {
   cachedMatch,
   distinctHeroes,
   gameByMatchId,
+  getJsonSetting,
   heroGames,
   queryGames,
   storeMatch,
@@ -24,9 +25,11 @@ import {
 } from "./lib/refdata";
 import { analyzeHeroFactors, detectErrors, globalStats, macroAnalysis } from "./lib/stats";
 import {
+  fetchJsonDetailed,
   fetchMatchDetails,
   loadFreshMatches,
   invalidateFreshCache,
+  opendotaApiKey,
 } from "./lib/opendota";
 import {
   getAutoUpdateStatus,
@@ -128,6 +131,7 @@ function notFoundPage(path: string): Response {
 }
 
 const DEVICE_CLIENT_IP = "CF-Connecting-IP";
+const OPENDOTA_API = "https://api.opendota.com/api";
 
 async function readParams(request: Request): Promise<{ params: URLSearchParams; form: URLSearchParams }> {
   const url = new URL(request.url);
@@ -245,7 +249,7 @@ async function route(
   if (path === "/" && request.method === "GET") {
     const [games, fresh, currentSource] = await Promise.all([
       allGames(env.DB),
-      loadFreshMatches(env.DB, accountId, bundle as any, { waitUntil }),
+      loadFreshMatches(env.DB, accountId, bundle as any, { waitUntil, env }),
       getFetchSource(env),
     ]);
     const dashboardGames = games.map((game) => ({
@@ -297,6 +301,7 @@ async function route(
       loadFreshMatches(env.DB, accountId, bundle as any, {
         refresh: Boolean(params.get("refresh")),
         waitUntil,
+        env,
       }),
       getFetchSource(env),
       allGames(env.DB),
@@ -570,13 +575,49 @@ async function route(
     return json({ status: "success", errors, total: errors.length });
   }
 
+  if (path === "/api/diagnose") {
+    // One-shot health check for the OpenDota integration: what the Worker's
+    // egress actually gets back (status, timing, body prefix, rate-limit hints).
+    const recent = await fetchJsonDetailed(`${OPENDOTA_API}/players/${accountId}/recentMatches`, {
+      env,
+      retries: 1,
+    });
+    const list = await fetchJsonDetailed(
+      `${OPENDOTA_API}/players/${accountId}/matches?limit=5&sort=start_time`,
+      { env, retries: 1 },
+    );
+    return json({
+      status: "success",
+      account_id: accountId,
+      api_key_present: Boolean(opendotaApiKey(env)),
+      assets_ok: Boolean(bundle),
+      endpoints: {
+        recentMatches: {
+          ...recent.diag,
+          items: Array.isArray(recent.data) ? recent.data.length : null,
+        },
+        matches: {
+          ...list.diag,
+          items: Array.isArray(list.data) ? list.data.length : null,
+        },
+      },
+      last_sync_debug: await getJsonSetting(env.DB, "last_fetch_debug"),
+    });
+  }
+
   if (path === "/api/fresh_matches") {
     const fresh = await loadFreshMatches(env.DB, accountId, bundle as any, {
       refresh: Boolean(params.get("refresh")),
       waitUntil,
+      env,
     });
     const sorted = [...fresh.fresh_matches].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
-    return json({ status: "success", fresh_matches: sorted, account_id: fresh.account_id });
+    return json({
+      status: "success",
+      fresh_matches: sorted,
+      account_id: fresh.account_id,
+      ...(fresh.source_note ? { source_note: fresh.source_note } : {}),
+    });
   }
 
   if (path === "/api/macro") {

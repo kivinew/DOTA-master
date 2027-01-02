@@ -172,7 +172,19 @@ npm run deploy
 | `DOTA_MAX_MATCHES` | матчей за один синк | `50` |
 | `DOTA_UPDATE_INTERVAL` | интервал из `/api/auto-update/status` | `300` |
 
-Секреты (`wrangler secret put`): `SYNC_TOKEN`, `STRATZ_API_KEY`, `DOTA_MASTER_SECRET`.
+Секреты (`wrangler secret put`): `SYNC_TOKEN`, `OPENDOTA_API_KEY`, `STRATZ_API_KEY`,
+`DOTA_MASTER_SECRET`.
+
+**Про `OPENDOTA_API_KEY`.** OpenDota ограничивает бесплатные запросы по IP (60/мин), а
+Cloudflare Workers выходят в интернет с общих адресов, поэтому без ключа возможен
+`429 Too Many Requests` и «пустой» синк. Ключ бесплатный: `opendota.com` → вход через
+Steam → `API Keys` → создать. Дальше:
+
+```bash
+npx wrangler secret put OPENDOTA_API_KEY
+```
+
+Код добавляет `?api_key=…` ко всем запросам в OpenDota автоматически.
 
 Автообновление можно выключить/включить без деплоя:
 
@@ -241,8 +253,18 @@ cloudflare/
 
 * **`/` показывает «В базе пока нет игр»** — база пустая: подождите крон (5 минут),
   либо нажмите «Загрузить», либо прогоните `npm run db:seed:remote`.
-* **`OpenDota не отвечает`** — проверьте `/api/auto-update/status` (`recent_runs[].error`)
-  и доступ к `api.opendota.com`; нужен `curl`-доступ из Worker'а, прокси не требуется.
+* **`OpenDota не отвечает` / синк «added: 0»** — откройте `GET /api/diagnose`: там видно
+  HTTP-статус, время ответа, начало тела и причину (`error`), а также последнюю попытку
+  синка (`last_sync_debug`). Частые варианты:
+  * `status: 429` — лимит по IP, поставьте секрет `OPENDOTA_API_KEY` (см. выше);
+  * `status: 403` — OpenDota режет запрос; проверьте User-Agent/ключ;
+  * `ok: true, items: 20`, но `added: 0` — данные пришли, но матчи уже были в D1 либо
+    не прошли дедуп: смотрите `sync_runs` (`wrangler d1 execute … "SELECT * FROM sync_runs"`).
+  История ошибок синка: `/api/auto-update/status` → `recent_runs[].error`.
+* **В статистике нули по убийствам/ассистам** — это не баг: у аккаунта в последних
+  матчах `game_mode: 19` (ивент/Dark Carnival), где OpenDota отдаёт `kills: 0`,
+  `assists: 0` и большие `last_hits`. Как и Flask-версия, страница ошибок не помечает
+  такие игры низким KDA (`_is_event_game` → `isEventGame`).
 * **`database_id` ошибка при деплое** — выполните `npx wrangler d1 create dota-master`
   и вставьте выданный id в `wrangler.jsonc`. Проверка: `npm run doctor`.
 * **Два блока в `d1_databases`** (например, после `wrangler d1 create` или настройки из

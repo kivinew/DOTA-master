@@ -113,4 +113,5 @@ export interface Env {
   DOTA_MASTER_SECRET?: string;
   SYNC_TOKEN?: string;
   STRATZ_API_KEY?: string;
+  OPENDOTA_API_KEY?: string;
 }

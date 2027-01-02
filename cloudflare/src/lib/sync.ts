@@ -17,6 +17,7 @@ import {
   gameFromDetails,
   invalidateFreshCache,
   normalizeWebMatch,
+  opendotaApiKey,
 } from "./opendota";
 import { heroBundle } from "./refdata";
 import type { Env, Game } from "./types";
@@ -41,7 +42,19 @@ export async function runSync(
   const bundle = await heroBundle(env, origin);
   const runId = await startSyncRun(env.DB, "opendota");
   try {
-    const raw = await fetchMatchesFromWeb(accountId, max);
+    const { matches: raw, diag } = await fetchMatchesFromWeb(accountId, max, env);
+    await setJsonSetting(env.DB, "last_fetch_debug", {
+      at: new Date().toISOString(),
+      endpoint: diag.url,
+      status: diag.status,
+      ok: diag.ok,
+      ms: diag.ms,
+      error: diag.error ?? null,
+      retry_after: diag.retry_after ?? null,
+      body_prefix: diag.body_prefix ?? null,
+      matches: raw.length,
+      api_key: Boolean(opendotaApiKey(env)),
+    });
     const limited = raw.slice(0, max);
     const games: Game[] = [];
     for (const match of limited) {
@@ -61,8 +74,10 @@ export async function runSync(
     }
     const added = await upsertGames(env.DB, games);
     await invalidateFreshCache(env.DB);
-    await finishSyncRun(env.DB, runId, added, null);
-    return { source: "opendota", added, fetched: limited.length };
+    // An empty response with a failed request is an error, not "no new games".
+    const apiError = !limited.length && !diag.ok ? (diag.error ?? `OpenDota HTTP ${diag.status}`) : null;
+    await finishSyncRun(env.DB, runId, added, apiError);
+    return { source: "opendota", added, fetched: limited.length, ...(apiError ? { error: apiError } : {}) };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     await finishSyncRun(env.DB, runId, 0, message);

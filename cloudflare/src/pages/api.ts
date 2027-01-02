@@ -36,6 +36,20 @@ const ENDPOINTS: Endpoint[] = [
   { method: "GET", path: "/api/auto-update/status", description: "Состояние автообновления и последние запуски", example: `{ "status": "success", "data": { "enabled": true, "scheduler": "cloudflare-cron", "recent_runs": [...] } }` },
   { method: "POST", path: "/api/auto-update/start", description: "Включить крон-синхронизацию", example: `{ "status": "success", "message": "Автообновление запущено" }` },
   { method: "POST", path: "/api/auto-update/stop", description: "Выключить крон-синхронизацию", example: `{ "status": "success", "stopped": true }` },
+  {
+    method: "GET",
+    path: "/api/diagnose",
+    description: "Диагностика OpenDota: что реально видит Worker (статус, время, тело ответа, 429)",
+    example: `{
+  "status": "success",
+  "account_id": "41099157",
+  "api_key_present": false,
+  "endpoints": {
+    "recentMatches": { "status": 429, "ok": false, "ms": 210, "error": "429 Too Many Requests …" }
+  },
+  "last_sync_debug": { "status": 429, "matches": 0 }
+}`,
+  },
   { method: "GET", path: "/healthz", description: "Проверка живости сервиса", example: `{ "status": "healthy", "service": "DOTA_MASTER", "version": "1.0" }` },
 ];
 
