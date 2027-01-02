@@ -350,6 +350,16 @@ Worker'а, а падение одной маскируется успехом д
   `npm run verify:remote https://<сайт>` — он проверяет `/`, `/healthz`, `/api/stats`,
   `/api/diagnose` и прямо пишет «в ответе сырой Jinja». Лечение: исправить настройки
   сборки, откатить версию в панели → Deployments → Rollback, затем передеплоить.
+* **После `git pull` `database_id` снова заглушка `00000000-…`** — в репозитории лежит
+  именно заглушка, а ваш настоящий id жил только локально. Заглушка ломает и `npm run deploy`,
+  и CI-шаг с миграциями. Возьмите id один раз (панель: D1 → `dota-master` → Database ID,
+  либо `npx wrangler d1 list`), вставьте в `wrangler.jsonc` и **закоммитьте** — id базы не
+  секрет (без вашего аккаунта он бесполезен) и больше не будет теряться при обновлениях:
+  ```bash
+  # после правки wrangler.jsonc
+  npm run doctor          # должно быть «ошибок нет»
+  git add wrangler.jsonc && git commit -m "cloudflare: реальный database_id D1"
+  ```
 * **`database_id` ошибка при деплое** — выполните `npx wrangler d1 create dota-master`
   и вставьте выданный id в `wrangler.jsonc`. Проверка: `npm run doctor`.
 * **Два блока в `d1_databases`** (например, после `wrangler d1 create` или настройки из
