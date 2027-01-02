@@ -296,12 +296,27 @@ cloudflare/
 | Способ | Что делает | Состояние в репозитории |
 |---|---|---|
 | `npm run deploy` (руками) | `wrangler deploy` из `cloudflare/` | всегда доступен |
+| `npm run deploy:ci` | миграции D1 + деплой + проверка живого сайта | для CI и «деплой одной командой» |
 | Cloudflare Workers Builds (панель) | сборка + деплой на каждый пуш | настраивается в панели |
 | GitHub Actions `.github/workflows/cloudflare.yml` | **только проверки**: typecheck, сборка ассетов, parity с Python, Stratz-тесты, `check-config` | деплой-job **убран** |
 
 То есть сейчас GitHub Actions ничего не деплоит: он ловит регрессии в PR и на `master`,
 а на прод версия попадает либо из Cloudflare Workers Builds, либо вручную. Секреты
 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` и переменная `WORKER_URL` больше не нужны.
+
+### Защита `master` (обязательные проверки)
+
+Чтобы в `master` не мог попасть код, не прошедший проверки, включите защиту ветки:
+GitHub → репозиторий → **Settings → Branches → Add branch ruleset** (или «Add rule»):
+
+* Target branches: `master`;
+* **Require status checks to pass before merging** → выбрать чек
+  **`Typecheck + parity + assets`** (второй чек, `Workers Builds: dota-master`,
+  для PR-сборок может быть красным из-за preview-команды — его в требования не добавляйте);
+* **Require a pull request before merging** (по желанию) и запрет force-push/удаления.
+
+Через API это сделать не получается: у интеграции нет права `administration`
+(`403 Resource not accessible by integration`), поэтому — только в интерфейсе GitHub.
 
 ### Вернуть деплой в GitHub Actions
 
@@ -352,7 +367,26 @@ cloudflare/
 | Repository | `kivinew/DOTA-master` ← именно этот репозиторий |
 | Production branch | `master` (не `main` — в этом репозитории такой ветки нет) |
 | Build command | `cd cloudflare && npm ci && npm run build:assets` |
-| Deploy command | `cd cloudflare && npx wrangler deploy` |
+| Deploy command | `cd cloudflare && npm run deploy:ci` |
+
+`deploy:ci` делает три шага и падает, если хоть один не прошёл:
+
+1. `wrangler d1 migrations apply dota-master --remote --force` — схема всегда актуальна
+   (wrangler помнит применённые файлы, повтор безопасен);
+2. `wrangler deploy`;
+3. `node scripts/verify-remote.mjs $WORKER_URL` — проверка живого сайта: `/`, `/healthz`,
+   `/api/stats`, `/api/diagnose`. Если после деплоя сайт отдаёт сырой Jinja или 404 на API,
+   сборка станет красной.
+
+Переменные окружения (панель → Build → Variables, либо локально):
+
+| Переменная | Смысл |
+|---|---|
+| `WORKER_URL` | адрес для проверки, по умолчанию `https://dota-master.kivinew.workers.dev` |
+| `SKIP_MIGRATIONS=1` | не применять миграции |
+| `SKIP_DEPLOY=1` | только проверить сайт, ничего не деплоить |
+| `SKIP_VERIFY=1` | деплой без проверки |
+| `DEPLOY_CI_DRY=1` | распечатать шаги, ничего не выполнять |
 
 Почему так:
 
@@ -360,6 +394,12 @@ cloudflare/
 * `npm run build:assets` собирает `cloudflare/public/` из `../static` и `../data` — без
   этого шага деплой упадёт на «assets directory not found»;
 * `cd cloudflare` обязателен: `wrangler.jsonc`, `src/` и `package.json` живут там.
+
+Поле **Preview command** оставьте пустым (или `npx wrangler versions upload`). Значение
+по умолчанию `npx wrangler preview` в wrangler 4 не работает — из-за него чек
+`Workers Builds` на каждом PR красный, хотя production-сборка зелёная.
+Помните, что preview-деплой использует **ту же D1**: записи (POST `/api/fetch`) с превью
+попадут в боевую базу.
 
 Если подключить другой репозиторий (например, случайный `cloudflare_workers`) или ветку
 `main`, Cloudflare выложит на домен чужое содержимое: типичный симптом — `/` отдаёт
