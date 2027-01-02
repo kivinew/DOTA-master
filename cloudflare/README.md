@@ -120,7 +120,9 @@ npx wrangler d1 create dota-master
 
 # 1b. Проверить конфиг (binding DB, реальный database_id, один блок D1)
 npm run doctor
-npm run verify:remote https://dota-master.kivinew.workers.dev   # проверка задеплоенного сайта
+npm run verify:remote https://dota-master.kivinew.workers.dev   # из папки cloudflare
+# из корня репозитория (там нет package.json):
+#   node cloudflare/scripts/verify-remote.mjs https://dota-master.kivinew.workers.dev
 
 # 2. Схема
 npm run db:migrate:remote
@@ -365,6 +367,9 @@ Worker'а, а падение одной маскируется успехом д
   на нём старая сборка (маршрут появился вместе с Stratz-портом). Проверка версии:
   `curl.exe -s https://<сайт>/healthz` → в `features` должны быть `stratz` и `diagnose`.
   Лечение: `git pull` → `cd cloudflare` → `npm run deploy` (или передеплой из CI).
+* **`npm error ENOENT … package.json` при `npm run …`** — команда запущена из корня
+  репозитория, где `package.json` нет (всё живёт в `cloudflare/`). Либо `cd cloudflare`,
+  либо зовите скрипт напрямую: `node cloudflare\scripts\verify-remote.mjs <url>`.
 * **PowerShell: `curl` — это алиас `Invoke-WebRequest`** и он падает с «WebException» на
   любом HTTP-коде ≥ 400, пряча тело ответа. Используйте `curl.exe -s <url>` (родной curl
   из Windows 10+) или `Invoke-RestMethod <url>`.
