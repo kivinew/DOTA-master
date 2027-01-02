@@ -27,18 +27,20 @@ import { analyzeHeroFactors, detectErrors, globalStats, macroAnalysis } from "./
 import {
   fetchJsonDetailed,
   fetchMatchDetails,
-  loadFreshMatches,
   invalidateFreshCache,
   opendotaApiKey,
 } from "./lib/opendota";
+import { graphql, hasStratzToken, invalidateStratzFresh, stratzMatchDetails } from "./lib/stratz";
 import {
   getAutoUpdateStatus,
   getFetchSource,
+  loadFreshForSource,
   runSync,
   setAutoUpdateEnabled,
   setFetchSource,
   scheduledSync,
   VALID_SOURCES,
+  type FetchSource,
 } from "./lib/sync";
 import { renderDashboard } from "./pages/dashboard";
 import { renderGames } from "./pages/games";
@@ -247,10 +249,10 @@ async function route(
   /* ── pages ──────────────────────────────────────────────────────────────── */
 
   if (path === "/" && request.method === "GET") {
-    const [games, fresh, currentSource] = await Promise.all([
+    const currentSource = await getFetchSource(env);
+    const [games, fresh] = await Promise.all([
       allGames(env.DB),
-      loadFreshMatches(env.DB, accountId, bundle as any, { waitUntil, env }),
-      getFetchSource(env),
+      loadFreshForSource(env, accountId, bundle, { source: currentSource, waitUntil }),
     ]);
     const dashboardGames = games.map((game) => ({
       ...game,
@@ -290,7 +292,8 @@ async function route(
 
     if (params.get("refresh")) await invalidateFreshCache(env.DB);
 
-    const [{ games, total }, allHeroesList, fresh, currentSource, allGamesList] = await Promise.all([
+    const currentSource = await getFetchSource(env);
+    const [{ games, total }, allHeroesList, fresh, allGamesList] = await Promise.all([
       queryGames(
         env.DB,
         { hero: heroFilter, result: resultFilter, dateFrom, dateTo, minKda, maxKda },
@@ -298,12 +301,11 @@ async function route(
         perPage,
       ),
       distinctHeroes(env.DB),
-      loadFreshMatches(env.DB, accountId, bundle as any, {
+      loadFreshForSource(env, accountId, bundle, {
+        source: currentSource,
         refresh: Boolean(params.get("refresh")),
         waitUntil,
-        env,
       }),
-      getFetchSource(env),
       allGames(env.DB),
     ]);
 
@@ -323,6 +325,7 @@ async function route(
       weekAgo,
       gamesToday,
       freshMatches: freshSorted,
+      freshSource: fresh.fresh_source,
       sourceNote: fresh.source_note,
       live: fresh.live,
       accountId: fresh.account_id,
@@ -428,9 +431,22 @@ async function route(
     const matchId = path.slice("/match/".length).replace(/\/$/, "");
     if (!/^\d+$/.test(matchId)) return notFoundPage(path);
     const local = await gameByMatchId(env.DB, matchId);
+    const requestedSource = ["stratz", "opendota"].includes(params.get("source") ?? "")
+      ? (params.get("source") as FetchSource)
+      : await getFetchSource(env);
     let details = await cachedMatch(env.DB, matchId);
     if (!details) {
-      details = await fetchMatchDetails(matchId);
+      const tryStratz = async () =>
+        hasStratzToken(env) ? await stratzMatchDetails(matchId, bundle, env) : null;
+      const tryOpenDota = async () => await fetchMatchDetails(matchId);
+      const order = requestedSource === "stratz" ? [tryStratz, tryOpenDota] : [tryOpenDota, tryStratz];
+      for (const loader of order) {
+        const result = await loader();
+        if (result) {
+          details = result;
+          break;
+        }
+      }
       if (details) await storeMatch(env.DB, matchId, details);
     }
     const items = await itemsBundle(env, origin);
@@ -601,21 +617,41 @@ async function route(
           items: Array.isArray(list.data) ? list.data.length : null,
         },
       },
+      stratz: {
+        token_present: hasStratzToken(env),
+        probe: await (async () => {
+          if (!hasStratzToken(env)) return { ok: false, error: "STRATZ_API_KEY не задан" };
+          const probe = await graphql(
+            `query { player(steamAccountId: ${Number(accountId)}) { steamAccountId } }`,
+            {},
+            env,
+            1,
+          );
+          return {
+            ok: probe.diag.ok,
+            status: probe.diag.status,
+            ms: probe.diag.ms,
+            error: probe.diag.error ?? null,
+            body_prefix: probe.diag.body_prefix ?? null,
+            player: probe.data?.player?.steamAccountId ?? null,
+          };
+        })(),
+      },
       last_sync_debug: await getJsonSetting(env.DB, "last_fetch_debug"),
     });
   }
 
   if (path === "/api/fresh_matches") {
-    const fresh = await loadFreshMatches(env.DB, accountId, bundle as any, {
+    const fresh = await loadFreshForSource(env, accountId, bundle, {
       refresh: Boolean(params.get("refresh")),
       waitUntil,
-      env,
     });
     const sorted = [...fresh.fresh_matches].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
     return json({
       status: "success",
       fresh_matches: sorted,
       account_id: fresh.account_id,
+      source: fresh.fresh_source,
       ...(fresh.source_note ? { source_note: fresh.source_note } : {}),
     });
   }
@@ -629,9 +665,21 @@ async function route(
   if (path === "/api/fetch-source") {
     if (request.method === "POST") {
       if (!requireWriteToken(env, params, form, request)) return apiError("Invalid token", 403);
+      const requested = pick(params, form, "source");
+      if (String(requested).trim().toLowerCase() === "stratz" && !hasStratzToken(env)) {
+        return json({
+          status: "error",
+          message:
+            "STRATZ_API_KEY не задан. Получите бесплатный токен на https://stratz.com/api и выполните " +
+            "`npx wrangler secret put STRATZ_API_KEY`, затем редеплойте.",
+        });
+      }
       const previous = await getFetchSource(env);
-      const source = await setFetchSource(env, pick(params, form, "source"));
-      if (source !== previous) await invalidateFreshCache(env.DB);
+      const source = await setFetchSource(env, requested);
+      if (source !== previous) {
+        await invalidateFreshCache(env.DB);
+        await invalidateStratzFresh(env.DB);
+      }
       return json({ status: "success", source });
     }
     return json({
@@ -639,6 +687,7 @@ async function route(
       source: await getFetchSource(env),
       valid: VALID_SOURCES,
       stratz_enabled: stratzEnabled,
+      opendota_key: Boolean(opendotaApiKey(env)),
     });
   }
 
@@ -646,25 +695,28 @@ async function route(
     if (!requireWriteToken(env, params, form, request)) return apiError("Invalid token", 403);
     const requested = sanitizeString(pick(params, form, "source") || (await getFetchSource(env)), 20).toLowerCase();
     if (!VALID_SOURCES.includes(requested as any)) return apiError("Unknown source", 400);
-    if (requested === "stratz") {
+    const maxRaw = Number(pick(params, form, "max") || 30);
+    const max = Math.min(Math.max(1, Number.isFinite(maxRaw) ? maxRaw : 30), 100);
+    const source = requested as FetchSource;
+    if (source === "stratz" && !hasStratzToken(env)) {
       return json({
         status: "error",
         message:
-          "Источник Stratz не перенесён на Workers: GraphQL-клиент остался в Python-версии. Выберите OpenDota.",
+          "STRATZ_API_KEY не задан. Получите бесплатный токен на https://stratz.com/api и выполните " +
+          "`npx wrangler secret put STRATZ_API_KEY`, затем редеплойте.",
       });
     }
-    const maxRaw = Number(pick(params, form, "max") || 30);
-    const max = Math.min(Math.max(1, Number.isFinite(maxRaw) ? maxRaw : 30), 100);
-    const result = await runSync(env, origin, { max });
-    await setFetchSource(env, "opendota");
+    const result = await runSync(env, origin, { max, source });
+    await setFetchSource(env, source);
     if (result.error) {
-      return json({ status: "error", message: `Ошибка загрузки из opendota: ${result.error}` });
+      return json({ status: "error", message: `Ошибка загрузки из ${source}: ${result.error}` });
     }
     return json({
       status: "success",
-      source: "opendota",
+      source,
       added: result.added,
-      message: `Добавлено ${result.added} новых матчей из opendota`,
+      fetched: result.fetched,
+      message: `Добавлено ${result.added} новых матчей из ${source}`,
     });
   }
 

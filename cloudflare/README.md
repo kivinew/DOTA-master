@@ -14,9 +14,10 @@ app.py (Flask, 30+ маршрутов)          →   src/index.ts (роутер
 games/games.json                       →   D1 (таблица games, UNIQUE(match_id))
 static/ + data/*.json                  →   Workers Assets (public/ после сборки)
 auto_update.py (поток, каждые 5 мин)   →   Cron Trigger → src/lib/sync.ts
-fresh_cache.py (TTL 60 c)              →   settings.fresh_cache_opendota в D1
+fresh_cache.py (TTL 60 c)              →   settings.fresh_cache_{opendota,stratz} в D1
 stats_engine.py / hero_strategies.py   →   src/lib/stats.ts (портировано 1:1 + parity-тест)
 web_fetcher.py / fetcher.py            →   src/lib/opendota.ts
+stratz_fetcher.py (GraphQL, Stratz)    →   src/lib/stratz.ts (основной источник)
 templates/*.html (Jinja)               →   src/pages/*.ts (тот же HTML и CSS-классы)
 config.py (env)                        →   vars в wrangler.jsonc + secrets
 auto-update state (games/.auto_update_state.json) → таблица sync_runs
@@ -35,7 +36,7 @@ auto-update state (games/.auto_update_state.json) → таблица sync_runs
 | `/match/<id>` — обзор матча, составы, предметы, драфт | ✅ (упрощённый вид) |
 | `/api`, `/healthz` | ✅ |
 | `GET /api/games`, `/api/games/<hero>`, `/api/stats`, `/api/hero/<hero>/stats`, `/api/hero/<hero>/analysis`, `/api/errors`, `/api/fresh_matches`, `/api/macro`, `/api/fetch-source`, `/api/auto-update/*` | ✅ тот же формат JSON |
-| `POST /api/fetch` — загрузка матчей из OpenDota в D1 | ✅ (OpenDota) |
+| `POST /api/fetch` — загрузка матчей в D1 | ✅ (Stratz или OpenDota, `?source=`) |
 | Автообновление каждые 5 минут | ✅ Cron Trigger (`*/5 * * * *`) |
 | Security headers (CSP, X-Frame-Options, …), rate limit `/api/*` | ✅ |
 
@@ -43,9 +44,13 @@ auto-update state (games/.auto_update_state.json) → таблица sync_runs
 
 Это важно знать, чтобы не искать «пропавшие» функции:
 
-1. **Stratz-источник не перенесён.** GraphQL-клиент (`analysis/stratz_fetcher.py`, 526 строк)
-   остался в Python-версии. `POST /api/fetch?source=stratz` возвращает понятную ошибку,
-   переключатель источника в UI показывает Stratz выключенным.
+1. **Источник матчей — Stratz (основной) или OpenDota.** GraphQL-клиент
+   (`analysis/stratz_fetcher.py`) портирован в `src/lib/stratz.ts`: тот же запрос
+   `player(steamAccountId).matches`, та же нормализация, те же каскады деталей матча
+   и драфта. Одно отличие: enum-режимы (`ALL_PICK`, `TURBO`, …) превращаются в числовые
+   id (`1`, `23`, …), чтобы работали подписи и фильтр по режиму в UI; в Python-версии
+   остаётся строка enum (сверяется тестом `scripts/stratz-parity.mjs`).
+   Если задан `STRATZ_API_KEY`, источник по умолчанию — Stratz; без токена — OpenDota.
 2. **GitHub updater не нужен.** На Workers код обновляется через `wrangler deploy`
    (или CI). `/api/github-updater/*` отвечает `501` с объяснением — эндпоинты
    оставлены, чтобы не ломать старых клиентов.
@@ -85,6 +90,7 @@ node scripts/seed.mjs --local --json fixtures/demo-games.json
 ```bash
 npm run typecheck                       # tsc --noEmit
 node scripts/parity-test.mjs            # сверка TS-агрегации с analysis/stats_engine.py
+node scripts/stratz-parity.mjs          # сверка нормализации Stratz с analysis/stratz_fetcher.py
 node scripts/smoke.mjs                  # 21 проверка по запущенному серверу
 ```
 
@@ -121,9 +127,10 @@ npm run db:migrate:remote
 # 3. Перенести локальную историю матчей (games/games.json), если она есть
 npm run db:seed:remote
 
-# 4. (опционально) секреты
-npx wrangler secret put STRATZ_API_KEY     # только если появится Stratz
-npx wrangler secret put SYNC_TOKEN         # защита POST /api/fetch и /api/auto-update/*
+# 4. Секрет источника матчей (обязателен для данных: OpenDota без ключа режет
+#    запросы с общих адресов Workers)
+npx wrangler secret put STRATZ_API_KEY     # бесплатный токен: stratz.com/api
+npx wrangler secret put SYNC_TOKEN         # опционально: защита POST /api/fetch и /api/auto-update/*
 
 # 5. Сборка ассетов и деплой
 npm run deploy
@@ -175,16 +182,33 @@ npm run deploy
 Секреты (`wrangler secret put`): `SYNC_TOKEN`, `OPENDOTA_API_KEY`, `STRATZ_API_KEY`,
 `DOTA_MASTER_SECRET`.
 
-**Про `OPENDOTA_API_KEY`.** OpenDota ограничивает бесплатные запросы по IP (60/мин), а
-Cloudflare Workers выходят в интернет с общих адресов, поэтому без ключа возможен
-`429 Too Many Requests` и «пустой» синк. Ключ бесплатный: `opendota.com` → вход через
-Steam → `API Keys` → создать. Дальше:
+**Про `STRATZ_API_KEY` (основной источник).** Stratz отдаёт те же матчи, что OpenDota,
+через GraphQL, и токен там бесплатный — без карты:
+
+1. `https://stratz.com/api` → войти через Steam → скопировать токен.
+2. `npx wrangler secret put STRATZ_API_KEY` (в папке `cloudflare`).
+3. `npm run deploy` (секрет подхватывается новым деплоем).
+
+```bash
+# проверить, что Worker реально видит Stratz
+curl https://<сайт>/api/diagnose
+curl -X POST "https://<сайт>/api/fetch?max=20"     # → {"status":"success","added":N,"source":"stratz"}
+```
+
+Пока токена нет, сайт честно сообщает об этом: `/api/diagnose` → `stratz.token_present: false`,
+`/api/fetch` → сообщение «STRATZ_API_KEY не задан…», `/api/fresh_matches` → `source_note: "error"`
+(а не молчаливые нули).
+
+**Про `OPENDOTA_API_KEY` (необязательно).** OpenDota ограничивает бесплатные запросы по
+IP (60/мин), а Workers выходят в интернет с общих адресов — без ключа возможен
+`429 Too Many Requests`. Ключ выдаётся только после подписки с данными карты, поэтому
+опорный источник — Stratz. Если ключ всё-таки появится:
 
 ```bash
 npx wrangler secret put OPENDOTA_API_KEY
 ```
 
-Код добавляет `?api_key=…` ко всем запросам в OpenDota автоматически.
+Код добавит `?api_key=…` ко всем запросам в OpenDota автоматически.
 
 Автообновление можно выключить/включить без деплоя:
 
@@ -253,14 +277,20 @@ cloudflare/
 
 * **`/` показывает «В базе пока нет игр»** — база пустая: подождите крон (5 минут),
   либо нажмите «Загрузить», либо прогоните `npm run db:seed:remote`.
-* **`OpenDota не отвечает` / синк «added: 0»** — откройте `GET /api/diagnose`: там видно
-  HTTP-статус, время ответа, начало тела и причину (`error`), а также последнюю попытку
-  синка (`last_sync_debug`). Частые варианты:
-  * `status: 429` — лимит по IP, поставьте секрет `OPENDOTA_API_KEY` (см. выше);
-  * `status: 403` — OpenDota режет запрос; проверьте User-Agent/ключ;
-  * `ok: true, items: 20`, но `added: 0` — данные пришли, но матчи уже были в D1 либо
-    не прошли дедуп: смотрите `sync_runs` (`wrangler d1 execute … "SELECT * FROM sync_runs"`).
+* **`Stratz не отвечает` / синк «added: 0»** — откройте `GET /api/diagnose`: там видно
+  HTTP-статус, время ответа, начало тела и причину (`error`) для обоих источников, а также
+  последнюю попытку синка (`last_sync_debug`, поле `provider`). Частые варианты:
+  * `stratz.token_present: false` — не задан `STRATZ_API_KEY` (см. выше), сайт работает
+    только на истории из D1;
+  * `status: 401` — токен Stratz неверный/просрочен: перевыпустите на `stratz.com/api`
+    и снова `npx wrangler secret put STRATZ_API_KEY`;
+  * `status: 429` — лимит запросов, подождите пару минут (клиент делает retry с паузой);
+  * `ok: true`, но `added: 0` — данные пришли, матчи уже есть в D1: смотрите `sync_runs`
+    (`wrangler d1 execute dota-master --remote --command "SELECT * FROM sync_runs"`).
   История ошибок синка: `/api/auto-update/status` → `recent_runs[].error`.
+* **Источник в UI/API** — `GET /api/fetch-source` (`source`, `stratz_enabled`, `opendota_key`);
+  переключить: `POST /api/fetch-source?source=stratz` (или `opendota`), нужен `SYNC_TOKEN`,
+  если он задан. Источник запоминается в D1 (`settings.fetch_source`).
 * **В статистике нули по убийствам/ассистам** — это не баг: у аккаунта в последних
   матчах `game_mode: 19` (ивент/Dark Carnival), где OpenDota отдаёт `kills: 0`,
   `assists: 0` и большие `last_hits`. Как и Flask-версия, страница ошибок не помечает

@@ -16,6 +16,7 @@ export interface GamesPageData {
   gamesToday: number;
   freshMatches: FreshMatch[];
   sourceNote?: string;
+  freshSource?: string;
   live?: boolean;
   accountId?: string | null;
   currentSource: string;
@@ -35,6 +36,8 @@ function pageLink(page: number, query: Record<string, string>): string {
 }
 
 export function renderGames(data: GamesPageData): RawHtml {
+  const srcLabel = data.freshSource === "stratz" ? "Stratz" : "OpenDota";
+  const srcHost = data.freshSource === "stratz" ? "api.stratz.com" : "api.opendota.com";
   const { games, total, page, perPage, allHeroes, freshMatches, query, bundle } = data;
   const totalPages = data.totalPages;
   const latest = freshMatches.length ? freshMatches[0].date : null;
@@ -174,19 +177,19 @@ ${sourceSwitcher(data.currentSource, data.stratzEnabled)}
 </div>
 
 <div class="dota-section" id="live">
-    <div class="dota-section-title">Свежие матчи из OpenDota (${freshMatches.length})</div>
+    <div class="dota-section-title">Свежие матчи из ${srcLabel} (${freshMatches.length})</div>
     <details>
     <summary>Показать свежие матчи и состояние источника</summary>
     <p class="muted fs-sm">Это отдельный ответ API: он может включать матчи из истории и не зависит от фильтров ниже.</p>
     ${!freshMatches.length
       ? html`<div class="tip-box warn">
-        <strong>${data.sourceNote === "error" ? "⚠️ OpenDota не отвечает" : "📭 Данные ещё не загружены"}</strong><br>
+        <strong>${data.sourceNote === "error" ? `⚠️ ${srcLabel} не отвечает` : "📭 Данные ещё не загружены"}</strong><br>
         ${data.sourceNote === "error"
-          ? html`Запрос к <span class="mono">api.opendota.com</span> не удался — проверьте доступ к API. Ниже — история из D1, она доступна всегда.`
-          : html`OpenDota вернул пустой список матчей для аккаунта <span class="mono">${data.accountId ?? "—"}</span>.`}
+          ? html`Запрос к <span class="mono">${srcHost}</span> не удался — проверьте токен и <a href="/api/diagnose">/api/diagnose</a>. Ниже — история из D1, она доступна всегда.`
+          : html`${srcLabel} вернул пустой список матчей для аккаунта <span class="mono">${data.accountId ?? "—"}</span>.`}
     </div>`
       : html`<p class="muted fs-sm mb-md">
-        ${data.live ? "Живой ответ OpenDota" : "Данные из кэша — обновляются в фоне"}
+        ${data.live ? `Живой ответ ${srcLabel}` : "Данные из кэша — обновляются в фоне"}
         · Account ID <span class="mono">${data.accountId ?? "—"}</span>${latest ? ` · последний матч: ${latest}` : ""}
     </p>
     <table class="dota-table">
@@ -195,7 +198,7 @@ ${sourceSwitcher(data.currentSource, data.stratzEnabled)}
     </table>
     ${freshMatches.length > 10 ? html`<p class="muted fs-xs mt-sm">Показаны последние 10 из ${freshMatches.length} живых матчей.</p>` : ""}`}
     </details>
-    <div class="mt-sm"><a href="/games?refresh=1#live" class="btn btn-primary">Обновить из OpenDota</a></div>
+    <div class="mt-sm"><a href="/games?refresh=1#live" class="btn btn-primary">Обновить из ${srcLabel}</a></div>
 </div>
 
 ${games.length

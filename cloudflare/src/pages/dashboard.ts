@@ -174,7 +174,7 @@ ${stats.total_games > 0
         📊 <strong>В базе пока нет игр.</strong><br>
         ${hasLiveGames
           ? html`Свежие матчи уже загружены — в статистику они попадут после сохранения в D1 (крон-задача делает это каждые 5 минут, либо нажмите «Загрузить» выше).`
-          : html`Крон-задача подтянет игры с OpenDota автоматически. Если этого не происходит — проверьте доступ к <span class="mono">api.opendota.com</span> и привязку D1.`}
+          : html`Крон-задача подтянет игры с ${data.freshSource === "stratz" ? "Stratz" : "OpenDota"} автоматически. Если этого не происходит — откройте <a href="/api/diagnose">/api/diagnose</a> и проверьте токен источника (<span class="mono">STRATZ_API_KEY</span>) и привязку D1.`}
         <div class="mt-sm">
             <a href="/games?refresh=1#live" class="btn btn-primary">Загрузить матчи</a>
             <a href="/games" class="btn">Все игры</a>
