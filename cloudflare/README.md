@@ -302,21 +302,32 @@ Worker'а, а падение одной маскируется успехом д
 
 ### Настройки Cloudflare Workers Builds (если используете их)
 
+В диалоге **Connect to a repository** полей всего четыре, и «Root directory» среди них
+**нет** — команды выполняются в корне репозитория. Поэтому путь в `cloudflare/`
+прописывается прямо в командах.
+
 | Поле | Значение |
 |---|---|
-| Repository | `kivinew/DOTA-master` |
-| Production branch | `master` |
-| Root directory | `cloudflare` |
-| Build command | `npm run build:assets` |
-| Deploy command | `npx wrangler deploy` |
-| Node version | `22` |
+| Git account | `kivinew` |
+| Repository | `kivinew/DOTA-master` ← именно этот репозиторий |
+| Production branch | `master` (не `main` — в этом репозитории такой ветки нет) |
+| Build command | `cd cloudflare && npm ci && npm run build:assets` |
+| Deploy command | `cd cloudflare && npx wrangler deploy` |
 
-`Root directory` обязателен: `wrangler.jsonc`, `src/` и `package.json` лежат в `cloudflare/`.
-Если указать корень репозитория (или оставить пустым), сборка возьмёт не тот каталог
-и на домен попадёт не Worker, а Flask-шаблоны — сайт начнёт показывать сырой
-`{% extends "base.html" %}` и отдавать 404 на `/api/*`. Проверка: `npm run verify:remote`.
+Почему так:
+
+* без `npm ci` в сборке не будет `wrangler` и `esbuild` (`node_modules` в git не лежат);
+* `npm run build:assets` собирает `cloudflare/public/` из `../static` и `../data` — без
+  этого шага деплой упадёт на «assets directory not found»;
+* `cd cloudflare` обязателен: `wrangler.jsonc`, `src/` и `package.json` живут там.
+
+Если подключить другой репозиторий (например, случайный `cloudflare_workers`) или ветку
+`main`, Cloudflare выложит на домен чужое содержимое: типичный симптом — `/` отдаёт
+сырой `{% extends "base.html" %}`, а `/healthz` и `/api/*` — 404. Проверка:
+`npm run verify:remote https://<сайт>`.
 
 Откат такого деплоя — в панели: Worker → Deployments → выбрать предыдущую версию → Rollback.
+Секреты (`STRATZ_API_KEY` и другие) живут на Worker'е и переживают и деплой, и откат.
 
 ## Траблшутинг
 
@@ -359,7 +370,8 @@ Worker'а, а падение одной маскируется успехом д
   из Windows 10+) или `Invoke-RestMethod <url>`.
 * **Сайт показывает `{% extends "base.html" %}` или «сырой» текст шаблона** — задеплоены
   ассеты из Flask-каталога `templates/`, а не Worker. Обычно это ошибка `Root directory`
-  в Cloudflare Workers Builds (см. раздел «Две автоматизации деплоя»). Быстрый диагноз:
+  в Cloudflare Workers Builds: подключён чужой репозиторий/ветка или неверные команды
+  сборки (см. раздел «Две автоматизации деплоя»). Быстрый диагноз:
   `npm run verify:remote https://<сайт>` — он проверяет `/`, `/healthz`, `/api/stats`,
   `/api/diagnose` и прямо пишет «в ответе сырой Jinja». Лечение: исправить настройки
   сборки, откатить версию в панели → Deployments → Rollback, затем передеплоить.
