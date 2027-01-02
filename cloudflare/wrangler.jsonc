@@ -36,7 +36,7 @@
     {
       "binding": "DB",
       "database_name": "dota-master",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "fec82f36-a8fd-459d-a867-588438edb2b3",
       "migrations_dir": "migrations"
     }
   ],
