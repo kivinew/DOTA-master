@@ -5,3 +5,6 @@ public/
 node_modules/
 *.log
 .env
+# Локальные секреты для `wrangler dev` (никогда не коммитить)
+.dev.vars
+.dev.vars.*

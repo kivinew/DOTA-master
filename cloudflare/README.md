@@ -190,6 +190,19 @@ npm run deploy
 2. `npx wrangler secret put STRATZ_API_KEY` (в папке `cloudflare`).
 3. `npm run deploy` (секрет подхватывается новым деплоем).
 
+Секрет можно задать и в панели, без терминала: Worker `dota-master` → **Settings** →
+**Variables and Secrets** → **Add** → тип **Secret** → имя `STRATZ_API_KEY` → значение →
+Save/Deploy. Имя чувствительно к регистру: ровно `STRATZ_API_KEY`.
+
+Проверить, что секрет есть (значения Cloudflare не показывает никогда):
+
+```bash
+npx wrangler secret list          # → [ { "name": "STRATZ_API_KEY", "type": "secret_text" } ]
+```
+
+Для локального `npm run dev` секрет кладут в файл `cloudflare/.dev.vars`
+(`STRATZ_API_KEY=...`, в git не попадает — файл в `.gitignore`).
+
 ```bash
 # проверить, что Worker реально видит Stratz
 curl https://<сайт>/api/diagnose
