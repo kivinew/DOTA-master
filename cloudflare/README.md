@@ -120,7 +120,9 @@ npx wrangler d1 create dota-master
 
 # 1b. Проверить конфиг (binding DB, реальный database_id, один блок D1)
 npm run doctor
-npm run verify:remote https://dota-master.kivinew.workers.dev   # проверка задеплоенного сайта
+npm run verify:remote https://dota-master.kivinew.workers.dev   # из папки cloudflare
+# из корня репозитория (там нет package.json):
+#   node cloudflare/scripts/verify-remote.mjs https://dota-master.kivinew.workers.dev
 
 # 2. Схема
 npm run db:migrate:remote
@@ -142,24 +144,22 @@ npm run deploy
 > запускайте команды из того клона, где `games/games.json` уже есть, или скопируйте файл
 > в `games/` перед сидом. Без него база останется пустой — её наполнит крон из OpenDota.
 
-### Вариант без локального терминала: GitHub Actions
+### Проверки в GitHub Actions
 
-В репозитории есть `.github/workflows/cloudflare.yml`. Добавьте в GitHub
-`Settings → Secrets and variables → Actions`:
+`.github/workflows/cloudflare.yml` — это **только проверки**: на пуш в `master` и на
+каждый PR он запускает typecheck, сборку ассетов, parity-тест с Python-движком,
+Stratz-тесты и `check-config`. Ничего не деплоит — ни секретов, ни переменных для этого
+не требуется.
 
-* Secrets: `CLOUDFLARE_API_TOKEN` (шаблон «Edit Cloudflare Workers»), `CLOUDFLARE_ACCOUNT_ID`;
-* Variables: `WORKER_URL` (необязательно, по умолчанию `https://dota-master.workers.dev`).
-
-После этого каждый пуш в `master`, затрагивающий `cloudflare/`, `static/` или `data/`,
-проходит typecheck + parity-тест и деплоится. Первый деплой всё равно требует
-`wrangler d1 create` (или создания D1 в панели Cloudflare) и `database_id` в `wrangler.jsonc`.
+Деплой на прод делает Cloudflare Workers Builds (настройки ниже) или `npm run deploy`
+руками — см. раздел «Деплой: кто его делает».
 
 После деплоя:
 
 * сайт — `https://dota-master.<ваш-subdomain>.workers.dev`;
 * `/healthz` — проверка живости;
-* Cron Trigger `*/5 * * * *` уже включён и будет добирать матчи с OpenDota в D1
-  (первый запуск на пустой базе наполнит её сам);
+* Cron Trigger `*/5 * * * *` уже включён и добирает матчи (Stratz) в D1 —
+  первый запуск на пустой базе наполнит её сам;
 * при покупке домена: `Workers → Settings → Domains & Routes → Add custom domain`.
   DNS/NS менять не обязательно — Cloudflare выдаст CNAME, если домен у другого
   регистратора.
@@ -287,18 +287,58 @@ cloudflare/
 └── public/                  # генерируется, в git не попадает
 ```
 
-## Две автоматизации деплоя — выберите одну
+## Деплой: кто его делает
 
-Деплой может запускаться из двух мест, и это частая причина «сайт сломался сам»:
+В проекте деплой может запускаться из трёх мест. Одновременно должны быть включены
+**только одно автоматическое** — иначе они перезаписывают одну и ту же версию Worker'а,
+и «success» одного маскирует поломку другого.
 
-1. **GitHub Actions** (`.github/workflows/cloudflare.yml`) — secrets `CLOUDFLARE_API_TOKEN`,
-   `CLOUDFLARE_ACCOUNT_ID`, variable `WORKER_URL`; деплой идёт только с `master`.
-2. **Cloudflare Workers Builds** (панель: Worker → Settings → Build → Connect Git) —
-   Cloudflare сам собирает и деплоит на каждый пуш; это отдельная настройка, GitHub
-   о ней не знает.
+| Способ | Что делает | Состояние в репозитории |
+|---|---|---|
+| `npm run deploy` (руками) | `wrangler deploy` из `cloudflare/` | всегда доступен |
+| Cloudflare Workers Builds (панель) | сборка + деплой на каждый пуш | настраивается в панели |
+| GitHub Actions `.github/workflows/cloudflare.yml` | **только проверки**: typecheck, сборка ассетов, parity с Python, Stratz-тесты, `check-config` | деплой-job **убран** |
 
-Держите включённой только одну. Если обе — они перезаписывают одну и ту же версию
-Worker'а, а падение одной маскируется успехом другой.
+То есть сейчас GitHub Actions ничего не деплоит: он ловит регрессии в PR и на `master`,
+а на прод версия попадает либо из Cloudflare Workers Builds, либо вручную. Секреты
+`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` и переменная `WORKER_URL` больше не нужны.
+
+### Вернуть деплой в GitHub Actions
+
+Если Cloudflare-сборки не нужны, а деплой хочется с гита: отключите Workers Builds
+(Worker → Settings → Build → Disable builds) и добавьте в workflow job заново:
+
+```yaml
+  deploy:
+    name: Deploy Worker
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_HIDE_BANNER: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: cloudflare/package-lock.json
+      - run: npm ci
+      - name: Apply D1 migrations
+        run: npx wrangler d1 migrations apply dota-master --remote
+      - run: npm run deploy
+      - name: Smoke test the deployment
+        run: node scripts/smoke.mjs "${{ vars.WORKER_URL || 'https://dota-master.workers.dev' }}"
+```
+
+И добавьте в GitHub: secrets `CLOUDFLARE_API_TOKEN` (шаблон «Edit Cloudflare Workers»),
+`CLOUDFLARE_ACCOUNT_ID`; variable `WORKER_URL` — иначе smoke пойдёт на
+`https://dota-master.workers.dev` без вашего subdomain и упадёт уже после успешного деплоя.
 
 ### Настройки Cloudflare Workers Builds (если используете их)
 
@@ -365,6 +405,9 @@ Worker'а, а падение одной маскируется успехом д
   на нём старая сборка (маршрут появился вместе с Stratz-портом). Проверка версии:
   `curl.exe -s https://<сайт>/healthz` → в `features` должны быть `stratz` и `diagnose`.
   Лечение: `git pull` → `cd cloudflare` → `npm run deploy` (или передеплой из CI).
+* **`npm error ENOENT … package.json` при `npm run …`** — команда запущена из корня
+  репозитория, где `package.json` нет (всё живёт в `cloudflare/`). Либо `cd cloudflare`,
+  либо зовите скрипт напрямую: `node cloudflare\scripts\verify-remote.mjs <url>`.
 * **PowerShell: `curl` — это алиас `Invoke-WebRequest`** и он падает с «WebException» на
   любом HTTP-коде ≥ 400, пряча тело ответа. Используйте `curl.exe -s <url>` (родной curl
   из Windows 10+) или `Invoke-RestMethod <url>`.
