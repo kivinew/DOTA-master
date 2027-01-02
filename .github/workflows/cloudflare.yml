@@ -1,5 +1,10 @@
 name: Cloudflare
 
+# Только проверки: деплой делает Cloudflare Workers Builds (или `npm run deploy`
+# руками). Два пайплайна на один Worker перезаписывают версию друг друга, поэтому
+# job `deploy` отсюда убран — как вернуть, написано в cloudflare/README.md,
+# раздел «Две автоматизации деплоя».
+
 on:
   push:
     branches: [master]
@@ -8,11 +13,14 @@ on:
       - "static/**"
       - "data/**"
       - "analysis/**"
+      - ".github/workflows/cloudflare.yml"
   pull_request:
     paths:
       - "cloudflare/**"
       - "static/**"
       - "data/**"
+      - "analysis/**"
+      - ".github/workflows/cloudflare.yml"
   workflow_dispatch:
 
 jobs:
@@ -50,40 +58,5 @@ jobs:
       - name: Stratz client parity + error handling
         run: npm run parity:stratz
 
-  deploy:
-    name: Deploy Worker
-    needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: cloudflare
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      WRANGLER_HIDE_BANNER: "true"
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: cloudflare/package-lock.json
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - run: npm ci
-
-      - name: Apply D1 migrations
-        run: npx wrangler d1 migrations apply dota-master --remote
-
-      - name: Deploy
-        run: npm run deploy
-
-      - name: Smoke test the deployment
-        # Set the repository variable WORKER_URL if your workers.dev subdomain
-        # differs from the default (Settings → Secrets and variables → Actions → Variables).
-        run: node scripts/smoke.mjs "${{ vars.WORKER_URL || 'https://dota-master.workers.dev' }}"
+      - name: Check wrangler config (warns about placeholder database_id)
+        run: node scripts/check-config.mjs || true
